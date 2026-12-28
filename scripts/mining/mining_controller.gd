@@ -5,6 +5,7 @@ extends Node
 var world: WorldView
 var player: Node2D
 var inventory: Inventory
+var damage_per_second: float = MiningRules.DAMAGE_PER_SECOND
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -19,7 +20,7 @@ func mine_step(aim: Vector2, delta: float) -> void:
 	var cell: Vector2i = BlockTargeting.cell_at(aim)
 	var block: BlockState = world.grid.get_block(cell)
 	var definition: BlockDefinition = world.definition_of(block)
-	if not MiningRules.damage(block, MiningRules.DAMAGE_PER_SECOND * delta):
+	if not MiningRules.damage(block, damage_per_second * delta):
 		world.refresh_block(cell)
 		return
 	world.remove_block(cell)

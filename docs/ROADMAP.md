@@ -44,13 +44,13 @@
 **Critério de conclusão:** uma expedição gera um mapa reproduzível por seed e versão do gerador.
 
 ## Fase 5 — Expedição e progressão
-- [ ] Criar estado de expedição.
-- [ ] Implementar retorno à base.
-- [ ] Separar recursos carregados e protegidos.
-- [ ] Implementar encerramento por derrota.
-- [ ] Implementar perda parcial.
-- [ ] Implementar uma melhoria permanente.
-- [ ] Salvar profundidade máxima em save versionado.
+- [x] Criar estado de expedição.
+- [x] Implementar retorno à base.
+- [x] Separar recursos carregados e protegidos.
+- [x] Implementar encerramento por derrota.
+- [x] Implementar perda parcial.
+- [x] Implementar uma melhoria permanente.
+- [x] Salvar profundidade máxima em save versionado.
 
 **Critério de conclusão:** o ciclo de expedição, retorno/derrota e melhoria funciona.
 

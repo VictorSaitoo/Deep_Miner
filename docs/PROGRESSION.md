@@ -35,7 +35,7 @@ Diretriz inicial:
 
 Esses valores devem ser decididos após testes de duração e risco das expedições.
 
-No MVP, a causa de derrota é o dano de queda (decisão 003).
+No MVP, a causa de derrota é o dano de queda (decisão 003). Percentual perdido, base e melhoria estão na decisão 004.
 
 ## 4. Melhorias permanentes
 

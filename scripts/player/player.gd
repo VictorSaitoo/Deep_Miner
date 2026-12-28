@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+signal landed(speed: float)
+
 const PLATFORM_LAYER: int = 2
 const DROP_TIME: float = 0.2
 
@@ -30,7 +32,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= 0.5
 
 	set_collision_mask_value(PLATFORM_LAYER, _drop <= 0.0)
+	var was_on_floor: bool = is_on_floor()
+	var fall_speed: float = velocity.y
 	move_and_slide()
+	if is_on_floor() and not was_on_floor:
+		landed.emit(fall_speed)
 
 
 func _is_on_platform() -> bool:

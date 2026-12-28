@@ -2,6 +2,14 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.8.0] — 2026-12-28
+
+### Adicionado
+- Base com depósito, dano de queda, derrota com perda parcial, resgate, melhoria da picareta e save versionado (decisão 004).
+
+### Alterado
+- R deixou de ser volta gratuita; N só funciona na base.
+
 ## [0.7.0] — 2026-12-28
 
 ### Adicionado

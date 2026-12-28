@@ -5,6 +5,16 @@ const TILE: int = 16
 const SPAWN: Vector2 = Vector2(30 * TILE, WorldGenerator.SURFACE * TILE - 11)
 
 @export var seed_value: int = 0  # 0 = sorteia uma seed
+@export var save_path: String = "user://save.json"
+
+const MAX_HEALTH: int = 100
+
+var health: int = MAX_HEALTH
+var progress: Progress
+var inventory: Inventory = Inventory.new()
+var _mining: MiningController = MiningController.new()
+var _status: Label = Label.new()
+var _message: String = ""
 
 @onready var _player: CharacterBody2D = $Player
 
@@ -30,12 +40,13 @@ func _ready() -> void:
 	camera.limit_right = WorldGenerator.WIDTH * TILE
 	camera.limit_bottom = WorldGenerator.HEIGHT * TILE
 
-	var inventory: Inventory = Inventory.new()
-	var mining: MiningController = MiningController.new()
-	mining.world = world
-	mining.player = _player
-	mining.inventory = inventory
-	add_child(mining)
+	progress = Progress.load_from(save_path)
+	_mining.world = world
+	_mining.player = _player
+	_mining.inventory = inventory
+	_mining.damage_per_second = progress.damage_per_second()
+	add_child(_mining)
+	_player.landed.connect(_on_landed)
 	var highlight: TargetHighlight = TargetHighlight.new()
 	highlight.world = world
 	highlight.player = _player
@@ -43,23 +54,71 @@ func _ready() -> void:
 	var hud: Hud = Hud.new()
 	add_child(hud)
 	hud.setup(inventory)
-	var info: Label = Label.new()
-	info.text = "Seed %d  |  R: voltar  N: nova mina" % seed_value
-	info.position = Vector2(20, 20)
-	info.add_theme_font_size_override("font_size", 8)
-	hud.add_child(info)
+	_status.position = Vector2(20, 20)
+	_status.add_theme_font_size_override("font_size", 8)
+	hud.add_child(_status)
 
 
-# Atalhos provisórios, até o retorno da Fase 5.
+func _process(_delta: float) -> void:
+	var depth: int = maxi(floori((_player.position.y + 11.0) / TILE) - WorldGenerator.SURFACE, 0)
+	progress.max_depth = maxi(progress.max_depth, depth)
+	var hint: String = "R: resgate (perde metade)"
+	if _at_base():
+		hint = "E: depositar  N: nova mina  U: picareta (%d)" % Progress.UPGRADE_COST
+		if progress.pickaxe_level > 0:
+			hint = "E: depositar  N: nova mina"
+	_status.text = "Vida %d | Base %d | Picareta %d | Prof. %d (recorde %d) | Seed %d\n%s\n%s" % [
+		health, progress.bank, progress.pickaxe_level + 1, depth, progress.max_depth, seed_value, hint, _message]
+
+
+# Sair ou trocar de mina salva o recorde.
+func _exit_tree() -> void:
+	progress.save(save_path)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.physical_keycode == KEY_R:
-		_player.position = SPAWN
-		_player.velocity = Vector2.ZERO
+	if key.physical_keycode == KEY_R and not _at_base():
+		defeat("Resgate")
+	elif not _at_base():
+		return
+	elif key.physical_keycode == KEY_E:
+		return_to_base()
+	elif key.physical_keycode == KEY_U and progress.buy_upgrade():
+		_mining.damage_per_second = progress.damage_per_second()
+		_message = "Picareta melhorada!"
+		progress.save(save_path)
 	elif key.physical_keycode == KEY_N:
+		return_to_base()
 		get_tree().reload_current_scene()
+
+
+func return_to_base() -> void:
+	progress.deposit(inventory)
+	health = MAX_HEALTH
+	_message = "Cobre protegido na base."
+	progress.save(save_path)
+
+
+func defeat(reason: String) -> void:
+	var lost: int = progress.apply_defeat(inventory)
+	health = MAX_HEALTH
+	_player.position = SPAWN
+	_player.velocity = Vector2.ZERO
+	_message = "%s: você perdeu %d de cobre." % [reason, lost]
+	progress.save(save_path)
+
+
+func _at_base() -> bool:
+	return absf(_player.position.x - SPAWN.x) <= 2.0 * TILE and _player.position.y <= SPAWN.y + 4.0
+
+
+func _on_landed(speed: float) -> void:
+	health -= FallDamage.for_speed(speed)
+	if health <= 0:
+		defeat("Queda fatal")
 
 
 func _add_marker() -> void:

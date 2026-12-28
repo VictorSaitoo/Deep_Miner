@@ -14,5 +14,13 @@ func add(item_id: StringName, amount: int) -> void:
 	changed.emit(item_id, _items[item_id])
 
 
+func remove(item_id: StringName, amount: int) -> void:
+	var taken: int = mini(amount, count(item_id))
+	if taken <= 0:
+		return
+	_items[item_id] = count(item_id) - taken
+	changed.emit(item_id, _items[item_id])
+
+
 func count(item_id: StringName) -> int:
 	return _items.get(item_id, 0)
