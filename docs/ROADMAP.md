@@ -1,6 +1,8 @@
 # Roadmap — Deep Miner
 
-**Versão:** 0.3.0
+**Versão documental:** 0.4.0
+
+**Baseline informada:** jogo 1.0.0 (metadado `project.godot` ainda pendente de sincronização). Próxima versão planejada: 1.1.0.
 
 ## Fase 1 — Fundação e pré-produção
 - [x] Definir conceito e pilares iniciais.
@@ -67,3 +69,44 @@
 ## Fora do primeiro ciclo
 
 Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting complexo, história elaborada e grande variedade de inimigos e eventos serão avaliados depois do MVP.
+
+
+## Fase 7 — Estabilização e auditoria da 1.0.0 (bloqueadora)
+- [ ] Sincronizar versão declarada 1.0.0 em `project.godot`, README e changelog após validar a build.
+- [ ] Executar todos os testes listados no README em Godot 4.8 e registrar resultados reais.
+- [ ] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
+- [ ] Endurecer save: validação estrita, escrita temporária, backup, recuperação e migrações.
+- [ ] Definir/documentar a política de retomada: o save atual guarda apenas progresso permanente, não a expedição ativa.
+- [ ] Aplicar requisitos de ferramenta na mineração e retornar resultados explícitos.
+- [ ] Validar drops, IDs, inventário, economia e progressão com testes de borda.
+- [ ] Ampliar testes de geração procedural e registrar propriedades verificadas.
+- [ ] Corrigir divergências documentais listadas em `PRE_EXPANSION_AUDIT.md`.
+
+**Critério de conclusão:** todos os P0 da auditoria concluídos ou aceitos formalmente como dívida técnica; testes automatizados e fluxo manual registrados; release 1.0.0 consistente.
+
+## Fase 8 — Contratos de conteúdo e economia (1.1.0)
+- [ ] Definir contrato genérico de item ou justificar o uso de `MineralDefinition`.
+- [ ] Definir dados de ferro, ferramenta de cobre, drops, valores e profundidade/região de ocorrência.
+- [ ] Definir requisitos de ferramenta, feedback e regras de progressão.
+- [ ] Validar `.tres` e IDs estáveis por teste.
+
+**Critério de conclusão:** contratos tipados aprovados e balanceamento inicial documentado antes da implementação de conteúdo.
+
+## Fase 9 — Minério e ferramentas (1.1.0)
+- [ ] Adicionar ferro como recurso e bloco configurável.
+- [ ] Integrar distribuição do ferro ao gerador com versão explícita.
+- [ ] Adicionar ferramenta de cobre e requisitos de mineração.
+- [ ] Integrar drops, inventário, depósito, valor e interface.
+- [ ] Testar o ciclo geração → mineração → drop → inventário → depósito → ferramenta.
+
+**Critério de conclusão:** novo conteúdo funciona de ponta a ponta e possui testes unitários/integração.
+
+## Fase 10 — Balanceamento e qualidade (1.1.0)
+- [ ] Testar expedições curtas, médias e longas.
+- [ ] Medir tempo até a primeira melhoria e profundidade alcançada.
+- [ ] Ajustar distribuição, resistência, drops e preços com base em sessões reais.
+- [ ] Corrigir regressões e atualizar changelog.
+
+**Critério de conclusão:** progressão compreensível, sem bloqueios involuntários, e critérios de aceite de `RELEASE_1.1.0_PLAN.md` cumpridos.
+
+**Regra:** não iniciar expansão de conteúdo antes de concluir a Fase 7 ou registrar aprovação explícita para cada dívida P0 restante.

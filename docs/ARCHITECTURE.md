@@ -209,6 +209,8 @@ Invariantes:
 
 ## 8. Persistência e compatibilidade
 
+**Contrato-alvo da arquitetura; não corresponde integralmente ao código atual.** A implementação presente em `scripts/progression/progress.gd` grava somente progresso permanente em `user://save.json`, versão 1, sem escrita atômica, backup, envelope completo ou migrações. A auditoria em `PRE_EXPANSION_AUDIT.md` define as correções P0 antes de ampliar os dados salvos.
+
 ### Formato
 Usar JSON UTF-8 em `user://saves/`. Cada arquivo de save contém `schema_version`, `game_version`, `generator_version`, `created_at` e os dados persistentes. Escrita deve ser atômica: gravar arquivo temporário, validar resultado e então substituir o arquivo principal. Se a plataforma não permitir rename atômico, manter backup anterior antes de substituir.
 
@@ -248,4 +250,6 @@ Priorizar testes unitários de lógica pura para resistência/quebra, drops, inv
 
 ## 11. Revisão
 
-Revisar a arquitetura quando houver mudança aprovada de stack, após o protótipo de movimentação, quando o formato do mundo for validado ou quando a persistência for implementada. A stack atual só muda por nova decisão registrada.
+Revisar a arquitetura quando houver mudança aprovada de stack, alteração relevante no modelo do mundo, persistência/migração ou divisão de módulos. A stack atual só muda por nova decisão registrada.
+
+**Nota de estado:** esta arquitetura descreve contratos-alvo. Ao avaliar o código, distinguir o que já está implementado do que ainda é requisito. Em particular, o save robusto da seção 8 e os contratos de resultado explícito da mineração ainda precisam ser implementados e testados, conforme `PRE_EXPANSION_AUDIT.md`.

@@ -1,13 +1,14 @@
 # Deep Miner
 
-**Documentação do projeto — versão 0.9.1**
+**Documentação do projeto — baseline declarada 1.0.0**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador controla um minerador que explora um mundo subterrâneo vertical, escava blocos manualmente, coleta recursos, encontra cavernas e estruturas especiais e investe parte do que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- Etapa: MVP integrado (Fase 6); falta a validação final jogando.
-- Versão documental: `0.9.1`.
+- Etapa: MVP integrado; o responsável pelo projeto informa que a versão atual é `1.0.0`.
+- **Atenção:** o `project.godot` incluído neste ZIP ainda informa `0.9.1`; sincronizar o metadado após validar a build 1.0.0.
+- Próxima entrega planejada: `1.1.0`, condicionada à auditoria pré-expansão.
 - Direção visual: pixel art.
 - Câmera: lateral (side view).
 - Mundo: vertical, contínuo na exploração, com regiões e biomas reconhecíveis.
@@ -40,6 +41,8 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 | [WORLD_GENERATION.md](docs/WORLD_GENERATION.md) | Geração procedural e organização do mundo |
 | [PROGRESSION.md](docs/PROGRESSION.md) | Economia, morte e melhorias |
 | [ROADMAP.md](docs/ROADMAP.md) | Fases de desenvolvimento e critérios de conclusão |
+| [PRE_EXPANSION_AUDIT.md](docs/PRE_EXPANSION_AUDIT.md) | Correções e riscos que devem ser tratados antes de expandir |
+| [RELEASE_1.1.0_PLAN.md](docs/RELEASE_1.1.0_PLAN.md) | Escopo, fases e critérios de aceite da próxima versão |
 | [CHANGELOG.md](docs/CHANGELOG.md) | Histórico de versões |
 | [decisions/](docs/decisions/) | Decisões de projeto registradas |
 
@@ -55,10 +58,9 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 
 ## Convenção de versão
 
-Enquanto o jogo estiver em desenvolvimento inicial, usar `0.MINOR.PATCH`.
+A versão atual é tratada como `1.0.0` por declaração do responsável pelo projeto. O metadado `config/version` em `project.godot` ainda precisa ser sincronizado com a release validada.
 
-- `0.1.0`: baseline inicial de planejamento.
-- `0.2.0`: tecnologia e convenções arquiteturais aprovadas.
-- Aumentar MINOR quando uma etapa ou conjunto relevante de funcionalidades for concluído.
-- Aumentar PATCH para correções e ajustes menores na documentação ou implementação.
-- Não sobrescrever decisões aprovadas sem registrar a alteração.
+- `1.0.0`: baseline/MVP integrado, conforme declaração do responsável.
+- `1.1.0`: próxima entrega planejada neste roadmap.
+- Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR somente para mudanças incompatíveis relevantes.
+- Não anunciar uma versão como concluída antes de validar build, testes e changelog.

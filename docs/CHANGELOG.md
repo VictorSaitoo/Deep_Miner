@@ -1,6 +1,22 @@
-# Changelog — documentação
+# Changelog — Deep Miner
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
+
+## [1.1.0] — Planejamento
+
+### Planejado
+- Fase 7 de estabilização da 1.0.0 antes da expansão.
+- Correções prioritárias de persistência, validação da mineração, inventário/economia, geração procedural e consistência documental.
+- Primeiro incremento de conteúdo: ferro, ferramenta de cobre, requisitos de mineração e economia integrada.
+
+> Esta seção registra planejamento, não funcionalidades implementadas.
+
+## [1.0.0] — Baseline declarada pelo responsável
+
+### Estado
+- O responsável informa que esta é a versão atual do jogo.
+- O ZIP analisado ainda contém `project.godot` com `config/version="0.9.1"`; sincronização e validação da build estão listadas na Fase 7.
+- Não foram presumidos testes executados nesta revisão documental.
 
 ## [0.9.1] — 2026-12-28
 

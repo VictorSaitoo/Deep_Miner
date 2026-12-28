@@ -30,7 +30,7 @@ Contrato funcional:
 - A ferramenta e seus atributos determinam eficiência e materiais que pode quebrar.
 - Ao destruir um bloco, a recompensa é calculada e concedida uma única vez, quando existir.
 
-A forma exata de apontar para blocos — direção do personagem, cursor ou seleção por área — e a distância máxima serão validadas no protótipo. O fluxo obrigatório e suas invariantes estão em `ARCHITECTURE.md`, seção 7.
+**Implementação atual:** cursor do mouse, alcance de 2 tiles (32 px) a partir do centro do jogador até a borda do bloco e bloqueio de mineração através de outro bloco. Mudanças nesse contrato exigem atualização dos testes e deste documento. O fluxo obrigatório e suas invariantes estão em `ARCHITECTURE.md`, seção 7.
 
 ## 3. Blocos, minérios e itens
 
@@ -75,7 +75,7 @@ A geração define posição e tipo conforme as regras de `WORLD_GENERATION.md`.
 
 Perigos e inimigos fazem parte da visão futura, mas não são necessários para validar a primeira versão de mineração. O primeiro protótipo prioriza movimentação, terreno, mineração e coleta.
 
-Quando implementados, definições estáticas de inimigos ficam em `Resource`s e seu comportamento em runtime pertence ao módulo `Enemies`, conforme `ARCHITECTURE.md`.
+Na versão analisada, inimigos ainda não possuem implementação concreta. Quando implementados, definições estáticas ficam em `Resource`s e comportamento em runtime pertence ao módulo `Enemies`, conforme `ARCHITECTURE.md`.
 
 ## 7. Retorno à superfície e encerramento
 
@@ -84,7 +84,7 @@ O retorno usará uma combinação de métodos:
 - Itens consumíveis de retorno, se o jogador os possuir.
 - Caminhos físicos que permitam subir novamente.
 
-Esses métodos devem ser úteis sem eliminar a tensão da expedição. O MVP pode começar com apenas um método funcional, desde que a arquitetura permita adicionar os demais. Regras de perda e preservação estão em `PROGRESSION.md`.
+Esses métodos devem ser úteis sem eliminar a tensão da expedição. **Implementação atual do MVP:** a base oferece depósito e melhoria; `R` executa resgate com a mesma penalidade da derrota. Elevadores, consumíveis de retorno e outras estruturas continuam planejados, não implementados. Regras de perda e preservação estão em `PROGRESSION.md`.
 
 ## 8. Mundo híbrido
 
@@ -103,3 +103,8 @@ As transições podem ocorrer gradualmente por profundidade, com mudanças de te
 - O save serializa IDs e valores, nunca referências de nós.
 
 Os contratos tipados e invariantes de persistência estão em `ARCHITECTURE.md`.
+
+
+## 10. Estado atual versus planejamento
+
+O MVP implementa movimentação, mineração manual, terra/pedra/cobre, inventário sem limite, geração procedural limitada, dano de queda, derrota/resgate, depósito e uma melhoria de picareta. Não considerar implementados: biomas completos, inimigos, lojas independentes, elevadores, crafting, ferramentas múltiplas ou estruturas especiais. A expansão da 1.1.0 está em `RELEASE_1.1.0_PLAN.md`; correções obrigatórias estão em `PRE_EXPANSION_AUDIT.md`.

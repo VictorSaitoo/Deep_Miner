@@ -1,7 +1,7 @@
 # Progression — Deep Miner
 
 **Versão:** 0.1.0  
-**Estado:** proposta inicial; balanceamento pendente
+**Estado:** regras do MVP implementadas conforme decisão 004; expansão e balanceamento da 1.1.0 pendentes
 
 ## 1. Objetivo
 
@@ -31,11 +31,9 @@ Diretriz inicial:
 - A profundidade máxima registrada permanece.
 - Recuperação de parte dos itens pode ser uma melhoria ou mecânica futura.
 
-**Ainda não definido:** percentual perdido, quais categorias de item são afetadas e se existe uma forma de recuperar a carga.
+**Regra atual do MVP (decisão 004):** perde metade do cobre carregado, arredondada para cima. O cobre protegido, o nível da picareta e a profundidade máxima permanecem. A causa de derrota implementada é dano de queda; `R` solicita resgate e aplica a mesma perda.
 
-Esses valores devem ser decididos após testes de duração e risco das expedições.
-
-No MVP, a causa de derrota é o dano de queda (decisão 003). Percentual perdido, base e melhoria estão na decisão 004.
+A regra atual só afeta cobre porque ele é o único item de inventário implementado. Antes de adicionar ferro ou outros itens, definir explicitamente se todos os recursos carregados sofrem perda proporcional ou se existem categorias com tratamento diferente.
 
 ## 4. Melhorias permanentes
 
@@ -46,7 +44,7 @@ Categorias previstas:
 - Exploração: identificação de recursos e pontos de interesse.
 - Economia: melhores condições de venda ou serviços.
 
-O MVP deve implementar apenas uma melhoria permanente para validar o ciclo.
+**Implementação atual:** uma melhoria de picareta, nível 1 para nível 2, custa 15 de cobre protegido e altera o dano de mineração de 4 para 7 por segundo. A progressão está codificada em `scripts/progression/progress.gd`; não há ainda uma árvore genérica orientada por `UpgradeDefinition`.
 
 ## 5. Ferramentas
 
@@ -76,3 +74,10 @@ Registrar desde cedo:
 - Melhorias compradas.
 
 Essas métricas ajudarão a balancear a economia e a dificuldade.
+
+
+## 8. Persistência atual e lacunas
+
+O código atual salva apenas `bank`, `pickaxe_level` e `max_depth` em `user://save.json`, com `version = 1`. Não salva seed, mapa, posição, blocos alterados ou inventário carregado. Portanto, fechar/reabrir o jogo não retoma a expedição ativa. O formato atual também ainda não implementa o envelope completo, escrita atômica, backup e validação estrita descritos como alvo em `ARCHITECTURE.md`.
+
+Esses pontos são P0 da auditoria pré-expansão. Não adicionar novos IDs de item sem definir migração e política de compatibilidade.

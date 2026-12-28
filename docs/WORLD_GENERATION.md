@@ -85,7 +85,7 @@ Alterações no algoritmo podem mudar mapas antigos; a versão do gerador deve s
 
 ## Implementação atual (gerador v1)
 
-Mina de 60×68 blocos; superfície na linha 8; pedra por volta da linha 30 (±2 por coluna); 16 cavernas por passeio aleatório, nunca nas 5 primeiras linhas; 55 veios de cobre. A descida é sempre possível porque todo bloco pode ser minerado. A subida depende de cavar degraus; `R` volta à superfície até existir o retorno da Fase 5.
+Mina de 60×68 blocos; superfície na linha 8; pedra por volta da linha 30 (±2 por coluna); 16 cavernas por passeio aleatório, nunca nas 5 primeiras linhas; 55 veios de cobre. A descida é possível porque os blocos gerados são mineráveis. A subida depende de cavar degraus; no ciclo atual, `R` solicita resgate e aplica a penalidade de derrota (não é retorno gratuito).
 
 ## 8. Escopo do MVP
 
@@ -98,3 +98,10 @@ Para o MVP:
 - Usar seed reproduzível.
 
 Lojas variadas, biomas avançados, eventos complexos e grandes cavernas ficam para etapas posteriores.
+
+
+## 9. Limites da implementação atual e preparação da 1.1.0
+
+O gerador v1 cria uma mina fixa de 60×68 células, com terra/pedra, cavernas simples e veios de cobre. Não implementa regiões/biomas distintos, estruturas posicionadas, inimigos ou validação de conectividade geral. A seed é usada durante a geração, mas não é persistida no save atual.
+
+Antes de adicionar ferro ou alterar distribuição, ampliar testes de seeds e invariantes; incrementar `WorldGenerator.VERSION` quando a alteração mudar o resultado para uma mesma seed. Documentar os parâmetros do gerador e manter testes que confirmem spawn, limites, distribuição e caminho jogável.
