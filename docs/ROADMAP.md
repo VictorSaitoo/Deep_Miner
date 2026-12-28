@@ -29,7 +29,7 @@
 - [ ] Definir seleção/alvo de bloco.
 - [ ] Implementar mineração manual.
 - [ ] Implementar resistência dos blocos.
-- [ ] Implementar terra, pedra e cobre via `Resource`s tipados.
+- [x] Implementar terra, pedra e cobre via `Resource`s tipados.
 - [ ] Implementar coleta e inventário básico.
 
 **Critério de conclusão:** jogador consegue escavar, coletar e visualizar recursos.

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BlockDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone"
+display_name = "Pedra"
+max_health = 5.0
+color = Color(0.45, 0.47, 0.5, 1)

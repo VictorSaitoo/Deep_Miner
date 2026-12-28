@@ -2,6 +2,12 @@ extends Node2D
 ## Sala de teste da Fase 2. Medidas em tiles. Será substituída pelo mundo gerado.
 
 const TILE: int = 16
+const DIRT: BlockDefinition = preload("res://resources/blocks/dirt.tres")
+const STONE: BlockDefinition = preload("res://resources/blocks/stone.tres")
+const COPPER: BlockDefinition = preload("res://resources/blocks/copper_ore.tres")
+# Área de mineração: D = terra, S = pedra, C = cobre.
+const MINE_ORIGIN: Vector2i = Vector2i(46, 30)
+const MINE_ROWS: Array[String] = ["DDDDCDDSSDDD", "DSSDDDCCSSSD"]
 const SOLIDS: Array[Rect2i] = [
 	Rect2i(0, 32, 60, 2), Rect2i(0, 0, 1, 32), Rect2i(59, 0, 1, 32),
 	Rect2i(10, 30, 4, 2), Rect2i(16, 28, 4, 4), Rect2i(40, 31, 6, 1),
@@ -14,6 +20,17 @@ func _ready() -> void:
 		_add_block(rect, false)
 	for rect: Rect2i in PLATFORMS:
 		_add_block(rect, true)
+	_add_mine()
+
+
+func _add_mine() -> void:
+	var world: WorldView = WorldView.new()
+	world.name = "World"
+	add_child(world)
+	var legend: Dictionary[String, BlockDefinition] = {"D": DIRT, "S": STONE, "C": COPPER}
+	for y: int in MINE_ROWS.size():
+		for x: int in MINE_ROWS[y].length():
+			world.add_block(legend[MINE_ROWS[y][x]], MINE_ORIGIN + Vector2i(x, y))
 
 
 func _add_block(tiles: Rect2i, one_way: bool) -> void:

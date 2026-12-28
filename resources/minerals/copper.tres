@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MineralDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mineral_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"copper"
+display_name = "Cobre"
+base_value = 5

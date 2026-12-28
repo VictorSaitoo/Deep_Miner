@@ -2,6 +2,13 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.4.0] — 2026-12-28
+
+### Adicionado
+- `Resource`s de terra, pedra, minério de cobre e cobre.
+- `WorldGrid` (estado dos blocos) e `WorldView` (visual e colisão).
+- Área de mineração na sala de teste e teste unitário do mundo.
+
 ## [0.3.1] — 2026-12-28
 
 ### Corrigido

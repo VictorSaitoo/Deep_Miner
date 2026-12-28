@@ -130,6 +130,7 @@ extends Resource
 @export var minimum_tool_level: int = 0
 @export var drops: Array[DropEntry] = []
 @export var collision_enabled: bool = true
+@export var color: Color = Color.WHITE # visual provisório
 ```
 
 `id` é estável e único. `max_health` deve ser positivo. `drops` referencia definições de item/minério, nunca nós de cena. O estado de uma ocorrência no mundo guarda `definition_id` e `current_health` separadamente.
