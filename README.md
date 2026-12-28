@@ -1,13 +1,13 @@
 # Deep Miner
 
-**Documentação do projeto — versão 0.6.0**
+**Documentação do projeto — versão 0.7.0**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador controla um minerador que explora um mundo subterrâneo vertical, escava blocos manualmente, coleta recursos, encontra cavernas e estruturas especiais e investe parte do que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- Etapa: Fase 3 implementada (falta validar jogando); próxima é a Fase 4.
-- Versão documental: `0.6.0`.
+- Etapa: Fase 4 implementada (falta validar jogando); próxima é a Fase 5.
+- Versão documental: `0.7.0`.
 - Direção visual: pixel art.
 - Câmera: lateral (side view).
 - Mundo: vertical, contínuo na exploração, com regiões e biomas reconhecíveis.
@@ -16,7 +16,7 @@ Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. 
 ## Como rodar
 
 1. No Godot 4.8, **Importar** → selecione `project.godot`.
-2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar.
+2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; R volta à superfície, N gera outra mina.
 
 Testes (no terminal, na pasta do projeto, depois de abrir o projeto uma vez):
 
@@ -24,6 +24,8 @@ Testes (no terminal, na pasta do projeto, depois de abrir o projeto uma vez):
 godot --headless --script res://tests/unit/test_player_movement.gd
 godot --headless --script res://tests/unit/test_world_grid.gd
 godot --headless --script res://tests/unit/test_block_targeting.gd
+godot --headless --script res://tests/unit/test_world_generator.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
 ```
 

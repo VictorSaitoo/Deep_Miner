@@ -2,6 +2,12 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.7.0] — 2026-12-28
+
+### Adicionado
+- Gerador v1 com seed, terra, pedra, cavernas e veios de cobre; cena `mine.tscn`.
+- Atalhos provisórios R (voltar à superfície) e N (nova mina).
+
 ## [0.6.0] — 2026-12-28
 
 ### Adicionado

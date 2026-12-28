@@ -35,11 +35,11 @@
 **Critério de conclusão:** jogador consegue escavar, coletar e visualizar recursos.
 
 ## Fase 4 — Mundo procedural
-- [ ] Implementar seed.
-- [ ] Gerar terreno vertical.
-- [ ] Distribuir materiais.
-- [ ] Gerar espaços vazios e cavernas simples.
-- [ ] Validar continuidade e jogabilidade.
+- [x] Implementar seed.
+- [x] Gerar terreno vertical.
+- [x] Distribuir materiais.
+- [x] Gerar espaços vazios e cavernas simples.
+- [x] Validar continuidade e jogabilidade.
 
 **Critério de conclusão:** uma expedição gera um mapa reproduzível por seed e versão do gerador.
 

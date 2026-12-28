@@ -83,6 +83,10 @@ Cada expedição deve poder ser reproduzida por uma seed. A seed deve ser regist
 
 Alterações no algoritmo podem mudar mapas antigos; a versão do gerador deve ser identificável.
 
+## Implementação atual (gerador v1)
+
+Mina de 60×68 blocos; superfície na linha 8; pedra por volta da linha 30 (±2 por coluna); 16 cavernas por passeio aleatório, nunca nas 5 primeiras linhas; 55 veios de cobre. A descida é sempre possível porque todo bloco pode ser minerado. A subida depende de cavar degraus; `R` volta à superfície até existir o retorno da Fase 5.
+
 ## 8. Escopo do MVP
 
 Para o MVP:
