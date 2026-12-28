@@ -1,0 +1,49 @@
+# Changelog — documentação
+
+Todas as alterações relevantes do projeto devem ser registradas aqui.
+
+## [0.3.1] — 2026-12-28
+
+### Corrigido
+- Sala de teste: obstáculos e plataformas mais baixos e próximos; o percurso antigo tinha saltos impossíveis.
+- Teste de integração agora percorre os quatro degraus.
+
+## [0.3.0] — 2026-12-28
+
+### Adicionado
+- Projeto Godot 4.8: minerador provisório, sala de teste, plataformas, câmera e testes.
+- Decisão 003 (escala 480×270, tile 16, dano de queda, inventário sem limite, plataformas).
+
+### Alterado
+- `hardness` removido do contrato de bloco.
+- Arquitetura, game design, progressão, roadmap e README atualizados.
+
+### Validação
+- Controles testados pelo autor após a correção 0.3.1.
+
+## [0.2.0] — 2026-12-28
+
+### Alterado
+- Decisão 002 aprovada: Godot 4.8 + GDScript tipado.
+- `ARCHITECTURE.md` atualizado com convenções da stack, `Resource`s tipados, separação de lógica pura, módulos `Enemies`, `Structures` e `UI`, contratos de dados, fluxo de mineração e invariantes de persistência.
+- `GDD.md` definido como fonte da verdade para visão, pilares e escopo do MVP.
+- `GAME_DESIGN.md` reposicionado como especificação operacional complementar, sem duplicar a visão do GDD.
+- README e roadmap alinhados à tecnologia aprovada.
+
+## [0.1.0] — 2026-12-28
+
+### Adicionado
+- Conceito inicial e pilares de Deep Miner.
+- Definições iniciais de gameplay.
+- Estrutura documental e arquitetura proposta.
+- Proposta de geração procedural híbrida.
+- Diretrizes iniciais de progressão e perda parcial.
+- Roadmap do MVP.
+
+### Decisões registradas
+- Pixel art e câmera lateral.
+- Mineração manual.
+- Movimentação híbrida: movimento livre com mineração baseada em blocos.
+- Retorno combinado: elevadores/pontos, consumíveis e caminhos físicos.
+- Mundo híbrido: exploração contínua com regiões reconhecíveis.
+- Morte com perda parcial de recursos.

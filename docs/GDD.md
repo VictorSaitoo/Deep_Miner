@@ -1,0 +1,88 @@
+# GDD — Deep Miner
+
+**Versão:** 0.2.0  
+**Estado:** baseline de visão e escopo aprovado; detalhes operacionais em documentos complementares
+
+## 1. Visão geral
+
+Deep Miner é um jogo 2D de plataforma, mineração e exploração com estrutura roguelike. O jogador começa na superfície e realiza expedições cada vez mais profundas. Durante cada expedição, escava o terreno, coleta minérios, encontra cavernas, enfrenta perigos e decide quando continuar ou retornar.
+
+Os recursos protegidos e os avanços permanentes permitem fortalecer o minerador entre as expedições. O objetivo central é alcançar profundidades maiores e descobrir o que existe nas regiões subterrâneas.
+
+## 2. Fantasia do jogador
+
+O jogador deve sentir que é um minerador explorando um subsolo desconhecido: abrir o próprio caminho, avaliar riscos, escolher o que carregar, descobrir passagens e decidir se vale a pena continuar descendo.
+
+## 3. Pilares de design
+
+1. **Exploração vertical:** a progressão principal acontece em profundidade.
+2. **Mineração manual:** o jogador escolhe blocos e executa a ação de quebrá-los.
+3. **Descoberta:** cavernas, recursos, estruturas e eventos dão variedade às expedições.
+4. **Risco e recompensa:** continuar explorando pode render mais, mas aumenta o risco de perder recursos.
+5. **Progressão entre expedições:** melhorias permanentes tornam futuras tentativas mais capazes.
+
+## 4. Gênero e apresentação
+
+- Gênero: plataforma 2D com mineração e elementos roguelike.
+- Câmera: lateral.
+- Arte: pixel art estilizada, com silhuetas claras e leitura visual simples.
+- Mundo: vertical e explorável, com regiões subterrâneas distintas.
+- Jogador: um minerador com ferramentas e equipamentos evolutivos.
+- Tecnologia: Godot 4.8 com GDScript tipado (decisão aprovada; ver `decisions/002-technology-pending.md`).
+
+## 5. Estrutura da experiência
+
+1. Preparar o equipamento na superfície.
+2. Iniciar uma expedição.
+3. Descer, explorar e escavar.
+4. Coletar recursos e administrar espaço/capacidade.
+5. Encontrar pontos de retorno, lojas ou cavernas opcionais.
+6. Escolher entre continuar descendo ou retornar.
+7. Encerrar a expedição por retorno ou derrota.
+8. Converter parte dos ganhos em melhorias permanentes.
+9. Iniciar uma nova expedição.
+
+## 6. Escopo do primeiro MVP
+
+O primeiro MVP deve provar o ciclo principal, não representar o jogo completo.
+
+### Incluído
+- Um personagem jogável.
+- Movimentação lateral, pulo e queda.
+- Mineração manual de blocos adjacentes.
+- Terreno composto inicialmente por terra e pedra.
+- Um minério coletável: cobre.
+- Inventário básico.
+- Mundo vertical procedural simples e reproduzível por seed.
+- Uma estrutura especial de retorno ou serviço.
+- Uma forma de encerrar a expedição e voltar à base.
+- Uma melhoria permanente.
+- Registro da profundidade máxima.
+
+### Fora do MVP
+- Chefes e grandes confrontos.
+- Vários biomas completos.
+- Muitas classes de ferramentas.
+- Árvore de habilidades extensa.
+- História elaborada e diálogos complexos.
+- Multiplayer.
+- Sistemas avançados de crafting.
+- Grande variedade de inimigos e eventos.
+
+## 7. Direção de experiência
+
+O jogo deve ser fácil de compreender, mas oferecer decisões relevantes. O jogador deve entender por que uma ferramenta melhor ajuda, por que uma região é perigosa e o que pode perder ao continuar.
+
+A dificuldade deve crescer por profundidade e por combinação de obstáculos, não apenas por aumentar a resistência dos blocos.
+
+## 8. Fonte da verdade e documentos complementares
+
+Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo do MVP**. Não deve duplicar especificações operacionais detalhadas.
+
+- `GAME_DESIGN.md`: contratos e regras operacionais de gameplay. Deve permanecer compatível com os pilares e o escopo deste GDD; em caso de divergência sobre visão/escopo, prevalece este GDD.
+- `ARCHITECTURE.md`: decisões técnicas, módulos, dados, fluxo de sistemas e persistência.
+- `WORLD_GENERATION.md`: regras de geração do mundo.
+- `PROGRESSION.md`: economia, morte e melhorias.
+- `ROADMAP.md`: fases e critérios de entrega.
+
+Questões de balanceamento ainda abertas devem ser registradas no documento de sistema correspondente, sem alterar silenciosamente os pilares aprovados.
