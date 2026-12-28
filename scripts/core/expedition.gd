@@ -36,6 +36,7 @@ func _ready() -> void:
 	for cell: Vector2i in cells:
 		world.add_block(definitions[cells[cell]], cell)
 	_add_bounds()
+	_add_base_platform()
 
 	_player.position = SPAWN
 	var camera: Camera2D = _player.get_node("Camera")
@@ -109,7 +110,7 @@ func defeat(reason: String) -> void:
 	health = MAX_HEALTH
 	_player.position = SPAWN
 	_player.velocity = Vector2.ZERO
-	_hud.notify("%s: você perdeu %d de cobre." % [reason, lost])
+	_hud.show_death(reason, lost)
 	progress.save(save_path)
 
 
@@ -129,6 +130,27 @@ func _add_marker() -> void:
 	marker.size = Vector2(4 * TILE, 3 * TILE)
 	marker.color = Color(0.3, 0.55, 0.6, 0.45)
 	add_child(marker)
+
+
+# Fora da grade: não pode ser minerada. S + pulo atravessa para baixo.
+func _add_base_platform() -> void:
+	var size: Vector2 = Vector2(12 * TILE, 4)
+	var body: StaticBody2D = StaticBody2D.new()
+	body.name = "BasePlatform"
+	body.position = Vector2(SPAWN.x, WorldGenerator.SURFACE * TILE + size.y / 2.0)
+	body.collision_layer = 2
+	var shape: RectangleShape2D = RectangleShape2D.new()
+	shape.size = size
+	var collision: CollisionShape2D = CollisionShape2D.new()
+	collision.shape = shape
+	collision.one_way_collision = true
+	body.add_child(collision)
+	var visual: ColorRect = ColorRect.new()
+	visual.position = -size / 2.0
+	visual.size = size
+	visual.color = Color("b9925a")
+	body.add_child(visual)
+	add_child(body)
 
 
 func _add_bounds() -> void:

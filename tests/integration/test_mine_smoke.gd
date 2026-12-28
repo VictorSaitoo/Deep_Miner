@@ -8,6 +8,8 @@ func _init() -> void:
 
 func _run() -> void:
 	var mine: Node = (load("res://scenes/main/mine.tscn") as PackedScene).instantiate()
+	# O teste sempre começa sem save anterior.
+	DirAccess.remove_absolute("user://smoke_save.json")
 	mine.set("save_path", "user://smoke_save.json")
 	mine.set("show_help", false)
 	root.add_child(mine)
@@ -30,6 +32,26 @@ func _run() -> void:
 	inventory.add(&"copper", 4)
 	mine.call("defeat", "Teste")
 	ok = ok and inventory.count(&"copper") == 2 and progress.bank == 5
+	# Sem blocos sob a base, a plataforma segura o jogador.
+	var world: WorldView = mine.get_node("World")
+	for x: int in range(24, 36):
+		for y: int in range(8, 20):
+			world.remove_block(Vector2i(x, y))
+	paused = false
+	mine.call("return_to_base")
+	player.position = Vector2(480, 117)
+	player.velocity = Vector2.ZERO
+	for i: int in 30:
+		await physics_frame
+	ok = ok and player.is_on_floor() and player.position.y < 120.0
+	# Queda de 10 tiles mata com vida cheia.
+	inventory.add(&"copper", 6)
+	player.position = Vector2(480, -43)
+	for i: int in 90:
+		await physics_frame
+	ok = ok and paused and int(mine.get("health")) == 100 and inventory.count(&"copper") < 8
+	print("morte: %s" % ("ok" if paused else "FALHOU"))
+	paused = false
 	DirAccess.remove_absolute("user://smoke_save.json")
 	print("mina: %s" % ("ok" if ok else "FALHOU"))
 	quit(0 if ok else 1)

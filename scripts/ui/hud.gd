@@ -15,6 +15,7 @@ R: resgate (perde metade do cobre)
 Esc: continuar / pausar"""
 
 var _inventory: Inventory
+var _screen: Label
 var _info: Label
 var _hint: Label
 var _notice: Label
@@ -28,7 +29,7 @@ func setup(inventory: Inventory) -> void:
 	_inventory = inventory
 	var panel: ColorRect = ColorRect.new()
 	panel.position = Vector2(20, 4)
-	panel.size = Vector2(230, 40)
+	panel.size = Vector2(270, 44)
 	panel.color = Color(0, 0, 0, 0.55)
 	add_child(panel)
 	_health.position = Vector2(24, 8)
@@ -42,11 +43,10 @@ func setup(inventory: Inventory) -> void:
 	_overlay.color = Color(0.05, 0.04, 0.06, 0.92)
 	_overlay.visible = false
 	add_child(_overlay)
-	var help: Label = _label(Vector2.ZERO, _overlay)
-	help.text = HELP
-	help.size = _overlay.size
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_screen = _label(Vector2.ZERO, _overlay)
+	_screen.size = _overlay.size
+	_screen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_screen.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String) -> void:
@@ -63,8 +63,21 @@ func notify(message: String) -> void:
 
 
 func toggle_help() -> void:
-	_overlay.visible = not _overlay.visible
-	get_tree().paused = _overlay.visible
+	if _overlay.visible:
+		_overlay.visible = false
+		get_tree().paused = false
+	else:
+		_show_screen(HELP)
+
+
+func show_death(reason: String, lost: int) -> void:
+	_show_screen("VOCÊ MORREU\n\n%s\nVocê perdeu %d de cobre.\n\nEsc: voltar à base" % [reason, lost])
+
+
+func _show_screen(text: String) -> void:
+	_screen.text = text
+	_overlay.visible = true
+	get_tree().paused = true
 
 
 func _process(delta: float) -> void:
@@ -81,6 +94,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _label(at: Vector2, parent: Node = self) -> Label:
 	var label: Label = Label.new()
 	label.position = at
-	label.add_theme_font_size_override("font_size", 9)
+	label.add_theme_font_size_override("font_size", 10)
 	parent.add_child(label)
 	return label

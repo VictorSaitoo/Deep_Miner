@@ -18,7 +18,7 @@ func _init() -> void:
 	if loaded.pickaxe_level != 1 or loaded.max_depth != 12:
 		failures += 1
 	DirAccess.remove_absolute("user://test_save.json")
-	if FallDamage.for_speed(306.0) != 0 or FallDamage.for_speed(500.0) != 90:
+	if FallDamage.for_speed(306.0) != 0 or FallDamage.for_speed(500.0) != 120:
 		failures += 1
 	print("progress: %d falha(s)" % failures)
 	quit(1 if failures > 0 else 0)

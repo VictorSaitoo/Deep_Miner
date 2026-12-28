@@ -2,6 +2,13 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.9.1] — 2026-12-28
+
+### Corrigido
+- Quedas altas agora matam e mostram a tela de morte.
+- Textos pixelados: a escala passou a `canvas_items` e a fonte aumentou.
+- Plataforma indestrutível na base, para não perder o acesso.
+
 ## [0.9.0] — 2026-12-28
 
 ### Adicionado

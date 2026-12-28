@@ -1,13 +1,13 @@
 # Deep Miner
 
-**Documentação do projeto — versão 0.9.0**
+**Documentação do projeto — versão 0.9.1**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador controla um minerador que explora um mundo subterrâneo vertical, escava blocos manualmente, coleta recursos, encontra cavernas e estruturas especiais e investe parte do que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
 - Etapa: MVP integrado (Fase 6); falta a validação final jogando.
-- Versão documental: `0.9.0`.
+- Versão documental: `0.9.1`.
 - Direção visual: pixel art.
 - Câmera: lateral (side view).
 - Mundo: vertical, contínuo na exploração, com regiões e biomas reconhecíveis.
