@@ -35,6 +35,16 @@ func _add_mine() -> void:
 	highlight.world = world
 	highlight.player = $Player
 	add_child(highlight)
+	var inventory: Inventory = Inventory.new()
+	var mining: MiningController = MiningController.new()
+	mining.name = "Mining"
+	mining.world = world
+	mining.player = $Player
+	mining.inventory = inventory
+	add_child(mining)
+	var hud: Hud = Hud.new()
+	add_child(hud)
+	hud.setup(inventory)
 
 
 func _add_block(tiles: Rect2i, one_way: bool) -> void:

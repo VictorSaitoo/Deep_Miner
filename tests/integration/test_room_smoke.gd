@@ -39,6 +39,16 @@ func _run() -> void:
 		var landed: bool = absf(player.position.y + 11.0 - step.y) < 1.0
 		print("degrau y=%d: %s" % [step.y, "ok" if landed else "FALHOU"])
 		ok = ok and landed
+	# Mineração: em cima do bloco de cobre, minera para baixo.
+	player.position = Vector2(808, 469)
+	player.velocity = Vector2.ZERO
+	await _frames(5)
+	var mining: MiningController = room.get_node("Mining")
+	for i: int in 90:
+		mining.mine_step(Vector2(808, 488), 1.0 / 60.0)
+	var mined: int = mining.inventory.count(&"copper")
+	print("mineracao: %d cobre" % mined)
+	ok = ok and mined >= 1
 	print("integracao: %s (pulo %.1f px)" % ["ok" if ok else "FALHOU", start.y - top])
 	quit(0 if ok else 1)
 

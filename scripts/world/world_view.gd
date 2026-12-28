@@ -36,5 +36,13 @@ func remove_block(cell: Vector2i) -> void:
 		_bodies.erase(cell)
 
 
+func refresh_block(cell: Vector2i) -> void:
+	var state: BlockState = grid.get_block(cell)
+	var definition: BlockDefinition = definition_of(state)
+	var lost: float = 1.0 - state.current_health / definition.max_health
+	var visual: ColorRect = _bodies[cell].get_child(-1)
+	visual.color = definition.color.darkened(lost * 0.7)
+
+
 func definition_of(state: BlockState) -> BlockDefinition:
 	return _definitions[state.definition_id]

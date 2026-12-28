@@ -1,0 +1,18 @@
+class_name Inventory
+extends RefCounted
+## Itens coletados, sem limite de capacidade no MVP (decisão 003).
+
+signal changed(item_id: StringName, amount: int)
+
+var _items: Dictionary[StringName, int] = {}
+
+
+func add(item_id: StringName, amount: int) -> void:
+	if amount <= 0:
+		return
+	_items[item_id] = count(item_id) + amount
+	changed.emit(item_id, _items[item_id])
+
+
+func count(item_id: StringName) -> int:
+	return _items.get(item_id, 0)

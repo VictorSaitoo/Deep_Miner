@@ -13,5 +13,8 @@ func _init() -> void:
 		failures += 1
 	if BlockTargeting.evaluate(grid, Vector2(8, 8), Vector2(8, 8)) != BlockTargeting.Result.NO_BLOCK:
 		failures += 1
+	grid.place(load("res://resources/blocks/dirt.tres"), Vector2i(1, 0))
+	if BlockTargeting.evaluate(grid, Vector2(8, 8), aim) != BlockTargeting.Result.BLOCKED:
+		failures += 1
 	print("block_targeting: %d falha(s)" % failures)
 	quit(1 if failures > 0 else 0)

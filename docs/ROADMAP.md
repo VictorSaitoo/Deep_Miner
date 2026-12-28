@@ -27,10 +27,10 @@
 
 ## Fase 3 — Protótipo de mineração
 - [x] Definir seleção/alvo de bloco.
-- [ ] Implementar mineração manual.
-- [ ] Implementar resistência dos blocos.
+- [x] Implementar mineração manual.
+- [x] Implementar resistência dos blocos.
 - [x] Implementar terra, pedra e cobre via `Resource`s tipados.
-- [ ] Implementar coleta e inventário básico.
+- [x] Implementar coleta e inventário básico.
 
 **Critério de conclusão:** jogador consegue escavar, coletar e visualizar recursos.
 

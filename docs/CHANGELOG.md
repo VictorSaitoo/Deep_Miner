@@ -2,6 +2,13 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.6.0] — 2026-12-28
+
+### Adicionado
+- Mineração segurando o botão esquerdo, com bloco escurecendo.
+- Drops, inventário sem limite e contador de cobre.
+- Regra contra minerar bloco escondido.
+
 ## [0.5.0] — 2026-12-28
 
 ### Adicionado

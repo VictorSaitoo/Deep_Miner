@@ -1,0 +1,28 @@
+class_name MiningController
+extends Node
+## Aplica a ferramenta no bloco apontado enquanto o botão está pressionado.
+
+var world: WorldView
+var player: Node2D
+var inventory: Inventory
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _physics_process(delta: float) -> void:
+	if Input.is_action_pressed("mine"):
+		mine_step(player.get_global_mouse_position(), delta)
+
+
+func mine_step(aim: Vector2, delta: float) -> void:
+	if BlockTargeting.evaluate(world.grid, player.global_position, aim) != BlockTargeting.Result.IN_RANGE:
+		return
+	var cell: Vector2i = BlockTargeting.cell_at(aim)
+	var block: BlockState = world.grid.get_block(cell)
+	var definition: BlockDefinition = world.definition_of(block)
+	if not MiningRules.damage(block, MiningRules.DAMAGE_PER_SECOND * delta):
+		world.refresh_block(cell)
+		return
+	world.remove_block(cell)
+	var drops: Dictionary[StringName, int] = MiningRules.roll_drops(definition, _rng)
+	for item_id: StringName in drops:
+		inventory.add(item_id, drops[item_id])
