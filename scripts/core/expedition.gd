@@ -7,14 +7,16 @@ const SPAWN: Vector2 = Vector2(30 * TILE, WorldGenerator.SURFACE * TILE - 11)
 @export var seed_value: int = 0  # 0 = sorteia uma seed
 @export var save_path: String = "user://save.json"
 
+@export var show_help: bool = true
+
 const MAX_HEALTH: int = 100
+static var _help_shown: bool = false
 
 var health: int = MAX_HEALTH
 var progress: Progress
 var inventory: Inventory = Inventory.new()
 var _mining: MiningController = MiningController.new()
-var _status: Label = Label.new()
-var _message: String = ""
+var _hud: Hud = Hud.new()
 
 @onready var _player: CharacterBody2D = $Player
 
@@ -51,12 +53,11 @@ func _ready() -> void:
 	highlight.world = world
 	highlight.player = _player
 	add_child(highlight)
-	var hud: Hud = Hud.new()
-	add_child(hud)
-	hud.setup(inventory)
-	_status.position = Vector2(20, 20)
-	_status.add_theme_font_size_override("font_size", 8)
-	hud.add_child(_status)
+	add_child(_hud)
+	_hud.setup(inventory)
+	if show_help and not _help_shown:
+		_help_shown = true
+		_hud.toggle_help()
 
 
 func _process(_delta: float) -> void:
@@ -67,8 +68,7 @@ func _process(_delta: float) -> void:
 		hint = "E: depositar  N: nova mina  U: picareta (%d)" % Progress.UPGRADE_COST
 		if progress.pickaxe_level > 0:
 			hint = "E: depositar  N: nova mina"
-	_status.text = "Vida %d | Base %d | Picareta %d | Prof. %d (recorde %d) | Seed %d\n%s\n%s" % [
-		health, progress.bank, progress.pickaxe_level + 1, depth, progress.max_depth, seed_value, hint, _message]
+	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda")
 
 
 # Sair ou trocar de mina salva o recorde.
@@ -77,6 +77,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
@@ -88,7 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return_to_base()
 	elif key.physical_keycode == KEY_U and progress.buy_upgrade():
 		_mining.damage_per_second = progress.damage_per_second()
-		_message = "Picareta melhorada!"
+		_hud.notify("Picareta melhorada!")
 		progress.save(save_path)
 	elif key.physical_keycode == KEY_N:
 		return_to_base()
@@ -98,7 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func return_to_base() -> void:
 	progress.deposit(inventory)
 	health = MAX_HEALTH
-	_message = "Cobre protegido na base."
+	_hud.notify("Cobre protegido na base.")
 	progress.save(save_path)
 
 
@@ -107,7 +109,7 @@ func defeat(reason: String) -> void:
 	health = MAX_HEALTH
 	_player.position = SPAWN
 	_player.velocity = Vector2.ZERO
-	_message = "%s: você perdeu %d de cobre." % [reason, lost]
+	_hud.notify("%s: você perdeu %d de cobre." % [reason, lost])
 	progress.save(save_path)
 
 

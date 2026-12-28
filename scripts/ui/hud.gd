@@ -1,17 +1,86 @@
 class_name Hud
 extends CanvasLayer
+## Painel, avisos e tela de ajuda/pausa. Só exibe; as regras ficam fora daqui.
 
-var _label: Label = Label.new()
+const HELP: String = """DEEP MINER
+
+Desça, colete cobre e volte à base para protegê-lo.
+Quedas altas machucam. Morrer custa metade do cobre carregado.
+
+A/D: andar    Espaço: pular    S + Espaço: descer plataforma
+Mouse: mirar    Botão esquerdo: minerar
+Na base: E depositar, U melhorar picareta, N nova mina
+R: resgate (perde metade do cobre)
+
+Esc: continuar / pausar"""
+
+var _inventory: Inventory
+var _info: Label
+var _hint: Label
+var _notice: Label
+var _health: ColorRect = ColorRect.new()
+var _overlay: ColorRect = ColorRect.new()
+var _notice_time: float = 0.0
 
 
 func setup(inventory: Inventory) -> void:
-	_label.position = Vector2(20, 6)
-	_label.add_theme_font_size_override("font_size", 10)
-	_label.text = "Cobre: %d" % inventory.count(&"copper")
-	add_child(_label)
-	inventory.changed.connect(_on_changed)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_inventory = inventory
+	var panel: ColorRect = ColorRect.new()
+	panel.position = Vector2(20, 4)
+	panel.size = Vector2(230, 40)
+	panel.color = Color(0, 0, 0, 0.55)
+	add_child(panel)
+	_health.position = Vector2(24, 8)
+	_health.size = Vector2(100, 5)
+	_health.color = Color("d9534f")
+	add_child(_health)
+	_info = _label(Vector2(24, 15))
+	_hint = _label(Vector2(20, 252))
+	_notice = _label(Vector2(20, 48))
+	_overlay.size = Vector2(480, 270)
+	_overlay.color = Color(0.05, 0.04, 0.06, 0.92)
+	_overlay.visible = false
+	add_child(_overlay)
+	var help: Label = _label(Vector2.ZERO, _overlay)
+	help.text = HELP
+	help.size = _overlay.size
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
-func _on_changed(item_id: StringName, amount: int) -> void:
-	if item_id == &"copper":
-		_label.text = "Cobre: %d" % amount
+func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String) -> void:
+	_health.size.x = health
+	_info.text = "Cobre: %d   Base: %d   Picareta: %d\nProf.: %d  Recorde: %d  Seed: %d" % [
+		_inventory.count(&"copper"), progress.bank, progress.pickaxe_level + 1,
+		depth, progress.max_depth, seed_value]
+	_hint.text = hint
+
+
+func notify(message: String) -> void:
+	_notice.text = message
+	_notice_time = 3.0
+
+
+func toggle_help() -> void:
+	_overlay.visible = not _overlay.visible
+	get_tree().paused = _overlay.visible
+
+
+func _process(delta: float) -> void:
+	_notice_time -= delta
+	_notice.visible = _notice_time > 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if _overlay != null and key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
+		toggle_help()
+
+
+func _label(at: Vector2, parent: Node = self) -> Label:
+	var label: Label = Label.new()
+	label.position = at
+	label.add_theme_font_size_override("font_size", 9)
+	parent.add_child(label)
+	return label

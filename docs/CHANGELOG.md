@@ -2,6 +2,18 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.9.0] — 2026-12-28
+
+### Adicionado
+- Painel com barra de vida, avisos temporários, tela de ajuda e pausa (Esc).
+- Teste do ciclo de depósito, melhoria e derrota.
+
+### Balanceamento
+- Valores da decisão 004 mantidos após o teste do autor na 0.8.0.
+
+### Pendente
+- Sessão completa jogada pelo autor para declarar o MVP (1.0.0).
+
 ## [0.8.0] — 2026-12-28
 
 ### Adicionado

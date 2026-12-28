@@ -1,13 +1,13 @@
 # Deep Miner
 
-**Documentação do projeto — versão 0.8.0**
+**Documentação do projeto — versão 0.9.0**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador controla um minerador que explora um mundo subterrâneo vertical, escava blocos manualmente, coleta recursos, encontra cavernas e estruturas especiais e investe parte do que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- Etapa: Fase 5 implementada (falta validar jogando); próxima é a Fase 6.
-- Versão documental: `0.8.0`.
+- Etapa: MVP integrado (Fase 6); falta a validação final jogando.
+- Versão documental: `0.9.0`.
 - Direção visual: pixel art.
 - Câmera: lateral (side view).
 - Mundo: vertical, contínuo na exploração, com regiões e biomas reconhecíveis.
@@ -16,7 +16,7 @@ Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. 
 ## Como rodar
 
 1. No Godot 4.8, **Importar** → selecione `project.godot`.
-2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; na base, E deposita, U melhora a picareta e N gera outra mina; R pede resgate.
+2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; na base, E deposita, U melhora a picareta e N gera outra mina; R pede resgate; Esc mostra a ajuda e pausa.
 
 Testes (no terminal, na pasta do projeto, depois de abrir o projeto uma vez):
 

@@ -55,12 +55,12 @@
 **Critério de conclusão:** o ciclo de expedição, retorno/derrota e melhoria funciona.
 
 ## Fase 6 — MVP integrado
-- [ ] Integrar sistemas.
-- [ ] Criar interface mínima.
-- [ ] Corrigir bugs críticos.
-- [ ] Testar seeds diferentes.
-- [ ] Ajustar ritmo e dificuldade.
-- [ ] Atualizar documentação e changelog.
+- [x] Integrar sistemas.
+- [x] Criar interface mínima.
+- [x] Corrigir bugs críticos.
+- [x] Testar seeds diferentes.
+- [x] Ajustar ritmo e dificuldade.
+- [x] Atualizar documentação e changelog.
 
 **Critério de conclusão:** uma sessão completa é jogável do início ao fim, com progressão entre tentativas.
 
