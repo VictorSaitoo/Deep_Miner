@@ -31,6 +31,10 @@ func _add_mine() -> void:
 	for y: int in MINE_ROWS.size():
 		for x: int in MINE_ROWS[y].length():
 			world.add_block(legend[MINE_ROWS[y][x]], MINE_ORIGIN + Vector2i(x, y))
+	var highlight: TargetHighlight = TargetHighlight.new()
+	highlight.world = world
+	highlight.player = $Player
+	add_child(highlight)
 
 
 func _add_block(tiles: Rect2i, one_way: bool) -> void:

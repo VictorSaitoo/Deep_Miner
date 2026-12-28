@@ -2,6 +2,11 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [0.5.0] — 2026-12-28
+
+### Adicionado
+- Mira com o mouse, alcance de 2 tiles e contorno no bloco apontado, com teste unitário.
+
 ## [0.4.0] — 2026-12-28
 
 ### Adicionado

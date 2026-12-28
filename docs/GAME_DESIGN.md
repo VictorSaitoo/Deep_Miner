@@ -19,6 +19,8 @@ Controles do protótipo: A/D ou setas movem; Espaço, W ou seta para cima pulam 
 
 ## 2. Mineração manual
 
+Mira no protótipo: mouse. Alcance de 2 tiles (32 px) do centro do jogador até a borda do bloco. Contorno amarelo ao alcance, vermelho fora. Em aberto: impedir minerar um bloco escondido atrás de outro.
+
 A mineração é iniciada pelo jogador, não automaticamente por proximidade.
 
 Contrato funcional:

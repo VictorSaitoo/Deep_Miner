@@ -26,7 +26,7 @@
 **Critério de conclusão:** personagem consegue navegar em uma área de teste estável.
 
 ## Fase 3 — Protótipo de mineração
-- [ ] Definir seleção/alvo de bloco.
+- [x] Definir seleção/alvo de bloco.
 - [ ] Implementar mineração manual.
 - [ ] Implementar resistência dos blocos.
 - [x] Implementar terra, pedra e cobre via `Resource`s tipados.
