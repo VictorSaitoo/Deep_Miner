@@ -282,3 +282,13 @@ Os sistemas abaixo são escopo planejado, não implementação confirmada.
 - `Generation` escolhe/gera áreas com seed e versão; `World` mantém instâncias ativas; `Structures` controla interações.
 - As duas áreas novas devem ser independentes em requisitos de progressão.
 - Dados de área, depósitos, itens e buffs devem ser configuráveis por `Resource`s tipados.
+
+
+## Diretrizes arquiteturais aprovadas para 1.2.0
+
+- **Mochila:** inventário de expedição por peso; `can_add` e `add` devem garantir coleta atômica. O golpe final que não comporta o drop não destrói o bloco; o resultado do drop é preservado para nova tentativa.
+- **Base:** entrada na base dispara depósito automático e cura completa uma vez por entrada. A interação `E` abre a loja.
+- **Cristais:** estoque protegido da base separado do único espaço portátil. Upgrade de luvas habilita transporte e ativação manual; peso dos cristais tem três estados derivados de dois upgrades universais (100%, 50%, 0%).
+- **Mundo:** regiões conectadas no mesmo mundo procedural. Separar geração de blocos, carregamento/instanciação por chunks e visibilidade/percepção. Chunks descarregados preservam estado e alterações; não rerrolar sua geração ao recarregar.
+- **Iluminação:** luzes e oclusores 2D nativos da Godot, instanciados apenas para conteúdo carregado. Visibilidade lógica continua separada da luz física.
+- **Save:** corrigir e testar migração 1.1.0 antes de alterar schema; preservar todos os campos existentes de progresso.

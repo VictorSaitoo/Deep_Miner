@@ -12,7 +12,9 @@ A 1.1.0 permite coletar recursos sem limite de capacidade. A 1.2.0 deve tornar o
 - Quando a capacidade é atingida, novas coletas são bloqueadas.
 - A coleta é atômica: se o drop inteiro não couber, nenhuma unidade daquele drop é coletada.
 - Não há descarte ou substituição automática.
-- Ao retornar à área de depósito da base, os recursos carregados são transferidos automaticamente ao armazenamento protegido.
+- Ao entrar na base, os recursos carregados são transferidos automaticamente ao armazenamento protegido. A transferência ocorre uma única vez por entrada.
+- O retorno à base também restaura a vida completamente, uma única vez por entrada.
+- A tecla `E` abre a loja; não executa depósito nem cura.
 - A mochila e o armazenamento protegido são estados distintos.
 - A interface mostra peso atual, capacidade e motivo de coleta recusada.
 
@@ -26,5 +28,7 @@ A 1.1.0 permite coletar recursos sem limite de capacidade. A 1.2.0 deve tornar o
 ## Consequências e pendências
 - É necessária migração de saves da versão 1.1.0.
 - O comportamento de morte/resgate deve continuar coerente com a regra de perda de itens carregados.
+- O golpe final de mineração é recusado se o drop não couber: o bloco permanece intacto. O resultado aleatório do drop é preservado para a próxima tentativa, sem novo sorteio por tentativa.
+- Cristais consumíveis contam no peso da mochila; dois upgrades universais reduzem seu peso: primeiro para 50% do peso original e depois para 0%. O limite de um cristal portátil não muda.
 - Valores de capacidade e pesos individuais são balanceamento e não estão fixados por esta decisão.
 - Não se deve usar o rótulo kg como unidade física real; é uma unidade de jogo até validação de apresentação.

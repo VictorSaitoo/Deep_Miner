@@ -27,3 +27,14 @@ Todos os itens acima são escopo planejado até que sejam implementados, testado
 
 ## [1.0.0] — Baseline/MVP
 - Ciclo inicial de mineração, coleta, expedição e progressão.
+
+
+## 1.2.0 — Em planejamento (29/12/2026)
+
+- Confirmadas duas regiões conectadas no mesmo mundo: Cavernas Cristalinas e Complexo Abandonado.
+- Confirmadas mochila por peso, bloqueio do golpe final quando o drop não cabe, depósito automático e cura ao entrar na base; `E` abre a loja.
+- Confirmada visão limitada com luzes/oclusores 2D e infraestrutura de chunks.
+- Confirmado sistema híbrido de cristais: ativação imediata no início; upgrade de luvas libera transporte/ativação manual de um cristal; dois upgrades universais reduzem o peso dos cristais para 50% e depois 0%.
+- Regras de morte: cristal no estoque da base protegido; cristal portátil perdido; buff ativo encerrado.
+- Melhorias de elevador adiadas para atualização futura.
+- Nenhuma dessas funcionalidades é declarada implementada neste changelog; são decisões de planejamento.

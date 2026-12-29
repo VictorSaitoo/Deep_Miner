@@ -22,10 +22,11 @@ Pilares:
 |---|---|
 | Capacidade da mochila | Peso total carregado |
 | Mochila cheia | Bloquear novas coletas; não descartar automaticamente |
-| Armazenamento na base | Transferência automática dos recursos da mochila ao retornar |
+| Armazenamento na base | Depósito automático ao entrar na base; cura completa na entrada; `E` abre a loja |
 | Estrutura de áreas | Duas áreas novas; ordem de acesso/descoberta não deve criar dependência de progressão entre elas |
 | Visibilidade | Começar com alcance reduzido e permitir melhorias compradas/desbloqueadas |
-| Cristais especiais | Incluir buff temporário de velocidade de mineração e buff temporário de movimento/pulo |
+| Cristais especiais | Buffs temporários de mineração e movimento/pulo; inicialmente ativação imediata, depois transporte/ativação manual com upgrade de luvas |
+| Peso dos cristais | Peso normal; upgrade 1 reduz para 50%; upgrade 2 zera o peso de todos os cristais consumíveis |
 
 ## 3. Sistema de mochila
 
@@ -37,9 +38,10 @@ Pilares:
 - A coleta só é aceita se `current_weight + drop_weight <= capacity`.
 - Se a coleta exceder a capacidade, a coleta inteira é recusada por padrão. Não coletar parcialmente um drop nesta primeira versão.
 - Não descartar nem substituir recursos automaticamente.
-- Ao entrar na zona de depósito da base e executar a ação de retorno/depósito já estabelecida, transferir automaticamente todos os recursos carregados para o armazenamento protegido, respeitando a regra econômica vigente.
+- Ao entrar na base, transferir automaticamente todos os recursos elegíveis para o armazenamento protegido e restaurar completamente a vida. Ambos os efeitos ocorrem uma única vez por entrada. `E` abre a loja e não deposita nem cura.
 - O sistema deve impedir duplicação: uma unidade não pode permanecer na mochila e ser creditada no armazenamento ao mesmo tempo.
-- Morte/derrota continua aplicando a regra de perda da expedição já documentada, agora sobre os itens efetivamente carregados na mochila. Confirmar arredondamento e compatibilidade com o comportamento 1.1.0 nos testes.
+- O golpe final de mineração é recusado quando o drop não cabe: o bloco permanece intacto e o resultado aleatório do drop é preservado para a próxima tentativa, sem rerrolagem.
+- As regras de morte dos cristais são específicas: estoque da base protegido; cristal portátil perdido na morte; buff ativo encerrado imediatamente. A seleção do cristal portátil é refeita na base para a próxima expedição.
 - UI deve mostrar peso atual, capacidade e feedback claro quando a coleta for bloqueada.
 
 ### 3.2 Fórmulas/contratos
@@ -60,12 +62,13 @@ Pilares:
 ## 4. Iluminação e alcance de visão
 
 - Remover a visibilidade global permanente do mapa durante a expedição.
-- O jogador começa com alcance de visão reduzido, mas suficiente para navegar e minerar sem adivinhação frustrante.
-- Um lampião/lanterna fornece a fonte principal de iluminação portátil.
+- O jogador começa com alcance de visão/percepção reduzido, mas suficiente para navegar e minerar sem adivinhação frustrante. Melhorias podem ampliar esse alcance.
+- Um lampião/lanterna fornece a fonte principal de iluminação portátil. Regiões fora do alcance de visão ficam completamente ocultas. A luz física do lampião e a percepção/visão são sistemas separados, com raios ainda a definir.
 - A base deve oferecer melhorias que aumentem o alcance, a intensidade ou a qualidade da iluminação.
 - O mapa pode continuar existindo integralmente no estado do mundo; o que muda é a apresentação ao jogador (visibilidade/fog of war), não a geração nem a existência dos blocos.
 - Definir claramente se áreas já exploradas permanecem conhecidas, mas escuras, ou ficam ocultas novamente. Recomendação para protótipo: áreas exploradas permanecem mapeadas, porém sem iluminação atual, caso isso seja tecnicamente simples.
 - Iluminação não deve revelar automaticamente todos os recursos através de paredes. Visibilidade de cenário e detecção de minério são sistemas separados.
+- A implementação aprovada usa luzes e oclusores 2D nativos da Godot, integrados ao carregamento de chunks. Oclusão impede ver minérios através de paredes. A lógica de visibilidade/descoberta continua necessária, pois luzes 2D não ocultam sozinhas regiões distantes. Medir desempenho em mapas maiores.
 - A implementação deve considerar acessibilidade: opção para reduzir efeitos de escurecimento/piscar e manter contraste suficiente.
 
 ### Melhorias propostas
@@ -74,26 +77,29 @@ Níveis de lampião podem aumentar o raio de iluminação. Valores de raio, cust
 
 ## 5. Áreas novas
 
+As duas regiões fazem parte de uma única mina procedural e são conectadas fisicamente por passagens naturais, sem troca de mapa, cena ou tela. Cada região tem geração própria de estruturas e recursos, mas não depende de recursos exclusivos da outra. A ordem de descoberta é independente. A geração, o carregamento e a visibilidade devem ser sistemas separados. O carregamento usa chunks próximos à câmera, com margem contra pop-in, preservando alterações e estado dos chunks descarregados.
+
 As duas áreas devem ser alternativas independentes, sem ordem fixa obrigatória. A geração ou seleção deve permitir que qualquer uma seja encontrada primeiro, mantendo requisitos de entrada, recompensas e dificuldade compatíveis com o estágio de progressão em que aparece.
 
 ### Área A — Cavernas Cristalinas (conceito aprovado)
 
 Identidade:
 - Cavernas com cristais luminosos e depósitos de minerais cristalinos.
-- Cristais/minérios dessa região têm peso por unidade menor que minérios comuns.
+- Minérios cristalinos têm peso-base inferior ao dos minérios comuns. Cristais consumíveis seguem o peso normal da mochila no início; dois upgrades universais reduzem seu peso para metade e depois zero.
 - Depósitos podem conceder múltiplas unidades por bloco, com quantidade configurada por dados e balanceada por teste.
 - Incluir dois consumíveis cristalinos distintos:
   - **Cristal de Foco** (nome provisório): buff temporário de velocidade de mineração.
   - **Cristal de Impulso** (nome provisório): buff temporário de velocidade de movimento e altura/impulso do pulo.
+- Inicialmente, coletar cristal ativa o efeito imediatamente. Upgrade de luvas desbloqueia transporte de um cristal e ativação manual por um botão. Se o espaço estiver ocupado, cristais adicionais vão ao estoque protegido da base.
 - Efeitos, duração, raridade, limites de acúmulo e regras de renovação ainda precisam de ADR/validação de balanceamento.
 - Os buffs devem ter duração visível e comportamento determinístico; não permitir acumulação infinita.
 
-### Área B — Complexo Abandonado (conceito em aberto)
+### Área B — Complexo Abandonado (conceito escolhido; conteúdo detalhado em aberto)
 
 Identidade provisória:
 - Antiga instalação subterrânea de mineração, com salas, depósitos e estruturas abandonadas.
 - Pode incluir máquinas quebradas, depósitos industriais, salas trancadas e rotas alternativas.
-- O tema final (industrial, ruínas tecnológicas, vulcânico ou combinação) não está fechado.
+- Identidade industrial/artificial em contraste com as Cavernas Cristalinas naturais e brilhantes. Máquinas enferrujadas, estruturas artificiais, túneis construídos e desmoronados e obstáculos mecânicos são referências conceituais; recursos, inimigos e mecânicas específicas ainda não foram decididos.
 - Recompensas devem complementar, não substituir, as da área cristalina.
 - Não tornar a área obrigatória para desbloquear a área cristalina, nem o inverso.
 
@@ -126,7 +132,15 @@ Candidatos para avaliação, não todos obrigatórios:
 
 Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade claramente diferente.
 
-## 8. Escopo mínimo obrigatório da 1.2.0
+## 8. Cristais consumíveis — transporte e peso
+
+- Inicialmente, coletar um cristal ativa seu efeito imediatamente.
+- Um upgrade de luvas desbloqueia um espaço portátil de cristal e ativação manual por um único botão. O espaço comporta um cristal.
+- Se o espaço portátil estiver ocupado, cristais adicionais vão diretamente para o armazenamento protegido da base. Na base, o jogador pode selecionar/trocar o cristal da próxima expedição.
+- Todos os cristais consumíveis contam no peso da mochila; dois upgrades universais reduzem o peso para 50% e depois para 0%.
+- Na morte, o estoque da base permanece protegido, o cristal portátil é perdido e o buff ativo termina imediatamente.
+
+## 9. Escopo mínimo obrigatório da 1.2.0
 
 1. Mochila baseada em peso e coleta atômica bloqueada ao exceder capacidade.
 2. Descarregamento automático na base, sem duplicação/perda indevida.
@@ -137,23 +151,29 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 7. Integração com save, UI, progressão e economia.
 8. Testes unitários, integração, migração de save e sessões manuais.
 
-## 9. Fora do escopo até aprovação específica
+## 10. Fora do escopo até aprovação específica
 
 - Multiplayer.
 - Crafting complexo com árvore extensa de receitas.
 - Combate/bosses obrigatórios.
 - Sistema de fome, sede ou durabilidade de equipamento.
 - Perda permanente de itens equipados.
-- Geração infinita ou streaming de mundo, salvo se auditoria técnica provar necessidade.
+- Elevadores e melhorias de elevador.
+- Geração infinita do mundo; o carregamento por chunks próximos à câmera é infraestrutura de desempenho e preservação de estado, não geração infinita.
 - Bloqueios de progressão entre as duas novas áreas.
 
-## 10. Etapas de implementação
+## 11. Etapas de implementação
 
 ### Etapa 12 — Fechamento documental e auditoria
 - Sincronizar estado real da 1.1.0.
 - Confirmar versão e resultados de testes.
 - Auditar save e inventário atual.
 - Produzir ADRs da mochila, iluminação e áreas alternativas.
+
+### Etapa 12B — Fundação técnica e correção de save
+- Corrigir migração do save 1.1.0 antes de alterar schema: preservar cobre, ferro, botas, picareta e recorde/profundidade.
+- Generalizar definições de itens/economia/melhorias sem alterar o comportamento atual.
+- Resolver contrato de drop e testes de inventário antes de ligar a mochila.
 
 ### Etapa 13 — Mochila e armazenamento
 - Definições de peso.
@@ -175,11 +195,10 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 - Consumíveis e duração dos buffs.
 - Balanceamento inicial.
 
-### Etapa 16 — Segunda área independente
-- Escolher tema final.
-- Definir blocos, recursos, estruturas e recompensas.
-- Implementar acesso independente.
-- Testar geração em ordens/seeds diferentes.
+### Etapa 16 — Complexo Abandonado
+- Definir blocos, recursos, estruturas e recompensas próprias, sem presumir mecânicas ainda não aprovadas.
+- Implementar a região conectada fisicamente às Cavernas Cristalinas no mesmo mundo.
+- Testar geração em ordens/seeds diferentes e preservar estado dos chunks.
 
 ### Etapa 17 — Integração e release
 - Testes completos.
@@ -187,11 +206,13 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 - Balanceamento de mochila, iluminação e recompensas.
 - Revisão de documentação, changelog e versão.
 
-## 11. Critérios de aceite
+## 12. Critérios de aceite
 
 - Nenhuma coleta pode exceder a capacidade.
 - Uma coleta recusada não altera inventário, mundo ou peso.
-- Ao retornar, todos os itens elegíveis são transferidos uma única vez.
+- Ao entrar na base, todos os itens elegíveis são transferidos e a vida é restaurada uma única vez por entrada; `E` abre a loja.
+- O golpe final que produziria drop acima da capacidade é recusado sem destruir o bloco nem rerrolar o drop.
+- Cristais portáteis respeitam upgrade de luvas, limite de um, peso normal/50%/0% e regras de morte.
 - Saves 1.1.0 carregam sem perder progresso; a migração é versionada e testada.
 - O jogador não vê o mapa inteiro desde o início.
 - Melhorias de lampião aumentam o alcance de forma verificável.
@@ -203,7 +224,7 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 - Todos os testes automatizados passam e os resultados são registrados com versão do build.
 - Não há regressões no ciclo base → expedição → retorno → progressão.
 
-## 12. Regras para a IA implementadora
+## 13. Regras para a IA implementadora
 
 - Não inventar valores finais de balanceamento quando o plano os marca como proposta.
 - Não alterar regras aprovadas sem solicitar decisão.

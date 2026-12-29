@@ -85,3 +85,10 @@ A IA implementadora deve entregar:
 - Confirmação de que nenhum dado de produção foi sobrescrito durante testes.
 
 A auditoria só pode ser marcada como concluída após revisão das evidências; marcar uma tarefa como implementada não equivale a validada.
+
+
+## Acompanhamento das decisões — 29/12/2026
+
+Após a auditoria, foram fechadas as seguintes decisões de design: golpe final de mineração bloqueado quando o drop não cabe (bloco preservado e drop sorteado preservado); depósito automático e cura ao entrar na base, com `E` reservado à loja; regiões no mesmo mundo procedural, fisicamente conectadas; sistema de chunks separado de geração e visibilidade; ocultação completa fora do alcance de visão; luzes e oclusores 2D nativos da Godot; sistema híbrido de cristais com upgrade de luvas e perda do cristal portátil/buff na morte; segunda região definida como Complexo Abandonado; elevadores adiados; dois upgrades universais de peso dos cristais (50% e 0%).
+
+**Atenção:** essas decisões resolvem questões de design, mas não substituem os itens de auditoria técnica. A correção da migração de save 1.1.0, o contrato de drop, os testes de desempenho/chunks, o comportamento de buffs e os ajustes de UI/loja continuam sendo trabalho obrigatório antes da release. Valores numéricos de balanceamento e detalhes de conteúdo ainda não aprovados permanecem em aberto.

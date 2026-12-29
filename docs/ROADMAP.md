@@ -17,16 +17,21 @@
 - Fechar decisões de design pendentes.
 - Critério: nenhum documento apresenta proposta antiga como estado atual sem identificação.
 
+### Fase 12B — Fundação técnica e correção de save
+- Corrigir migração de save 1.1.0 preservando cobre, ferro, botas, picareta e recorde.
+- Generalizar itens/economia/melhorias e resolver contrato de drops.
+
 ### Fase 13 — Mochila e armazenamento
 - Mochila por peso.
 - Coleta atômica bloqueada quando exceder capacidade.
 - Descarregamento automático na base.
 - Migração de save e UI de carga.
-- Critério: testes de capacidade, retorno, morte e migração aprovados.
+- Critério: testes de capacidade, retorno, morte e migração aprovados. O golpe final é bloqueado sem destruir o bloco quando o drop não cabe; o drop fica preservado para a próxima tentativa.
 
 ### Fase 14 — Visibilidade e lampião
 - Visão inicial limitada.
-- Lampião e melhorias de alcance.
+- Lampião com luzes/oclusores 2D Godot, integrados ao carregamento de chunks.
+- Visão/percepção separada da luz física; regiões fora do alcance ficam ocultas.
 - Oclusão e apresentação legível.
 - Critério: mapa não fica todo visível e melhorias alteram o alcance de forma verificável.
 
@@ -34,12 +39,13 @@
 - Recursos leves.
 - Drops múltiplos.
 - Cristal de Foco e Cristal de Impulso.
-- Critério: peso, coleta e buffs validados em conjunto.
+- Upgrade de luvas para transporte/ativação manual de um cristal; dois upgrades universais de peso (50% e 0%).
+- Critério: peso, coleta, armazenamento, morte e buffs validados em conjunto.
 
-### Fase 16 — Segunda área independente
-- Definir tema e identidade.
-- Criar recursos, estruturas e recompensas próprias.
-- Garantir acesso independente das Cavernas Cristalinas.
+### Fase 16 — Complexo Abandonado
+- Região artificial/industrial conectada fisicamente às Cavernas Cristalinas no mesmo mundo.
+- Criar recursos, estruturas e recompensas próprias; mecânicas específicas permanecem a definir.
+- Garantir descoberta independente e preservar estado dos chunks.
 - Critério: qualquer área pode aparecer primeiro sem softlock.
 
 ### Fase 17 — Integração e release
@@ -50,7 +56,7 @@
 
 ## Possíveis expansões futuras (não comprometidas)
 
-- Elevadores e pontos de retorno.
+- Elevadores e pontos de retorno (adiados explicitamente para atualização futura).
 - Inimigos e perigos ambientais.
 - Crafting mais profundo.
 - Eventos subterrâneos.
