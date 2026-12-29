@@ -7,6 +7,7 @@ func _init() -> void:
 	var boots: UpgradeDefinition = load("res://resources/upgrades/boots.tres")
 	var failures: int = 0
 	var inventory: Inventory = Inventory.new()
+	inventory.capacity = 1000
 	var progress: Progress = Progress.new()
 	inventory.add(&"copper", 31)
 	if progress.apply_defeat(inventory)[&"copper"] != 16 or inventory.count(&"copper") != 15:

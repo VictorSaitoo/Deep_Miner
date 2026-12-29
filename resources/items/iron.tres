@@ -7,3 +7,4 @@ script = ExtResource("1")
 id = &"iron"
 display_name = "Ferro"
 base_value = 12
+weight_per_unit = 7

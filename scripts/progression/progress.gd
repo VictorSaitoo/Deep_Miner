@@ -69,6 +69,10 @@ func stat(upgrade_id: StringName) -> float:
 	return UpgradeCatalog.find(upgrade_id).values[level(upgrade_id)]
 
 
+func capacity() -> int:
+	return int(stat(&"backpack"))
+
+
 func damage_per_second() -> float:
 	return stat(&"copper_pickaxe")
 

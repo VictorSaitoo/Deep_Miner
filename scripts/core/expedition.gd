@@ -20,6 +20,7 @@ var _hud: Hud = Hud.new()
 var _saves: SaveService
 var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
+var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
 
 @onready var _player: CharacterBody2D = $Player
 
@@ -54,6 +55,8 @@ func _ready() -> void:
 	_mining.world = world
 	_mining.player = _player
 	_mining.inventory = inventory
+	inventory.capacity = progress.capacity()
+	_mining.cargo_refused.connect(func() -> void: _hud.notify("Mochila cheia: não cabe. Volte à base."))
 	_mining.damage_per_second = progress.damage_per_second()
 	add_child(_mining)
 	_player.landed.connect(_on_landed)
@@ -75,6 +78,15 @@ func _ready() -> void:
 		_hud.toggle_help()
 
 
+# Entrar é pisar na base vindo de fora. Roda depois do dano de queda do quadro anterior.
+func _physics_process(_delta: float) -> void:
+	if not _at_base():
+		_inside_base = false
+	elif not _inside_base and _player.is_on_floor():
+		_inside_base = true
+		return_to_base()
+
+
 func _process(_delta: float) -> void:
 	var depth: int = maxi(floori((_player.position.y + 11.0) / TILE) - WorldGenerator.SURFACE, 0)
 	progress.max_depth = maxi(progress.max_depth, depth)
@@ -84,7 +96,7 @@ func _process(_delta: float) -> void:
 		_saves.save_progress(progress)
 	var hint: String = "R: resgate (perde metade)"
 	if _at_base():
-		hint = "E: depositar e abrir a loja  N: nova mina"
+		hint = "E: loja  N: nova mina"
 	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda")
 
 
@@ -104,7 +116,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif not _at_base():
 		return
 	elif key.physical_keycode == KEY_E:
-		return_to_base()
 		_shop.open()
 	elif key.physical_keycode == KEY_N:
 		return_to_base()
@@ -114,6 +125,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_mining.damage_per_second = progress.damage_per_second()
 	_mining.tool_level = progress.pickaxe_level
+	inventory.capacity = progress.capacity()
 	_hud.notify("%s: comprado!" % upgrade.display_name)
 	_saves.save_progress(progress)
 
@@ -142,6 +154,7 @@ func defeat(reason: String) -> void:
 	health = MAX_HEALTH
 	_player.position = SPAWN
 	_player.velocity = Vector2.ZERO
+	_inside_base = true
 	_hud.show_death(reason, lost)
 	_saves.save_progress(progress)
 

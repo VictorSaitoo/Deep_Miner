@@ -7,6 +7,7 @@ signal purchased(upgrade: UpgradeDefinition)
 var _progress: Progress
 var _balance: Label
 var _rows: VBoxContainer = VBoxContainer.new()
+var _scroll: ScrollContainer = ScrollContainer.new()
 var _buttons: Array[Button] = []
 
 
@@ -19,10 +20,12 @@ func setup(progress: Progress) -> void:
 	background.size = Vector2(480, 270)
 	background.color = Color(0.05, 0.04, 0.06, 0.94)
 	add_child(background)
-	_rows.position = Vector2(60, 30)
-	_rows.size = Vector2(360, 210)
-	_rows.add_theme_constant_override("separation", 8)
-	add_child(_rows)
+	_scroll.position = Vector2(60, 10)
+	_scroll.size = Vector2(360, 250)
+	add_child(_scroll)
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rows.add_theme_constant_override("separation", 4)
+	_scroll.add_child(_rows)
 	_balance = _text("")
 	for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
 		_text("%s: %s" % [upgrade.display_name, upgrade.description])

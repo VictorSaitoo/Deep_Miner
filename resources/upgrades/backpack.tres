@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"backpack"
+display_name = "Mochila maior"
+description = "Carrega mais peso"
+cost_item = &"copper"
+costs = Array[int]([20, 40, 80])
+values = Array[float]([100.0, 150.0, 225.0, 325.0])

@@ -3,6 +3,7 @@ extends Node
 ## Aplica a ferramenta no bloco apontado enquanto o botão está pressionado.
 
 signal tool_rejected
+signal cargo_refused
 
 var world: WorldView
 var player: Node2D
@@ -28,6 +29,8 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 		world.remove_block(cell)
 		for item_id: StringName in block.drops:
 			inventory.add(item_id, block.drops[item_id])
+	elif result == MiningRules.Result.CARGO_REFUSED:
+		cargo_refused.emit()
 	elif result == MiningRules.Result.INSUFFICIENT_TOOL:
 		tool_rejected.emit()
 	return result

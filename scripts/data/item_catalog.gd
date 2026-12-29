@@ -15,6 +15,14 @@ static func ids() -> Array[StringName]:
 	return result
 
 
+## Zero quando o item é desconhecido ou não tem peso válido.
+static func weight_of(item_id: StringName) -> int:
+	for item: ItemDefinition in ALL:
+		if item.id == item_id:
+			return maxi(item.weight_per_unit, 0)
+	return 0
+
+
 ## Nome em minúsculas, para frases da interface.
 static func label(item_id: StringName) -> String:
 	for item: ItemDefinition in ALL:

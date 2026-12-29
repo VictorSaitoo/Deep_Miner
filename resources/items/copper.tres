@@ -7,3 +7,4 @@ script = ExtResource("1")
 id = &"copper"
 display_name = "Cobre"
 base_value = 5
+weight_per_unit = 4

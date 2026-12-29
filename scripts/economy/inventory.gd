@@ -1,17 +1,30 @@
 class_name Inventory
 extends RefCounted
-## Itens coletados, sem limite de capacidade no MVP (decisão 003).
+## Mochila da expedição, limitada por peso (decisão 006). Tudo ou nada.
 
 signal changed(item_id: StringName, amount: int)
 
+var capacity: int = 100
 var _items: Dictionary[StringName, int] = {}
 
 
-func add(item_id: StringName, amount: int) -> void:
-	if item_id == &"" or amount <= 0:
-		return
+func current_weight() -> int:
+	var total: int = 0
+	for item_id: StringName in _items:
+		total += _items[item_id] * ItemCatalog.weight_of(item_id)
+	return total
+
+
+func can_add(item_id: StringName, amount: int) -> bool:
+	return can_accept({item_id: amount})
+
+
+func add(item_id: StringName, amount: int) -> bool:
+	if not can_add(item_id, amount):
+		return false
 	_items[item_id] = count(item_id) + amount
 	changed.emit(item_id, _items[item_id])
+	return true
 
 
 ## Devolve quanto foi de fato removido.
@@ -24,9 +37,15 @@ func remove(item_id: StringName, amount: int) -> int:
 	return taken
 
 
-## Ponto único de recusa de carga. Sem limite até a mochila (Etapa 13).
+## O drop inteiro cabe? Item sem peso válido é recusado.
 func can_accept(drops: Dictionary[StringName, int]) -> bool:
-	return drops.values().all(func(amount: int) -> bool: return amount > 0)
+	var extra: int = 0
+	for item_id: StringName in drops:
+		var weight: int = ItemCatalog.weight_of(item_id)
+		if weight <= 0 or drops[item_id] <= 0:
+			return false
+		extra += weight * drops[item_id]
+	return current_weight() + extra <= capacity
 
 
 func count(item_id: StringName) -> int:

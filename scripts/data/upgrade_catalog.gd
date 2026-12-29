@@ -4,6 +4,7 @@ extends RefCounted
 const ALL: Array[UpgradeDefinition] = [
 	preload("res://resources/upgrades/copper_pickaxe.tres"),
 	preload("res://resources/upgrades/boots.tres"),
+	preload("res://resources/upgrades/backpack.tres"),
 ]
 
 

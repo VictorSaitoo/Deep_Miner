@@ -58,6 +58,27 @@ func _run() -> void:
 	ok = ok and paused and int(mine.get("health")) == 100 and inventory.count(&"copper") < 8
 	print("morte: %s" % ("ok" if paused else "FALHOU"))
 	paused = false
+	# Sair e voltar à base deposita e cura uma única vez.
+	paused = false
+	var bag: Inventory = mine.get("inventory")
+	bag.remove(&"copper", 999)
+	var before: int = (mine.get("progress") as Progress).bank
+	player.position = Vector2(700, 117)
+	for i: int in 10:
+		await physics_frame
+	bag.add(&"copper", 3)
+	mine.set("health", 50)
+	player.position = Vector2(480, 117)
+	player.velocity = Vector2.ZERO
+	for i: int in 20:
+		await physics_frame
+	var entered: bool = bag.count(&"copper") == 0 and (mine.get("progress") as Progress).bank == before + 3 and int(mine.get("health")) == 100
+	bag.add(&"copper", 1)
+	for i: int in 20:
+		await physics_frame
+	entered = entered and bag.count(&"copper") == 1
+	print("entrada na base: %s" % ("ok" if entered else "FALHOU"))
+	ok = ok and entered
 	mine.call("reset_progress")
 	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
 	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0

@@ -2,6 +2,16 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.2] — 2026-12-29
+
+### Adicionado
+- Mochila por peso, golpe final recusado quando não cabe, upgrade de capacidade e aviso.
+- Depósito e cura ao entrar na base; `E` só abre a loja.
+- Loja com rolagem.
+
+### Balanceamento (provisório, a validar)
+- Pesos: cobre 4, ferro 7. Capacidade 100, 150, 225 e 325; custos 20, 40 e 80 de cobre.
+
 ## [1.2.0-alpha.1] — 2026-12-29
 
 ### Corrigido

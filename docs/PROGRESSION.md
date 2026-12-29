@@ -59,3 +59,7 @@ Capacidade inicial, níveis de mochila, pesos individuais, duração e intensida
 ## 6. Persistência atual (1.1.0)
 
 `SaveService`, `user://save.json`, schema 4 (desde a 1.2.0-alpha.1): itens da base, níveis das melhorias e recorde de profundidade, com validação, backup e migração. A expedição ativa (mapa, posição, carga) não é salva.
+
+## 7. Mochila (1.2.0-alpha.2, valores provisórios)
+
+Cobre pesa 4 e ferro 7. Capacidade 100, ampliável para 150, 225 e 325 por 20, 40 e 80 de cobre da base. Valores nos `.tres` de itens e melhorias.

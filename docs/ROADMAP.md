@@ -28,6 +28,7 @@
 - Descarregamento automático na base.
 - Migração de save e UI de carga.
 - Critério: testes de capacidade, retorno, morte e migração aprovados. O golpe final é bloqueado sem destruir o bloco quando o drop não cabe; o drop fica preservado para a próxima tentativa.
+- Estado: implementada; falta a validação manual.
 
 ### Fase 13B — Mundo ampliado e chunks
 - Separar geração, estado, carregamento e visibilidade (decisão 011).
