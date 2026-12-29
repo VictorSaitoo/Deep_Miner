@@ -28,3 +28,6 @@ Na versão atual, o jogador consegue visualizar todo o mapa durante a expediçã
 
 ## Consequências técnicas
 A apresentação deve consultar um serviço/estado de visibilidade sem modificar os dados do `World`. A implementação deve ser testável com cenários de oclusão e distância.
+
+## Implementação (1.2.0-alpha.4)
+Percepção calculada pela grade (`Visibility`), névoa e memória em `FogOfWar`, luz e oclusores nativos. Lampião como melhoria permanente. Raios e custos provisórios. Câmera com zoom 1,5×; um upgrade de afastamento fica para o futuro.

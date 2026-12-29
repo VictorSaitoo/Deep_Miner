@@ -93,6 +93,10 @@ func _run() -> void:
 	var landed: bool = absf(player.position.y - (60 * 16 - 11)) < 1.0
 	print("queda entre chunks: %s (y=%.0f)" % ["ok" if landed else "FALHOU", player.position.y])
 	ok = ok and landed and world.loaded_blocks() < world.grid.cells().size()
+	var fog: FogOfWar = mine.get("_fog")
+	var hidden: bool = not fog.is_explored(Vector2i(100, 40)) and fog.is_explored(Vector2i(60, 8))
+	print("névoa: %s" % ("ok" if hidden else "FALHOU"))
+	ok = ok and hidden
 	mine.call("reset_progress")
 	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
 	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0

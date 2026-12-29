@@ -12,7 +12,7 @@ Mouse: mirar    Botão esquerdo: minerar
 Entrar na base deposita e cura. E: loja, N: nova mina
 A mochila tem limite de peso.
 O ferro fica no fundo e exige a picareta de cobre.
-R: resgate (perde metade dos minérios)    F3: desempenho
+R: resgate (perde metade dos minérios)    F3: desempenho    L: clarear
 
 Esc: continuar / pausar"""
 

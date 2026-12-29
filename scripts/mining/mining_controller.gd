@@ -4,6 +4,7 @@ extends Node
 
 signal tool_rejected
 signal cargo_refused
+signal block_destroyed
 
 var world: WorldView
 var player: Node2D
@@ -27,6 +28,7 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 		world.refresh_block(cell)
 	elif result == MiningRules.Result.DESTROYED:
 		world.remove_block(cell)
+		block_destroyed.emit()
 		for item_id: StringName in block.drops:
 			inventory.add(item_id, block.drops[item_id])
 	elif result == MiningRules.Result.CARGO_REFUSED:

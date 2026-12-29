@@ -10,6 +10,7 @@ const SPAWN: Vector2 = Vector2(WorldGenerator.WIDTH * TILE / 2.0, WorldGenerator
 @export var show_help: bool = true
 
 const MAX_HEALTH: int = 100
+const CAMERA_ZOOM: float = 1.5  # um upgrade futuro pode afastar
 static var _help_shown: bool = false
 
 var health: int = MAX_HEALTH
@@ -20,6 +21,7 @@ var _hud: Hud = Hud.new()
 var _saves: SaveService
 var _world: WorldView = WorldView.new()
 var _stats: Label = Label.new()
+var _fog: FogOfWar = FogOfWar.new()
 var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
@@ -31,10 +33,12 @@ func _ready() -> void:
 	if seed_value == 0:
 		seed_value = randi_range(1, 999999)
 	print("seed=%d gerador=v%d" % [seed_value, WorldGenerator.VERSION])
+	_add_cave_wall()
 	_add_marker()
 	var world: WorldView = _world
 	world.name = "World"
 	world.chunked = true
+	world.occluders = true
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
 	for id: String in ["dirt", "stone", "copper_ore", "iron_ore"]:
@@ -48,6 +52,8 @@ func _ready() -> void:
 	_player.position = SPAWN
 	_world.focus(_view_center())
 	var camera: Camera2D = _player.get_node("Camera")
+	camera.zoom = Vector2.ONE * CAMERA_ZOOM
+	_player.z_index = 6
 	camera.limit_right = WorldGenerator.WIDTH * TILE
 	camera.limit_bottom = WorldGenerator.HEIGHT * TILE
 
@@ -68,7 +74,14 @@ func _ready() -> void:
 	highlight.world = world
 	highlight.player = _player
 	highlight.mining = _mining
+	highlight.fog = _fog
+	highlight.z_index = 10
 	add_child(highlight)
+	add_child(_fog)
+	_fog.setup(Vector2i(WorldGenerator.WIDTH, WorldGenerator.HEIGHT), WorldGenerator.SURFACE)
+	_fog.radius = progress.stat(&"lantern")
+	_mining.block_destroyed.connect(_fog.invalidate)
+	_fog.follow(world.grid, _player.position)
 	add_child(_hud)
 	_stats.position = Vector2(400, 6)
 	_stats.add_theme_font_size_override("font_size", 9)
@@ -89,6 +102,7 @@ func _ready() -> void:
 # Entrar é pisar na base vindo de fora. Roda depois do dano de queda do quadro anterior.
 func _physics_process(_delta: float) -> void:
 	_world.focus(_view_center())  # antes de o jogador se mover
+	_fog.follow(_world.grid, _player.position)
 	if not _at_base():
 		_inside_base = false
 	elif not _inside_base and _player.is_on_floor():
@@ -112,7 +126,7 @@ func _process(_delta: float) -> void:
 
 # Centro da câmera, que para nas bordas do mapa.
 func _view_center() -> Vector2:
-	var half: Vector2 = WorldView.VIEW / 2.0
+	var half: Vector2 = WorldView.VIEW / CAMERA_ZOOM / 2.0
 	var size: Vector2 = Vector2(WorldGenerator.WIDTH, WorldGenerator.HEIGHT) * TILE
 	return _player.position.clamp(half, size - half)
 
@@ -128,7 +142,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.physical_keycode == KEY_F3:
+	if key.physical_keycode == KEY_L:
+		_fog.reduced = not _fog.reduced
+		_fog.invalidate()
+		_hud.notify("Escurecimento reduzido" if _fog.reduced else "Escurecimento normal")
+	elif key.physical_keycode == KEY_F3:
 		_stats.visible = not _stats.visible
 	elif key.physical_keycode == KEY_R and not _at_base():
 		defeat("Resgate")
@@ -145,6 +163,8 @@ func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_mining.damage_per_second = progress.damage_per_second()
 	_mining.tool_level = progress.pickaxe_level
 	inventory.capacity = progress.capacity()
+	_fog.radius = progress.stat(&"lantern")
+	_fog.invalidate()
 	_hud.notify("%s: comprado!" % upgrade.display_name)
 	_saves.save_progress(progress)
 
@@ -190,6 +210,17 @@ func _on_landed(speed: float) -> void:
 	_hud.notify("Queda: -%d de vida" % damage)
 	if health <= 0:
 		defeat("Queda fatal")
+
+
+# Fundo de caverna: separa os túneis do céu e recebe a luz do lampião.
+func _add_cave_wall() -> void:
+	var wall: ColorRect = ColorRect.new()
+	wall.position = Vector2(0, WorldGenerator.SURFACE * TILE)
+	wall.size = Vector2(WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.SURFACE) * TILE
+	wall.color = Color("2e2019")
+	wall.z_index = -10
+	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wall)
 
 
 func _add_marker() -> void:

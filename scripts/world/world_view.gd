@@ -10,6 +10,8 @@ const KEEP_MARGIN: int = 2  # folga antes de descarregar, para não oscilar
 const VIEW: Vector2 = Vector2(480, 270)
 
 var chunked: bool = false
+var occluders: bool = false  # sombras do lampião
+var _occluder: OccluderPolygon2D
 var grid: WorldGrid = WorldGrid.new()
 var _definitions: Dictionary[StringName, BlockDefinition] = {}
 var _bodies: Dictionary[Vector2i, StaticBody2D] = {}
@@ -82,6 +84,18 @@ func definition_of(state: BlockState) -> BlockDefinition:
 	return _definitions[state.definition_id]
 
 
+# Só as faces de trás projetam sombra, para o próprio bloco continuar iluminado.
+func _new_occluder() -> LightOccluder2D:
+	if _occluder == null:
+		var half: float = TILE / 2.0
+		_occluder = OccluderPolygon2D.new()
+		_occluder.polygon = PackedVector2Array([Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)])
+		_occluder.cull_mode = OccluderPolygon2D.CULL_CLOCKWISE
+	var node: LightOccluder2D = LightOccluder2D.new()
+	node.occluder = _occluder
+	return node
+
+
 func _chunk_node(chunk: Vector2i) -> Node2D:
 	if not _chunks.has(chunk):
 		var node: Node2D = Node2D.new()
@@ -122,6 +136,9 @@ func _spawn(cell: Vector2i, parent: Node2D) -> void:
 	visual.size = Vector2.ONE * (TILE - 1)  # 1 px de fresta separa os blocos
 	visual.color = definition.color
 	body.add_child(visual)
+	if occluders:
+		body.add_child(_new_occluder())
+		body.move_child(visual, -1)
 	parent.add_child(body)
 	_bodies[cell] = body
 	refresh_block(cell)  # reaplica o dano já sofrido

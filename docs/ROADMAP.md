@@ -41,6 +41,7 @@
 - Visão/percepção separada da luz física; regiões fora do alcance ficam ocultas.
 - Oclusão e apresentação legível.
 - Critério: mapa não fica todo visível e melhorias alteram o alcance de forma verificável.
+- Estado: implementada; falta a validação visual e de desempenho.
 
 ### Fase 15 — Cavernas Cristalinas
 - Recursos leves.

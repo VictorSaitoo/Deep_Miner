@@ -2,6 +2,18 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.4] — 2026-12-29
+
+### Adicionado
+- Percepção limitada, áreas exploradas mapeadas, lampião com luz e sombras, melhoria do lampião e tecla L para clarear.
+- A mira não aparece sobre o que não está visível.
+
+### Alterado
+- Câmera com zoom de 1,5×.
+
+### Provisório
+- Percepção de 5, 7 e 9 tiles; custos 25 e 50 de cobre. A tecla L não é salva.
+
 ## [1.2.0-alpha.3] — 2026-12-29
 
 ### Adicionado

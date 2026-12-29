@@ -1,0 +1,37 @@
+class_name Visibility
+extends RefCounted
+## Regra pura de percepção: quais células o minerador enxerga (decisão 007).
+
+const TILE: int = 16
+const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+
+
+static func compute(grid: WorldGrid, eye: Vector2, radius: float) -> Dictionary[Vector2i, bool]:
+	var seen: Dictionary[Vector2i, bool] = {}
+	var origin: Vector2i = Vector2i((eye / TILE).floor())
+	var reach: int = ceili(radius)
+	for y: int in range(-reach, reach + 1):
+		for x: int in range(-reach, reach + 1):
+			var cell: Vector2i = origin + Vector2i(x, y)
+			if Vector2(x, y).length() <= radius and _can_see(grid, eye, cell):
+				seen[cell] = true
+	return seen
+
+
+## Ar: o centro precisa estar livre. Bloco: basta enxergar uma das faces expostas.
+static func _can_see(grid: WorldGrid, eye: Vector2, cell: Vector2i) -> bool:
+	var center: Vector2 = Vector2(cell * TILE) + Vector2.ONE * TILE / 2.0
+	if grid.get_block(cell) == null:
+		return _clear(grid, eye, center)
+	for side: Vector2i in SIDES:
+		if grid.get_block(cell + side) == null and _clear(grid, eye, center + Vector2(side) * (TILE / 2.0 + 0.5)):
+			return true
+	return false
+
+
+static func _clear(grid: WorldGrid, from: Vector2, to: Vector2) -> bool:
+	var steps: int = ceili(from.distance_to(to) / 4.0)
+	for i: int in range(1, steps + 1):
+		if grid.get_block(Vector2i((from.lerp(to, float(i) / steps) / TILE).floor())) != null:
+			return false
+	return true

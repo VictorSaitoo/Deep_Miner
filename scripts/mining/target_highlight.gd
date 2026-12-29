@@ -5,6 +5,7 @@ extends Node2D
 var world: WorldView
 var player: Node2D
 var mining: MiningController
+var fog: FogOfWar
 var _locked: bool = false
 var _result: BlockTargeting.Result = BlockTargeting.Result.NO_BLOCK
 
@@ -15,6 +16,8 @@ func _process(_delta: float) -> void:
 	var block: BlockState = world.grid.get_block(BlockTargeting.cell_at(aim))
 	_locked = mining != null and block != null and not MiningRules.tool_can_mine(
 		world.definition_of(block), MiningRules.TOOL_ID, mining.tool_level)
+	if fog != null and not fog.is_visible_cell(BlockTargeting.cell_at(aim)):
+		_result = BlockTargeting.Result.NO_BLOCK  # no escuro a mira não revela nada
 	global_position = Vector2(BlockTargeting.cell_at(aim) * BlockTargeting.TILE)
 	queue_redraw()
 
