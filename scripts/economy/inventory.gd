@@ -8,18 +8,20 @@ var _items: Dictionary[StringName, int] = {}
 
 
 func add(item_id: StringName, amount: int) -> void:
-	if amount <= 0:
+	if item_id == &"" or amount <= 0:
 		return
 	_items[item_id] = count(item_id) + amount
 	changed.emit(item_id, _items[item_id])
 
 
-func remove(item_id: StringName, amount: int) -> void:
+## Devolve quanto foi de fato removido.
+func remove(item_id: StringName, amount: int) -> int:
 	var taken: int = mini(amount, count(item_id))
 	if taken <= 0:
-		return
+		return 0
 	_items[item_id] = count(item_id) - taken
 	changed.emit(item_id, _items[item_id])
+	return taken
 
 
 func count(item_id: StringName) -> int:

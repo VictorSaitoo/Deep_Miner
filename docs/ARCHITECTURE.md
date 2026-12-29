@@ -209,7 +209,7 @@ Invariantes:
 
 ## 8. Persistência e compatibilidade
 
-**Contrato-alvo da arquitetura; não corresponde integralmente ao código atual.** A implementação presente em `scripts/progression/progress.gd` grava somente progresso permanente em `user://save.json`, versão 1, sem escrita atômica, backup, envelope completo ou migrações. A auditoria em `PRE_EXPANSION_AUDIT.md` define as correções P0 antes de ampliar os dados salvos.
+**Contrato-alvo da arquitetura; não corresponde integralmente ao código atual.** Desde a 1.0.1, `scripts/core/save_service.gd` cumpre validação, backup e migração em `user://save.json` (ver `TEST_REPORT_1.0.1.md`). Histórico anterior: A implementação presente em `scripts/progression/progress.gd` grava somente progresso permanente em `user://save.json`, versão 1, sem escrita atômica, backup, envelope completo ou migrações. A auditoria em `PRE_EXPANSION_AUDIT.md` define as correções P0 antes de ampliar os dados salvos.
 
 ### Formato
 Usar JSON UTF-8 em `user://saves/`. Cada arquivo de save contém `schema_version`, `game_version`, `generator_version`, `created_at` e os dados persistentes. Escrita deve ser atômica: gravar arquivo temporário, validar resultado e então substituir o arquivo principal. Se a plataforma não permitir rename atômico, manter backup anterior antes de substituir.

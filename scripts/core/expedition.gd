@@ -17,6 +17,8 @@ var progress: Progress
 var inventory: Inventory = Inventory.new()
 var _mining: MiningController = MiningController.new()
 var _hud: Hud = Hud.new()
+var _saves: SaveService
+var _saved_depth: int = 0
 
 @onready var _player: CharacterBody2D = $Player
 
@@ -43,7 +45,11 @@ func _ready() -> void:
 	camera.limit_right = WorldGenerator.WIDTH * TILE
 	camera.limit_bottom = WorldGenerator.HEIGHT * TILE
 
-	progress = Progress.load_from(save_path)
+	_saves = SaveService.new(save_path)
+	progress = _saves.load_progress()
+	_saved_depth = progress.max_depth
+	_mining.tool_level = progress.pickaxe_level
+	_mining.tool_rejected.connect(func() -> void: _hud.notify("Sua picareta não quebra este bloco."))
 	_mining.world = world
 	_mining.player = _player
 	_mining.inventory = inventory
@@ -56,6 +62,8 @@ func _ready() -> void:
 	add_child(highlight)
 	add_child(_hud)
 	_hud.setup(inventory)
+	if _saves.message != "":
+		_hud.notify(_saves.message)
 	if show_help and not _help_shown:
 		_help_shown = true
 		_hud.toggle_help()
@@ -64,6 +72,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var depth: int = maxi(floori((_player.position.y + 11.0) / TILE) - WorldGenerator.SURFACE, 0)
 	progress.max_depth = maxi(progress.max_depth, depth)
+	# Grava o recorde em terra firme, para não perdê-lo num fechamento abrupto.
+	if progress.max_depth > _saved_depth and _player.is_on_floor():
+		_saved_depth = progress.max_depth
+		_saves.save_progress(progress)
 	var hint: String = "R: resgate (perde metade)"
 	if _at_base():
 		hint = "E: depositar  N: nova mina  U: picareta (%d)" % Progress.UPGRADE_COST
@@ -74,7 +86,7 @@ func _process(_delta: float) -> void:
 
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
-	progress.save(save_path)
+	_saves.save_progress(progress)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,8 +103,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return_to_base()
 	elif key.physical_keycode == KEY_U and progress.buy_upgrade():
 		_mining.damage_per_second = progress.damage_per_second()
+		_mining.tool_level = progress.pickaxe_level
 		_hud.notify("Picareta melhorada!")
-		progress.save(save_path)
+		_saves.save_progress(progress)
 	elif key.physical_keycode == KEY_N:
 		return_to_base()
 		get_tree().reload_current_scene()
@@ -102,7 +115,7 @@ func return_to_base() -> void:
 	progress.deposit(inventory)
 	health = MAX_HEALTH
 	_hud.notify("Cobre protegido na base.")
-	progress.save(save_path)
+	_saves.save_progress(progress)
 
 
 func defeat(reason: String) -> void:
@@ -111,7 +124,7 @@ func defeat(reason: String) -> void:
 	_player.position = SPAWN
 	_player.velocity = Vector2.ZERO
 	_hud.show_death(reason, lost)
-	progress.save(save_path)
+	_saves.save_progress(progress)
 
 
 func _at_base() -> bool:

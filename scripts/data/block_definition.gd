@@ -9,3 +9,20 @@ extends Resource
 @export var drops: Array[DropEntry] = []
 @export var collision_enabled: bool = true
 @export var color: Color = Color.WHITE  # visual provisório
+
+
+## Lista de problemas; vazia quando a definição é válida.
+func validate(known_items: Array[StringName]) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if id == &"":
+		errors.append("id vazio")
+	if not is_finite(max_health) or max_health <= 0.0:
+		errors.append("max_health deve ser positivo")
+	if minimum_tool_level < 0:
+		errors.append("minimum_tool_level negativo")
+	for entry: DropEntry in drops:
+		if entry == null or not entry.is_valid():
+			errors.append("drop inválido")
+		elif not known_items.has(entry.item_id):
+			errors.append("item desconhecido: %s" % entry.item_id)
+	return errors

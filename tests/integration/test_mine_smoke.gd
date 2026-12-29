@@ -9,7 +9,8 @@ func _init() -> void:
 func _run() -> void:
 	var mine: Node = (load("res://scenes/main/mine.tscn") as PackedScene).instantiate()
 	# O teste sempre começa sem save anterior.
-	DirAccess.remove_absolute("user://smoke_save.json")
+	for suffix: String in ["", ".bak"]:
+		DirAccess.remove_absolute("user://smoke_save.json" + suffix)
 	mine.set("save_path", "user://smoke_save.json")
 	mine.set("show_help", false)
 	root.add_child(mine)

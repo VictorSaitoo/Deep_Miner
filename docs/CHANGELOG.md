@@ -2,6 +2,17 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [1.0.1] — 2026-12-28
+
+### Corrigido
+- Save com envelope versionado, validação, arquivo temporário, backup, migração da versão 1 e preservação de arquivos inválidos ou futuros.
+- Requisito de ferramenta aplicado, com resultados explícitos de mineração.
+- Validação de drops e inventário; recorde de profundidade gravado durante o jogo.
+
+### Testes
+- Novos testes de save e mineração; geração em 1000 seeds. Ver `TEST_REPORT_1.0.1.md`.
+- Sessão manual do autor pendente.
+
 ## [1.1.0] — Planejamento
 
 ### Planejado

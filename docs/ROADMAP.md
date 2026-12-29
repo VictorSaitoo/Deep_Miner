@@ -72,15 +72,15 @@ Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting 
 
 
 ## Fase 7 — Estabilização e auditoria da 1.0.0 (bloqueadora)
-- [ ] Sincronizar versão declarada 1.0.0 em `project.godot`, README e changelog após validar a build.
-- [ ] Executar todos os testes listados no README em Godot 4.8 e registrar resultados reais.
-- [ ] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
-- [ ] Endurecer save: validação estrita, escrita temporária, backup, recuperação e migrações.
-- [ ] Definir/documentar a política de retomada: o save atual guarda apenas progresso permanente, não a expedição ativa.
-- [ ] Aplicar requisitos de ferramenta na mineração e retornar resultados explícitos.
-- [ ] Validar drops, IDs, inventário, economia e progressão com testes de borda.
-- [ ] Ampliar testes de geração procedural e registrar propriedades verificadas.
-- [ ] Corrigir divergências documentais listadas em `PRE_EXPANSION_AUDIT.md`.
+- [x] Sincronizar versão declarada 1.0.0 em `project.godot`, README e changelog após validar a build.
+- [x] Executar todos os testes listados no README em Godot 4.8 e registrar resultados reais.
+- [x] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
+- [x] Endurecer save: validação estrita, escrita temporária, backup, recuperação e migrações.
+- [x] Definir/documentar a política de retomada: o save atual guarda apenas progresso permanente, não a expedição ativa.
+- [x] Aplicar requisitos de ferramenta na mineração e retornar resultados explícitos.
+- [x] Validar drops, IDs, inventário, economia e progressão com testes de borda.
+- [x] Ampliar testes de geração procedural e registrar propriedades verificadas.
+- [x] Corrigir divergências documentais listadas em `PRE_EXPANSION_AUDIT.md`.
 
 **Critério de conclusão:** todos os P0 da auditoria concluídos ou aceitos formalmente como dívida técnica; testes automatizados e fluxo manual registrados; release 1.0.0 consistente.
 

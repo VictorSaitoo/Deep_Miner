@@ -78,6 +78,6 @@ Essas métricas ajudarão a balancear a economia e a dificuldade.
 
 ## 8. Persistência atual e lacunas
 
-O código atual salva apenas `bank`, `pickaxe_level` e `max_depth` em `user://save.json`, com `version = 1`. Não salva seed, mapa, posição, blocos alterados ou inventário carregado. Portanto, fechar/reabrir o jogo não retoma a expedição ativa. O formato atual também ainda não implementa o envelope completo, escrita atômica, backup e validação estrita descritos como alvo em `ARCHITECTURE.md`.
+**Atualizado na 1.0.1:** o `SaveService` grava um envelope (schema 2) com validação, backup e migração; o restante desta seção sobre o que não é salvo continua valendo. Antes da 1.0.1, o código salvava apenas `bank`, `pickaxe_level` e `max_depth` em `user://save.json`, com `version = 1`. Não salva seed, mapa, posição, blocos alterados ou inventário carregado. Portanto, fechar/reabrir o jogo não retoma a expedição ativa. O formato atual também ainda não implementa o envelope completo, escrita atômica, backup e validação estrita descritos como alvo em `ARCHITECTURE.md`.
 
 Esses pontos são P0 da auditoria pré-expansão. Não adicionar novos IDs de item sem definir migração e política de compatibilidade.

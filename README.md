@@ -1,13 +1,13 @@
 # Deep Miner
 
-**Documentação do projeto — baseline declarada 1.0.0**
+**Documentação do projeto — versão 1.0.1**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador controla um minerador que explora um mundo subterrâneo vertical, escava blocos manualmente, coleta recursos, encontra cavernas e estruturas especiais e investe parte do que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- Etapa: MVP integrado; o responsável pelo projeto informa que a versão atual é `1.0.0`.
-- **Atenção:** o `project.godot` incluído neste ZIP ainda informa `0.9.1`; sincronizar o metadado após validar a build 1.0.0.
+- Etapa: estabilização (Fase 7); versão atual `1.0.1`, sobre a baseline `1.0.0`.
+- Fase 7 implementada; falta a sessão manual (`docs/TEST_REPORT_1.0.1.md`).
 - Próxima entrega planejada: `1.1.0`, condicionada à auditoria pré-expansão.
 - Direção visual: pixel art.
 - Câmera: lateral (side view).
@@ -27,6 +27,8 @@ godot --headless --script res://tests/unit/test_world_grid.gd
 godot --headless --script res://tests/unit/test_block_targeting.gd
 godot --headless --script res://tests/unit/test_world_generator.gd
 godot --headless --script res://tests/unit/test_progress.gd
+godot --headless --script res://tests/unit/test_mining_rules.gd
+godot --headless --script res://tests/unit/test_save_service.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
 ```
@@ -58,7 +60,7 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 
 ## Convenção de versão
 
-A versão atual é tratada como `1.0.0` por declaração do responsável pelo projeto. O metadado `config/version` em `project.godot` ainda precisa ser sincronizado com a release validada.
+A versão `1.0.0` é a baseline do MVP; a `1.0.1` traz a estabilização e está no `config/version` de `project.godot`.
 
 - `1.0.0`: baseline/MVP integrado, conforme declaração do responsável.
 - `1.1.0`: próxima entrega planejada neste roadmap.
