@@ -34,7 +34,7 @@ morte: ok
 mina: ok
 ```
 
-## Sessão manual (responsável: autor) — PENDENTE
+## Sessão manual (responsável: autor) — concluída (informado pelo autor)
 - [x] Abrir com o save atual: banco, picareta e recorde preservados.
 - [x] Minerar, depositar e comprar a melhoria.
 - [x] Morrer por queda e usar o resgate.

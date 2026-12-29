@@ -2,6 +2,11 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [1.1.0] — 2026-12-28
+
+Release: estabilização (save e validações), ferro, picareta de cobre, botas reforçadas e loja da base.
+Valores do balanceamento confirmados após o teste do autor. Ver `TEST_REPORT_1.1.0.md`.
+
 ## [1.1.0-beta.2] — 2026-12-28
 
 ### Adicionado

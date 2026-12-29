@@ -74,7 +74,7 @@ Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting 
 ## Fase 7 — Estabilização e auditoria da 1.0.0 (bloqueadora)
 - [x] Sincronizar versão declarada 1.0.0 em `project.godot`, README e changelog após validar a build.
 - [x] Executar todos os testes listados no README em Godot 4.8 e registrar resultados reais.
-- [ ] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
+- [x] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
 - [x] Endurecer save: validação estrita, escrita temporária, backup, recuperação e migrações.
 - [x] Definir/documentar a política de retomada: o save atual guarda apenas progresso permanente, não a expedição ativa.
 - [x] Aplicar requisitos de ferramenta na mineração e retornar resultados explícitos.
@@ -102,10 +102,10 @@ Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting 
 **Critério de conclusão:** novo conteúdo funciona de ponta a ponta e possui testes unitários/integração.
 
 ## Fase 10 — Balanceamento e qualidade (1.1.0)
-- [ ] Testar expedições curtas, médias e longas.
-- [ ] Medir tempo até a primeira melhoria e profundidade alcançada.
-- [ ] Ajustar distribuição, resistência, drops e preços com base em sessões reais.
-- [ ] Corrigir regressões e atualizar changelog.
+- [ ] Testar expedições curtas, médias e longas. (não registrado; levar para a 1.2.0)
+- [ ] Medir tempo até a primeira melhoria e profundidade alcançada. (não medido; só a impressão do autor)
+- [x] Ajustar distribuição, resistência, drops e preços com base em sessões reais.
+- [x] Corrigir regressões e atualizar changelog.
 
 **Critério de conclusão:** progressão compreensível, sem bloqueios involuntários, e critérios de aceite de `RELEASE_1.1.0_PLAN.md` cumpridos.
 

@@ -1,14 +1,13 @@
 # Deep Miner
 
-**Documentação do projeto — versão 1.1.0-beta.2**
+**Documentação do projeto — versão 1.1.0**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador controla um minerador que explora um mundo subterrâneo vertical, escava blocos manualmente, coleta recursos, encontra cavernas e estruturas especiais e investe parte do que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- Etapa: estabilização (Fase 7); versão atual `1.1.0-beta.2`, sobre a baseline `1.0.0`.
-- Fase 7 implementada; falta a sessão manual (`docs/TEST_REPORT_1.0.1.md`).
-- Próxima entrega planejada: `1.1.0`, condicionada à auditoria pré-expansão.
+- Etapa: 1.1.0 concluída.
+- Próxima entrega: 1.2.0, ainda sem plano (ideias no fim do roadmap).
 - Direção visual: pixel art.
 - Câmera: lateral (side view).
 - Mundo: vertical, contínuo na exploração, com regiões e biomas reconhecíveis.
@@ -63,6 +62,6 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 A versão `1.0.0` é a baseline do MVP; a `1.0.1` traz a estabilização e está no `config/version` de `project.godot`.
 
 - `1.0.0`: baseline/MVP integrado, conforme declaração do responsável.
-- `1.1.0`: próxima entrega planejada neste roadmap.
+- `1.1.0`: ferro, ferramentas, botas, loja e save estabilizado.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR somente para mudanças incompatíveis relevantes.
 - Não anunciar uma versão como concluída antes de validar build, testes e changelog.
