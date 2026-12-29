@@ -53,6 +53,10 @@ func _run() -> void:
 	ok = ok and paused and int(mine.get("health")) == 100 and inventory.count(&"copper") < 8
 	print("morte: %s" % ("ok" if paused else "FALHOU"))
 	paused = false
-	DirAccess.remove_absolute("user://smoke_save.json")
+	mine.call("reset_progress")
+	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
+	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0
+	for suffix: String in ["", ".bak", ".before-reset"]:
+		DirAccess.remove_absolute("user://smoke_save.json" + suffix)
 	print("mina: %s" % ("ok" if ok else "FALHOU"))
 	quit(0 if ok else 1)

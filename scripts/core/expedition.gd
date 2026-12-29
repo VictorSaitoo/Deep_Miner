@@ -62,6 +62,7 @@ func _ready() -> void:
 	add_child(highlight)
 	add_child(_hud)
 	_hud.setup(inventory)
+	_hud.reset_confirmed.connect(_on_reset_confirmed)
 	if _saves.message != "":
 		_hud.notify(_saves.message)
 	if show_help and not _help_shown:
@@ -109,6 +110,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key.physical_keycode == KEY_N:
 		return_to_base()
 		get_tree().reload_current_scene()
+
+
+func reset_progress() -> void:
+	progress = _saves.reset()
+	_saved_depth = 0
+	inventory = Inventory.new()
+
+
+func _on_reset_confirmed() -> void:
+	reset_progress()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func return_to_base() -> void:

@@ -16,6 +16,11 @@ Esc: continuar / pausar"""
 
 var _inventory: Inventory
 var _screen: Label
+var _reset: Button = Button.new()
+var _confirm: Button = Button.new()
+var _cancel: Button = Button.new()
+
+signal reset_confirmed
 var _info: Label
 var _hint: Label
 var _notice: Label
@@ -47,6 +52,35 @@ func setup(inventory: Inventory) -> void:
 	_screen.size = _overlay.size
 	_screen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_screen.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_setup_buttons()
+
+
+# Botões da tela de ajuda: apagar exige um segundo clique em "Sim".
+func _setup_buttons() -> void:
+	var buttons: Array[Button] = [_reset, _confirm, _cancel]
+	var texts: Array[String] = ["Apagar progresso", "Sim, apagar tudo", "Cancelar"]
+	var positions: Array[Vector2] = [Vector2(190, 238), Vector2(130, 238), Vector2(260, 238)]
+	for i: int in buttons.size():
+		buttons[i].text = texts[i]
+		buttons[i].position = positions[i]
+		buttons[i].size = Vector2(100 if i == 0 else 90, 18)
+		buttons[i].focus_mode = Control.FOCUS_NONE
+		buttons[i].add_theme_font_size_override("font_size", 9)
+		_overlay.add_child(buttons[i])
+	_reset.pressed.connect(_ask_reset)
+	_confirm.pressed.connect(func() -> void: reset_confirmed.emit())
+	_cancel.pressed.connect(func() -> void: _show_screen(HELP))
+
+
+func _ask_reset() -> void:
+	_screen.text = "APAGAR TODO O PROGRESSO?\n\nCobre da base, picareta e recorde serão zerados."
+	_set_buttons(false, true)
+
+
+func _set_buttons(reset: bool, confirm: bool) -> void:
+	_reset.visible = reset
+	_confirm.visible = confirm
+	_cancel.visible = confirm
 
 
 func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String) -> void:
@@ -76,6 +110,7 @@ func show_death(reason: String, lost: int) -> void:
 
 func _show_screen(text: String) -> void:
 	_screen.text = text
+	_set_buttons(text == HELP, false)
 	_overlay.visible = true
 	get_tree().paused = true
 

@@ -1,4 +1,4 @@
-# Fase 8 — Propostas (aguardando aprovação)
+# Fase 8 — Propostas (aprovadas; ver decisão 005)
 
 1. **Itens:** `ItemDefinition` (id, nome, valor, ícone) substitui `MineralDefinition`. IDs fixos: `copper`, `iron`, `pickaxe`.
 2. **Picareta:** nível 0 básica (dano 4); nível 1 de cobre (dano 7, 15 de cobre). O save atual continua valendo.

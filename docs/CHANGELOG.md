@@ -2,6 +2,12 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [1.0.2] — 2026-12-28
+
+### Adicionado
+- Botão "Apagar progresso", com confirmação, na tela de ajuda; guarda cópia do save anterior.
+- Decisão 005 com o conteúdo aprovado para a 1.1.0.
+
 ## [1.0.1] — 2026-12-28
 
 ### Corrigido

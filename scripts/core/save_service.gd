@@ -65,6 +65,18 @@ func save_progress(progress: Progress) -> bool:
 	return DirAccess.rename_absolute(temp, path) == OK
 
 
+## Zera a pedido do jogador, guardando uma cópia do save anterior.
+func reset() -> Progress:
+	if FileAccess.file_exists(path):
+		DirAccess.copy_absolute(path, path + ".before-reset")
+	for suffix: String in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(path + suffix)
+	read_only = false
+	var fresh: Progress = Progress.new()
+	save_progress(fresh)
+	return fresh
+
+
 func _keep_copy(to: String) -> bool:
 	return FileAccess.file_exists(to) or DirAccess.copy_absolute(path, to) == OK
 
