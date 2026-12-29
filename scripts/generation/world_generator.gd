@@ -2,13 +2,15 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 1
+const VERSION: int = 2
 const WIDTH: int = 60
 const HEIGHT: int = 68
 const SURFACE: int = 8       # primeira linha de terreno
 const STONE_START: int = 30
 const CAVES: int = 16
 const VEINS: int = 55
+const IRON_START: int = 35
+const IRON_VEINS: int = 30
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
@@ -33,5 +35,12 @@ static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
 		for j: int in rng.randi_range(3, 6):
 			if cells.has(at):
 				cells[at] = &"copper_ore"
+			at += STEPS[rng.randi_range(0, 3)]
+	# Ferro por último: seeds antigas mantêm terreno e cobre.
+	for i: int in IRON_VEINS:
+		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(IRON_START, HEIGHT - 1))
+		for j: int in rng.randi_range(2, 4):
+			if at.y >= IRON_START and cells.get(at) == &"stone":
+				cells[at] = &"iron_ore"
 			at += STEPS[rng.randi_range(0, 3)]
 	return cells

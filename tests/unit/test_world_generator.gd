@@ -21,6 +21,10 @@ func _init() -> void:
 		for cell: Vector2i in cells:
 			if not bounds.has_point(cell):
 				failures += 1
+			if cells[cell] == &"iron_ore" and cell.y < WorldGenerator.IRON_START:
+				failures += 1
+		if not cells.values().has(&"iron_ore") or not _reaches_bottom(cells):
+			failures += 1
 		for x: int in WorldGenerator.WIDTH:
 			for y: int in range(WorldGenerator.SURFACE, WorldGenerator.SURFACE + 5):
 				if not cells.has(Vector2i(x, y)):
@@ -28,3 +32,20 @@ func _init() -> void:
 	print("cobre por mapa: %d a %d (1000 seeds)" % [low, high])
 	print("world_generator: %d falha(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## O ferro não pode fechar o caminho de quem tem a picareta básica.
+func _reaches_bottom(cells: Dictionary[Vector2i, StringName]) -> bool:
+	var start: Vector2i = Vector2i(30, WorldGenerator.SURFACE - 1)
+	var seen: Dictionary[Vector2i, bool] = {start: true}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_back()
+		if at.y == WorldGenerator.HEIGHT - 1:
+			return true
+		for step: Vector2i in WorldGenerator.STEPS:
+			var next: Vector2i = at + step
+			if next.x >= 0 and next.x < WorldGenerator.WIDTH and next.y >= start.y and not seen.has(next) and cells.get(next) != &"iron_ore":
+				seen[next] = true
+				queue.append(next)
+	return false

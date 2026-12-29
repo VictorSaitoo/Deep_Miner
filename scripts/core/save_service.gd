@@ -2,7 +2,7 @@ class_name SaveService
 extends RefCounted
 ## Lê e grava o progresso permanente. Nunca descarta um save inválido sem guardar cópia.
 
-const SCHEMA_VERSION: int = 2
+const SCHEMA_VERSION: int = 3
 const MAX_VALUE: int = 1_000_000_000
 
 var path: String
@@ -28,7 +28,8 @@ func load_progress() -> Progress:
 	var progress: Progress = _decode(raw)
 	if progress != null:
 		# Formato antigo: guarda o original antes de qualquer gravação.
-		if raw.has("version") and not _keep_copy(path + ".v1"):
+		var old: int = 1 if raw.has("version") else int(raw["schema_version"])
+		if old < SCHEMA_VERSION and not _keep_copy("%s.v%d" % [path, old]):
 			read_only = true
 		return progress
 	if has_main and not _keep_copy("%s.corrupt-%d" % [path, Time.get_ticks_usec()]):
@@ -49,7 +50,7 @@ func save_progress(progress: Progress) -> bool:
 		"game_version": ProjectSettings.get_setting("application/config/version", ""),
 		"generator_version": WorldGenerator.VERSION,
 		"created_at": Time.get_datetime_string_from_system(true),
-		"data": {"bank": progress.bank, "pickaxe_level": progress.pickaxe_level, "max_depth": progress.max_depth},
+		"data": {"bank": progress.bank, "bank_iron": progress.bank_iron, "has_boots": progress.has_boots, "pickaxe_level": progress.pickaxe_level, "max_depth": progress.max_depth},
 	}
 	var temp: String = path + ".tmp"
 	var file: FileAccess = FileAccess.open(temp, FileAccess.WRITE)
@@ -102,7 +103,7 @@ static func _decode(raw: Variant) -> Progress:
 	var data: Variant = null
 	if _is_int(raw.get("version"), 1, 1):
 		data = raw  # versão 1, sem envelope
-	elif _is_int(raw.get("schema_version"), SCHEMA_VERSION, SCHEMA_VERSION):
+	elif _is_int(raw.get("schema_version"), 2, SCHEMA_VERSION):
 		data = raw.get("data")
 	if not data is Dictionary:
 		return null
@@ -113,6 +114,12 @@ static func _decode(raw: Variant) -> Progress:
 	progress.bank = int(data["bank"])
 	progress.pickaxe_level = int(data["pickaxe_level"])
 	progress.max_depth = int(data["max_depth"])
+	# Ferro e botas só existem a partir do schema 3.
+	if raw.has("schema_version") and raw["schema_version"] == SCHEMA_VERSION:
+		if not (_is_int(data.get("bank_iron"), 0, MAX_VALUE) and data.get("has_boots") is bool):
+			return null
+		progress.bank_iron = int(data["bank_iron"])
+		progress.has_boots = data["has_boots"]
 	return progress
 
 

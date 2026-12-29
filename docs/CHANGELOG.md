@@ -2,6 +2,16 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [1.1.0-beta.1] — 2026-12-28
+
+### Adicionado
+- `ItemDefinition`, ferro, gerador v2, picareta de cobre como requisito e botas reforçadas.
+- Contorno roxo para bloco que exige ferramenta melhor.
+
+### Alterado
+- Save no schema 3, com migração das versões 1 e 2; derrota atinge cobre e ferro.
+- `MineralDefinition` removido.
+
 ## [1.0.2] — 2026-12-28
 
 ### Adicionado

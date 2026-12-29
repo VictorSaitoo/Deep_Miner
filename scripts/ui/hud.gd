@@ -9,8 +9,9 @@ Quedas altas machucam. Morrer custa metade do cobre carregado.
 
 A/D: andar    Espaço: pular    S + Espaço: descer plataforma
 Mouse: mirar    Botão esquerdo: minerar
-Na base: E depositar, U melhorar picareta, N nova mina
-R: resgate (perde metade do cobre)
+Na base: E depositar, U picareta, B botas, N nova mina
+O ferro fica no fundo e exige a picareta de cobre.
+R: resgate (perde metade dos minérios)
 
 Esc: continuar / pausar"""
 
@@ -85,8 +86,9 @@ func _set_buttons(reset: bool, confirm: bool) -> void:
 
 func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String) -> void:
 	_health.size.x = health
-	_info.text = "Cobre: %d   Base: %d   Picareta: %d\nProf.: %d  Recorde: %d  Seed: %d" % [
-		_inventory.count(&"copper"), progress.bank, progress.pickaxe_level + 1,
+	_info.text = "Cobre: %d  Ferro: %d   Base: %d / %d\nPicareta: %d  Botas: %s  Prof.: %d/%d  Seed: %d" % [
+		_inventory.count(&"copper"), _inventory.count(&"iron"), progress.bank, progress.bank_iron,
+		progress.pickaxe_level + 1, "sim" if progress.has_boots else "não",
 		depth, progress.max_depth, seed_value]
 	_hint.text = hint
 
@@ -104,8 +106,8 @@ func toggle_help() -> void:
 		_show_screen(HELP)
 
 
-func show_death(reason: String, lost: int) -> void:
-	_show_screen("VOCÊ MORREU\n\n%s\nVocê perdeu %d de cobre.\n\nEsc: voltar à base" % [reason, lost])
+func show_death(reason: String, lost: Dictionary[StringName, int]) -> void:
+	_show_screen("VOCÊ MORREU\n\n%s\nVocê perdeu %d de cobre e %d de ferro.\n\nEsc: voltar à base" % [reason, lost[&"copper"], lost[&"iron"]])
 
 
 func _show_screen(text: String) -> void:

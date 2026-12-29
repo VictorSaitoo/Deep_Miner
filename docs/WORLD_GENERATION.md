@@ -105,3 +105,7 @@ Lojas variadas, biomas avançados, eventos complexos e grandes cavernas ficam pa
 O gerador v1 cria uma mina fixa de 60×68 células, com terra/pedra, cavernas simples e veios de cobre. Não implementa regiões/biomas distintos, estruturas posicionadas, inimigos ou validação de conectividade geral. A seed é usada durante a geração, mas não é persistida no save atual.
 
 Antes de adicionar ferro ou alterar distribuição, ampliar testes de seeds e invariantes; incrementar `WorldGenerator.VERSION` quando a alteração mudar o resultado para uma mesma seed. Documentar os parâmetros do gerador e manter testes que confirmem spawn, limites, distribuição e caminho jogável.
+
+## Gerador v2 (1.1.0)
+
+Ferro: 30 veios de 2 a 4 blocos, só sobre pedra, da linha 35 para baixo, aplicados depois do cobre.

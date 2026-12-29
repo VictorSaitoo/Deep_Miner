@@ -27,6 +27,16 @@ func _init() -> void:
 		_write(bad)
 		_check(saves.load_progress().bank == 0 and saves.message != "", "rejeita " + bad)
 	_clean()
+	_write('{"schema_version":2,"data":{"bank":5,"pickaxe_level":1,"max_depth":3}}')
+	progress = saves.load_progress()
+	_check(progress.bank == 5 and progress.bank_iron == 0 and not progress.has_boots, "migra schema 2")
+	_check(FileAccess.file_exists(PATH + ".v2"), "guarda o original v2")
+	progress.bank_iron = 4
+	progress.has_boots = true
+	saves.save_progress(progress)
+	progress = saves.load_progress()
+	_check(progress.bank_iron == 4 and progress.has_boots, "grava ferro e botas")
+	_clean()
 	_write('{"schema_version":99,"data":{}}')
 	saves.load_progress()
 	_check(not saves.save_progress(Progress.new()), "não sobrescreve versão futura")

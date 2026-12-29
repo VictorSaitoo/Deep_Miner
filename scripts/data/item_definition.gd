@@ -1,4 +1,4 @@
-class_name MineralDefinition
+class_name ItemDefinition
 extends Resource
 
 @export var id: StringName

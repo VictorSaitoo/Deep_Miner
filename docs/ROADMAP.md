@@ -74,7 +74,7 @@ Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting 
 ## Fase 7 — Estabilização e auditoria da 1.0.0 (bloqueadora)
 - [x] Sincronizar versão declarada 1.0.0 em `project.godot`, README e changelog após validar a build.
 - [x] Executar todos os testes listados no README em Godot 4.8 e registrar resultados reais.
-- [x] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
+- [ ] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
 - [x] Endurecer save: validação estrita, escrita temporária, backup, recuperação e migrações.
 - [x] Definir/documentar a política de retomada: o save atual guarda apenas progresso permanente, não a expedição ativa.
 - [x] Aplicar requisitos de ferramenta na mineração e retornar resultados explícitos.
@@ -85,19 +85,19 @@ Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting 
 **Critério de conclusão:** todos os P0 da auditoria concluídos ou aceitos formalmente como dívida técnica; testes automatizados e fluxo manual registrados; release 1.0.0 consistente.
 
 ## Fase 8 — Contratos de conteúdo e economia (1.1.0)
-- [ ] Definir contrato genérico de item ou justificar o uso de `MineralDefinition`.
-- [ ] Definir dados de ferro, ferramenta de cobre, drops, valores e profundidade/região de ocorrência.
-- [ ] Definir requisitos de ferramenta, feedback e regras de progressão.
-- [ ] Validar `.tres` e IDs estáveis por teste.
+- [x] Definir contrato genérico de item ou justificar o uso de `MineralDefinition`.
+- [x] Definir dados de ferro, ferramenta de cobre, drops, valores e profundidade/região de ocorrência.
+- [x] Definir requisitos de ferramenta, feedback e regras de progressão.
+- [x] Validar `.tres` e IDs estáveis por teste.
 
 **Critério de conclusão:** contratos tipados aprovados e balanceamento inicial documentado antes da implementação de conteúdo.
 
 ## Fase 9 — Minério e ferramentas (1.1.0)
-- [ ] Adicionar ferro como recurso e bloco configurável.
-- [ ] Integrar distribuição do ferro ao gerador com versão explícita.
-- [ ] Adicionar ferramenta de cobre e requisitos de mineração.
-- [ ] Integrar drops, inventário, depósito, valor e interface.
-- [ ] Testar o ciclo geração → mineração → drop → inventário → depósito → ferramenta.
+- [x] Adicionar ferro como recurso e bloco configurável.
+- [x] Integrar distribuição do ferro ao gerador com versão explícita.
+- [x] Adicionar ferramenta de cobre e requisitos de mineração.
+- [x] Integrar drops, inventário, depósito, valor e interface.
+- [x] Testar o ciclo geração → mineração → drop → inventário → depósito → ferramenta.
 
 **Critério de conclusão:** novo conteúdo funciona de ponta a ponta e possui testes unitários/integração.
 

@@ -32,7 +32,7 @@ func _ready() -> void:
 	world.name = "World"
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore"]:
+	for id: String in ["dirt", "stone", "copper_ore", "iron_ore"]:
 		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
 	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
 	for cell: Vector2i in cells:
@@ -49,7 +49,7 @@ func _ready() -> void:
 	progress = _saves.load_progress()
 	_saved_depth = progress.max_depth
 	_mining.tool_level = progress.pickaxe_level
-	_mining.tool_rejected.connect(func() -> void: _hud.notify("Sua picareta não quebra este bloco."))
+	_mining.tool_rejected.connect(func() -> void: _hud.notify("Precisa da picareta de cobre."))
 	_mining.world = world
 	_mining.player = _player
 	_mining.inventory = inventory
@@ -59,6 +59,7 @@ func _ready() -> void:
 	var highlight: TargetHighlight = TargetHighlight.new()
 	highlight.world = world
 	highlight.player = _player
+	highlight.mining = _mining
 	add_child(highlight)
 	add_child(_hud)
 	_hud.setup(inventory)
@@ -79,9 +80,11 @@ func _process(_delta: float) -> void:
 		_saves.save_progress(progress)
 	var hint: String = "R: resgate (perde metade)"
 	if _at_base():
-		hint = "E: depositar  N: nova mina  U: picareta (%d)" % Progress.UPGRADE_COST
-		if progress.pickaxe_level > 0:
-			hint = "E: depositar  N: nova mina"
+		hint = "E: depositar  N: nova mina"
+		if progress.pickaxe_level == 0:
+			hint += "  U: picareta (%d cobre)" % Progress.UPGRADE_COST
+		if not progress.has_boots:
+			hint += "  B: botas (%d ferro)" % Progress.BOOTS_COST
 	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda")
 
 
@@ -107,6 +110,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mining.tool_level = progress.pickaxe_level
 		_hud.notify("Picareta melhorada!")
 		_saves.save_progress(progress)
+	elif key.physical_keycode == KEY_B and progress.buy_boots():
+		_hud.notify("Botas reforçadas: menos dano de queda!")
+		_saves.save_progress(progress)
 	elif key.physical_keycode == KEY_N:
 		return_to_base()
 		get_tree().reload_current_scene()
@@ -127,12 +133,12 @@ func _on_reset_confirmed() -> void:
 func return_to_base() -> void:
 	progress.deposit(inventory)
 	health = MAX_HEALTH
-	_hud.notify("Cobre protegido na base.")
+	_hud.notify("Minérios protegidos na base.")
 	_saves.save_progress(progress)
 
 
 func defeat(reason: String) -> void:
-	var lost: int = progress.apply_defeat(inventory)
+	var lost: Dictionary[StringName, int] = progress.apply_defeat(inventory)
 	health = MAX_HEALTH
 	_player.position = SPAWN
 	_player.velocity = Vector2.ZERO
@@ -145,7 +151,7 @@ func _at_base() -> bool:
 
 
 func _on_landed(speed: float) -> void:
-	health -= FallDamage.for_speed(speed)
+	health -= progress.fall_damage(speed)
 	if health <= 0:
 		defeat("Queda fatal")
 
