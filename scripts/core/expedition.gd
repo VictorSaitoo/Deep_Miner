@@ -2,7 +2,7 @@ extends Node2D
 ## Cena principal: monta a mina gerada, a mineração e o HUD.
 
 const TILE: int = 16
-const SPAWN: Vector2 = Vector2(30 * TILE, WorldGenerator.SURFACE * TILE - 11)
+const SPAWN: Vector2 = Vector2(WorldGenerator.WIDTH * TILE / 2.0, WorldGenerator.SURFACE * TILE - 11)
 
 @export var seed_value: int = 0  # 0 = sorteia uma seed
 @export var save_path: String = "user://save.json"
@@ -18,6 +18,8 @@ var inventory: Inventory = Inventory.new()
 var _mining: MiningController = MiningController.new()
 var _hud: Hud = Hud.new()
 var _saves: SaveService
+var _world: WorldView = WorldView.new()
+var _stats: Label = Label.new()
 var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
@@ -30,8 +32,9 @@ func _ready() -> void:
 		seed_value = randi_range(1, 999999)
 	print("seed=%d gerador=v%d" % [seed_value, WorldGenerator.VERSION])
 	_add_marker()
-	var world: WorldView = WorldView.new()
+	var world: WorldView = _world
 	world.name = "World"
+	world.chunked = true
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
 	for id: String in ["dirt", "stone", "copper_ore", "iron_ore"]:
@@ -43,6 +46,7 @@ func _ready() -> void:
 	_add_base_platform()
 
 	_player.position = SPAWN
+	_world.focus(_view_center())
 	var camera: Camera2D = _player.get_node("Camera")
 	camera.limit_right = WorldGenerator.WIDTH * TILE
 	camera.limit_bottom = WorldGenerator.HEIGHT * TILE
@@ -66,6 +70,10 @@ func _ready() -> void:
 	highlight.mining = _mining
 	add_child(highlight)
 	add_child(_hud)
+	_stats.position = Vector2(400, 6)
+	_stats.add_theme_font_size_override("font_size", 9)
+	_stats.visible = false
+	_hud.add_child(_stats)
 	_hud.setup(inventory)
 	_hud.reset_confirmed.connect(_on_reset_confirmed)
 	add_child(_shop)
@@ -80,6 +88,7 @@ func _ready() -> void:
 
 # Entrar é pisar na base vindo de fora. Roda depois do dano de queda do quadro anterior.
 func _physics_process(_delta: float) -> void:
+	_world.focus(_view_center())  # antes de o jogador se mover
 	if not _at_base():
 		_inside_base = false
 	elif not _inside_base and _player.is_on_floor():
@@ -97,7 +106,15 @@ func _process(_delta: float) -> void:
 	var hint: String = "R: resgate (perde metade)"
 	if _at_base():
 		hint = "E: loja  N: nova mina"
+	_stats.text = "FPS %d\nchunks %d" % [Engine.get_frames_per_second(), _world.loaded_chunks()]
 	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda")
+
+
+# Centro da câmera, que para nas bordas do mapa.
+func _view_center() -> Vector2:
+	var half: Vector2 = WorldView.VIEW / 2.0
+	var size: Vector2 = Vector2(WorldGenerator.WIDTH, WorldGenerator.HEIGHT) * TILE
+	return _player.position.clamp(half, size - half)
 
 
 # Sair ou trocar de mina salva o recorde.
@@ -111,7 +128,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.physical_keycode == KEY_R and not _at_base():
+	if key.physical_keycode == KEY_F3:
+		_stats.visible = not _stats.visible
+	elif key.physical_keycode == KEY_R and not _at_base():
 		defeat("Resgate")
 	elif not _at_base():
 		return
@@ -175,7 +194,7 @@ func _on_landed(speed: float) -> void:
 
 func _add_marker() -> void:
 	var marker: ColorRect = ColorRect.new()
-	marker.position = Vector2(28 * TILE, (WorldGenerator.SURFACE - 3) * TILE)
+	marker.position = Vector2(SPAWN.x - 2 * TILE, (WorldGenerator.SURFACE - 3) * TILE)
 	marker.size = Vector2(4 * TILE, 3 * TILE)
 	marker.color = Color(0.3, 0.55, 0.6, 0.45)
 	add_child(marker)

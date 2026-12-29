@@ -1,7 +1,7 @@
 # Decisão 011 — Mundo ampliado e carregamento por chunks
 
 **Data:** 2026-12-29
-**Estado:** estrutura aprovada; números em proposta, a confirmar com medição
+**Estado:** implementada na 1.2.0-alpha.3 com os números propostos. Medido sem tela: geração 16 ms, pior carregamento 13,4 ms. Falta medir quadros por segundo no computador do autor
 **Release-alvo:** 1.2.0 (Etapa 13B)
 
 ## Responsabilidades separadas

@@ -33,6 +33,7 @@
 ### Fase 13B — Mundo ampliado e chunks
 - Separar geração, estado, carregamento e visibilidade (decisão 011).
 - Critério: estado preservado ao recarregar e desempenho medido.
+- Estado: implementada; falta medir quadros por segundo no computador do autor.
 
 ### Fase 14 — Visibilidade e lampião
 - Visão inicial limitada.

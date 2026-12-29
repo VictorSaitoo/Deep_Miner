@@ -50,3 +50,7 @@ Esses parâmetros devem ser confirmados contra o código antes de serem tratados
 ## 5. Não prometer ainda
 
 A 1.2.0 não exige mundo infinito. O mapa será ampliado e carregado por chunks (decisão 011), e as duas regiões ficam na mesma mina, ligadas por passagens naturais.
+
+## Gerador v3 (1.2.0-alpha.3)
+
+120×68 tiles; 32 cavernas, 110 veios de cobre e até 60 de ferro, a mesma densidade da v2. Carregamento por chunks conforme a decisão 011.

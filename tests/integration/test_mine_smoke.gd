@@ -40,19 +40,19 @@ func _run() -> void:
 	ok = ok and inventory.count(&"copper") == 2 and progress.bank == 5
 	# Sem blocos sob a base, a plataforma segura o jogador.
 	var world: WorldView = mine.get_node("World")
-	for x: int in range(24, 36):
+	for x: int in range(54, 66):
 		for y: int in range(8, 20):
 			world.remove_block(Vector2i(x, y))
 	paused = false
 	mine.call("return_to_base")
-	player.position = Vector2(480, 117)
+	player.position = Vector2(960, 117)
 	player.velocity = Vector2.ZERO
 	for i: int in 30:
 		await physics_frame
 	ok = ok and player.is_on_floor() and player.position.y < 120.0
 	# Queda de 10 tiles mata com vida cheia.
 	inventory.add(&"copper", 6)
-	player.position = Vector2(480, -43)
+	player.position = Vector2(960, -43)
 	for i: int in 90:
 		await physics_frame
 	ok = ok and paused and int(mine.get("health")) == 100 and inventory.count(&"copper") < 8
@@ -63,12 +63,12 @@ func _run() -> void:
 	var bag: Inventory = mine.get("inventory")
 	bag.remove(&"copper", 999)
 	var before: int = (mine.get("progress") as Progress).bank
-	player.position = Vector2(700, 117)
+	player.position = Vector2(1180, 117)
 	for i: int in 10:
 		await physics_frame
 	bag.add(&"copper", 3)
 	mine.set("health", 50)
-	player.position = Vector2(480, 117)
+	player.position = Vector2(960, 117)
 	player.velocity = Vector2.ZERO
 	for i: int in 20:
 		await physics_frame
@@ -79,6 +79,20 @@ func _run() -> void:
 	entered = entered and bag.count(&"copper") == 1
 	print("entrada na base: %s" % ("ok" if entered else "FALHOU"))
 	ok = ok and entered
+	# Queda máxima atravessando chunks: o chão precisa existir antes do jogador chegar.
+	paused = false
+	for x: int in range(20, 23):
+		for y: int in range(8, 60):
+			world.remove_block(Vector2i(x, y))
+		world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(x, 60))
+	mine.set("health", 100000)
+	player.position = Vector2(344, 117)
+	player.velocity = Vector2.ZERO
+	for i: int in 180:
+		await physics_frame
+	var landed: bool = absf(player.position.y - (60 * 16 - 11)) < 1.0
+	print("queda entre chunks: %s (y=%.0f)" % ["ok" if landed else "FALHOU", player.position.y])
+	ok = ok and landed and world.loaded_blocks() < world.grid.cells().size()
 	mine.call("reset_progress")
 	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
 	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0

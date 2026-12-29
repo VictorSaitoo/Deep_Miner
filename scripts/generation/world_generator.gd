@@ -2,15 +2,15 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 2
-const WIDTH: int = 60
+const VERSION: int = 3
+const WIDTH: int = 120
 const HEIGHT: int = 68
 const SURFACE: int = 8       # primeira linha de terreno
 const STONE_START: int = 30
-const CAVES: int = 16
-const VEINS: int = 55
+const CAVES: int = 32
+const VEINS: int = 110
 const IRON_START: int = 35
-const IRON_VEINS: int = 30
+const IRON_VEINS: int = 60
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 

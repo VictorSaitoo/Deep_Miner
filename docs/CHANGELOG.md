@@ -2,6 +2,14 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.3] — 2026-12-29
+
+### Adicionado
+- Carregamento por chunks, contador de desempenho (F3) e testes.
+
+### Alterado
+- Mina com 120×68 tiles e gerador v3; a densidade de cavernas e minérios foi mantida. Seeds antigas geram mapas novos.
+
 ## [1.2.0-alpha.2] — 2026-12-29
 
 ### Adicionado

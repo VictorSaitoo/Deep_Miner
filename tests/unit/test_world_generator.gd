@@ -36,7 +36,7 @@ func _init() -> void:
 
 ## O ferro não pode fechar o caminho de quem tem a picareta básica.
 func _reaches_bottom(cells: Dictionary[Vector2i, StringName]) -> bool:
-	var start: Vector2i = Vector2i(30, WorldGenerator.SURFACE - 1)
+	var start: Vector2i = Vector2i(WorldGenerator.WIDTH / 2, WorldGenerator.SURFACE - 1)
 	var seen: Dictionary[Vector2i, bool] = {start: true}
 	var queue: Array[Vector2i] = [start]
 	while not queue.is_empty():
