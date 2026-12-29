@@ -110,3 +110,8 @@ Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting 
 **Critério de conclusão:** progressão compreensível, sem bloqueios involuntários, e critérios de aceite de `RELEASE_1.1.0_PLAN.md` cumpridos.
 
 **Regra:** não iniciar expansão de conteúdo antes de concluir a Fase 7 ou registrar aprovação explícita para cada dívida P0 restante.
+
+## Ideias para a 1.2.0 (do teste do autor)
+
+- Voltar do fundo ao topo demora muito (por exemplo, um elevador).
+- Depois de comprar tudo falta objetivo: mais conteúdo e melhorias.

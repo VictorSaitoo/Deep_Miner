@@ -18,6 +18,7 @@ var inventory: Inventory = Inventory.new()
 var _mining: MiningController = MiningController.new()
 var _hud: Hud = Hud.new()
 var _saves: SaveService
+var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
 
 @onready var _player: CharacterBody2D = $Player
@@ -64,6 +65,9 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.setup(inventory)
 	_hud.reset_confirmed.connect(_on_reset_confirmed)
+	add_child(_shop)
+	_shop.setup(progress)
+	_shop.purchased.connect(_on_purchased)
 	if _saves.message != "":
 		_hud.notify(_saves.message)
 	if show_help and not _help_shown:
@@ -80,11 +84,7 @@ func _process(_delta: float) -> void:
 		_saves.save_progress(progress)
 	var hint: String = "R: resgate (perde metade)"
 	if _at_base():
-		hint = "E: depositar  N: nova mina"
-		if progress.pickaxe_level == 0:
-			hint += "  U: picareta (%d cobre)" % Progress.UPGRADE_COST
-		if not progress.has_boots:
-			hint += "  B: botas (%d ferro)" % Progress.BOOTS_COST
+		hint = "E: depositar e abrir a loja  N: nova mina"
 	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda")
 
 
@@ -105,17 +105,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif key.physical_keycode == KEY_E:
 		return_to_base()
-	elif key.physical_keycode == KEY_U and progress.buy_upgrade():
-		_mining.damage_per_second = progress.damage_per_second()
-		_mining.tool_level = progress.pickaxe_level
-		_hud.notify("Picareta melhorada!")
-		_saves.save_progress(progress)
-	elif key.physical_keycode == KEY_B and progress.buy_boots():
-		_hud.notify("Botas reforçadas: menos dano de queda!")
-		_saves.save_progress(progress)
+		_shop.open()
 	elif key.physical_keycode == KEY_N:
 		return_to_base()
 		get_tree().reload_current_scene()
+
+
+func _on_purchased(upgrade: UpgradeDefinition) -> void:
+	_mining.damage_per_second = progress.damage_per_second()
+	_mining.tool_level = progress.pickaxe_level
+	_hud.notify("%s: comprado!" % upgrade.display_name)
+	_saves.save_progress(progress)
 
 
 func reset_progress() -> void:
@@ -151,7 +151,11 @@ func _at_base() -> bool:
 
 
 func _on_landed(speed: float) -> void:
-	health -= progress.fall_damage(speed)
+	var damage: int = progress.fall_damage(speed)
+	if damage <= 0:
+		return
+	health -= damage
+	_hud.notify("Queda: -%d de vida" % damage)
 	if health <= 0:
 		defeat("Queda fatal")
 

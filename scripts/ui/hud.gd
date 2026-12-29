@@ -9,7 +9,7 @@ Quedas altas machucam. Morrer custa metade do cobre carregado.
 
 A/D: andar    Espaço: pular    S + Espaço: descer plataforma
 Mouse: mirar    Botão esquerdo: minerar
-Na base: E depositar, U picareta, B botas, N nova mina
+Na base: E depositar e abrir a loja, N nova mina
 O ferro fica no fundo e exige a picareta de cobre.
 R: resgate (perde metade dos minérios)
 

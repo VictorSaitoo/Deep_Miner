@@ -2,6 +2,15 @@
 
 Todas as alterações relevantes do projeto devem ser registradas aqui.
 
+## [1.1.0-beta.2] — 2026-12-28
+
+### Adicionado
+- Loja da base (`E`), alimentada por `UpgradeDefinition`; aviso do dano de queda.
+
+### Balanceamento
+- Botas: redução de 40% para 25%; com 40%, nenhuma queda matava com vida cheia.
+- Teclas U e B removidas.
+
 ## [1.1.0-beta.1] — 2026-12-28
 
 ### Adicionado

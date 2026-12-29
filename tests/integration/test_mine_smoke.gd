@@ -29,7 +29,12 @@ func _run() -> void:
 	var progress: Progress = mine.get("progress")
 	inventory.add(&"copper", 20)
 	mine.call("return_to_base")
-	ok = ok and progress.bank == 20 and progress.buy_upgrade() and progress.bank == 5
+	ok = ok and progress.bank == 20
+	var shop: ShopPanel = mine.get("_shop")
+	shop.open()
+	shop.buy(ShopPanel.CATALOG[0])
+	shop.close()
+	ok = ok and progress.bank == 5 and progress.pickaxe_level == 1 and not paused
 	inventory.add(&"copper", 4)
 	mine.call("defeat", "Teste")
 	ok = ok and inventory.count(&"copper") == 2 and progress.bank == 5
