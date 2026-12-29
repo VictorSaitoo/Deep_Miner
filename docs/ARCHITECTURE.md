@@ -288,7 +288,8 @@ Os sistemas abaixo são escopo planejado, não implementação confirmada.
 
 - **Mochila:** inventário de expedição por peso; `can_add` e `add` devem garantir coleta atômica. O golpe final que não comporta o drop não destrói o bloco; o resultado do drop é preservado para nova tentativa.
 - **Base:** entrada na base dispara depósito automático e cura completa uma vez por entrada. A interação `E` abre a loja.
-- **Cristais:** estoque protegido da base separado do único espaço portátil. Upgrade de luvas habilita transporte e ativação manual; peso dos cristais tem três estados derivados de dois upgrades universais (100%, 50%, 0%).
+- **Cristais:** estoque protegido separado do único espaço portátil. Luvas habilitam transporte e ativação manual; cristal que não puder ser levado ativa na hora. Sem upgrades de peso.
+- **Exploração:** áreas vistas ficam mapeadas; a memória pertence à expedição e não é salva. Chunks seguem a decisão 011.
 - **Mundo:** regiões conectadas no mesmo mundo procedural. Separar geração de blocos, carregamento/instanciação por chunks e visibilidade/percepção. Chunks descarregados preservam estado e alterações; não rerrolar sua geração ao recarregar.
 - **Iluminação:** luzes e oclusores 2D nativos da Godot, instanciados apenas para conteúdo carregado. Visibilidade lógica continua separada da luz física.
 - **Save:** corrigir e testar migração 1.1.0 antes de alterar schema; preservar todos os campos existentes de progresso.

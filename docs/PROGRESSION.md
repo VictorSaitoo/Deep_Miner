@@ -11,7 +11,7 @@ A progressão combina recursos carregados durante a expedição com recursos pro
 - Itens documentados: cobre e ferro, além de equipamentos/melhorias.
 - Picareta básica e picareta de cobre.
 - Botas reforçadas reduzem dano de queda em 25%, conforme decisão 005.
-- Valores de venda de referência: cobre 5; ferro 12.
+- Valores de referência (não há venda): cobre 5; ferro 12.
 - Derrota perde metade de cada item carregado, arredondada para cima, conforme decisão 005.
 - Melhorias permanentes e recursos protegidos permanecem separados dos recursos carregados.
 
@@ -37,6 +37,7 @@ Consultar `decisions/005-release-1.1.0-content.md` para os valores de conteúdo 
 - Depósitos cristalinos podem conceder múltiplas unidades.
 - Cristal de Foco: velocidade de mineração temporária.
 - Cristal de Impulso: velocidade de movimento e impulso/altura de pulo temporários.
+- Luvas: permitem levar um cristal, com peso normal; sem elas, ou sem espaço, o efeito é imediato.
 - Duração, potência, raridade e acúmulo ainda precisam de balanceamento.
 
 ### Áreas independentes
@@ -54,3 +55,9 @@ Consultar `decisions/005-release-1.1.0-content.md` para os valores de conteúdo 
 ## 5. Valores ainda não aprovados
 
 Capacidade inicial, níveis de mochila, pesos individuais, duração e intensidade dos buffs, custos de upgrades e valores de venda da nova área são parâmetros de balanceamento. Não tratá-los como decisões finais.
+
+## 6. Persistência atual (1.1.0)
+
+`SaveService`, `user://save.json`, schema 3: cobre e ferro da base, picareta, botas e recorde de profundidade, com validação, backup e migração. A expedição ativa (mapa, posição, carga) não é salva.
+
+**Antes do schema 4:** o leitor atual só lê ferro e botas quando o schema é o mais novo; corrigir na Etapa 12B.

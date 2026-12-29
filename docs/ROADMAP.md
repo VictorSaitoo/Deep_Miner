@@ -28,6 +28,10 @@
 - Migração de save e UI de carga.
 - Critério: testes de capacidade, retorno, morte e migração aprovados. O golpe final é bloqueado sem destruir o bloco quando o drop não cabe; o drop fica preservado para a próxima tentativa.
 
+### Fase 13B — Mundo ampliado e chunks
+- Separar geração, estado, carregamento e visibilidade (decisão 011).
+- Critério: estado preservado ao recarregar e desempenho medido.
+
 ### Fase 14 — Visibilidade e lampião
 - Visão inicial limitada.
 - Lampião com luzes/oclusores 2D Godot, integrados ao carregamento de chunks.
@@ -39,7 +43,7 @@
 - Recursos leves.
 - Drops múltiplos.
 - Cristal de Foco e Cristal de Impulso.
-- Upgrade de luvas para transporte/ativação manual de um cristal; dois upgrades universais de peso (50% e 0%).
+- Upgrade de luvas para transporte/ativação manual de um cristal; sem upgrades de peso.
 - Critério: peso, coleta, armazenamento, morte e buffs validados em conjunto.
 
 ### Fase 16 — Complexo Abandonado
@@ -64,3 +68,7 @@
 - Sistema de missões/objetivos.
 
 Itens desta seção não fazem parte do escopo obrigatório da 1.2.0 sem aprovação posterior.
+
+## Pendências herdadas da 1.1.0
+- [ ] Testar expedições curtas, médias e longas.
+- [ ] Medir tempo até a primeira melhoria e profundidade alcançada.

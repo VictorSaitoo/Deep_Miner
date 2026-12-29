@@ -10,7 +10,8 @@ Na versão atual, o jogador consegue visualizar todo o mapa durante a expediçã
 - O jogador começa com alcance de visão/percepção reduzido; melhorias também podem aumentar esse alcance.
 - Um lampião/lanterna fornece iluminação portátil.
 - Melhorias compradas/desbloqueadas na base aumentam a capacidade de iluminação.
-- Regiões fora do alcance de visão ficam completamente ocultas, não apenas escurecidas.
+- Áreas nunca vistas ficam completamente ocultas. Áreas exploradas permanecem mapeadas e escurecidas, como vistas pela última vez, somente na mina atual.
+- O contorno da mira só aparece sobre blocos visíveis no momento.
 - A iluminação física do lampião e o alcance de percepção/visão são sistemas separados; seus raios/limites exatos ainda precisam ser definidos.
 - O estado real do mundo não depende da visibilidade: blocos e recursos continuam existindo e sendo gerados normalmente.
 - Iluminação e detecção de minérios são sistemas separados.
@@ -21,8 +22,6 @@ Na versão atual, o jogador consegue visualizar todo o mapa durante a expediçã
 - Integrar luzes e oclusores ao carregamento de chunks, evitando instanciar elementos visuais para blocos descarregados; medir desempenho em mapas maiores.
 
 ## Pendências de design
-- Raio inicial e valores de cada melhoria.
-- Se áreas já exploradas ficam mapeadas quando deixam de estar iluminadas.
 - Se o lampião é equipamento permanente, item equipável ou atributo da base.
 - Raios iniciais e melhorias numéricas de iluminação e percepção.
 - Custos e número de níveis de melhoria.

@@ -29,6 +29,7 @@ A 1.1.0 permite coletar recursos sem limite de capacidade. A 1.2.0 deve tornar o
 - É necessária migração de saves da versão 1.1.0.
 - O comportamento de morte/resgate deve continuar coerente com a regra de perda de itens carregados.
 - O golpe final de mineração é recusado se o drop não couber: o bloco permanece intacto. O resultado aleatório do drop é preservado para a próxima tentativa, sem novo sorteio por tentativa.
-- Cristais consumíveis contam no peso da mochila; dois upgrades universais reduzem seu peso: primeiro para 50% do peso original e depois para 0%. O limite de um cristal portátil não muda.
+- Cristais consumíveis levados na mochila contam no peso. Não há upgrades de peso dos cristais (decisão 010, revista). Cristal que não couber ativa na hora.
+- A entrada na base segue a seção 3.1.1 do plano da 1.2.0.
 - Valores de capacidade e pesos individuais são balanceamento e não estão fixados por esta decisão.
 - Não se deve usar o rótulo kg como unidade física real; é uma unidade de jogo até validação de apresentação.

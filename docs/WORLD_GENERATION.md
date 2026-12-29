@@ -49,4 +49,4 @@ Esses parâmetros devem ser confirmados contra o código antes de serem tratados
 
 ## 5. Não prometer ainda
 
-A 1.2.0 não exige mundo infinito, streaming, geração em chunks ou número fixo de salas. Essas soluções só devem ser introduzidas se a escala/medição técnica demonstrar necessidade.
+A 1.2.0 não exige mundo infinito. O mapa será ampliado e carregado por chunks (decisão 011), e as duas regiões ficam na mesma mina, ligadas por passagens naturais.

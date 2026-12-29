@@ -25,8 +25,9 @@ Pilares:
 | Armazenamento na base | Depósito automático ao entrar na base; cura completa na entrada; `E` abre a loja |
 | Estrutura de áreas | Duas áreas novas; ordem de acesso/descoberta não deve criar dependência de progressão entre elas |
 | Visibilidade | Começar com alcance reduzido e permitir melhorias compradas/desbloqueadas |
-| Cristais especiais | Buffs temporários de mineração e movimento/pulo; inicialmente ativação imediata, depois transporte/ativação manual com upgrade de luvas |
-| Peso dos cristais | Peso normal; upgrade 1 reduz para 50%; upgrade 2 zera o peso de todos os cristais consumíveis |
+| Cristais especiais | Buffs temporários; ativação imediata no início; luvas permitem levar um cristal. Cristal que não puder ser levado ativa na hora |
+| Peso dos cristais | Peso normal na mochila; sem upgrades de peso (decisão 010, revista) |
+| Áreas exploradas | Ficam mapeadas e escurecidas; o nunca visto fica oculto |
 
 ## 3. Sistema de mochila
 
@@ -41,7 +42,13 @@ Pilares:
 - Ao entrar na base, transferir automaticamente todos os recursos elegíveis para o armazenamento protegido e restaurar completamente a vida. Ambos os efeitos ocorrem uma única vez por entrada. `E` abre a loja e não deposita nem cura.
 - O sistema deve impedir duplicação: uma unidade não pode permanecer na mochila e ser creditada no armazenamento ao mesmo tempo.
 - O golpe final de mineração é recusado quando o drop não cabe: o bloco permanece intacto e o resultado aleatório do drop é preservado para a próxima tentativa, sem rerrolagem.
-- As regras de morte dos cristais são específicas: estoque da base protegido; cristal portátil perdido na morte; buff ativo encerrado imediatamente. A seleção do cristal portátil é refeita na base para a próxima expedição.
+- As regras de morte dos cristais são específicas: estoque da base protegido; cristal portátil perdido na morte; buff ativo encerrado imediatamente. A seleção do cristal portátil é refeita na base.
+
+### 3.1.1 Entrada na base
+
+- "Entrar" é passar de fora para dentro da zona. Um novo depósito e cura exigem ter saído antes; pular dentro da zona não conta como saída.
+- Ao começar o jogo, abrir uma mina nova ou renascer, o jogador já está na base: nada dispara.
+- O dano de queda é aplicado antes. Se matar, vale a derrota e não há depósito nem cura; se não matar, ocorrem o depósito e a cura.
 - UI deve mostrar peso atual, capacidade e feedback claro quando a coleta for bloqueada.
 
 ### 3.2 Fórmulas/contratos
@@ -62,11 +69,13 @@ Pilares:
 ## 4. Iluminação e alcance de visão
 
 - Remover a visibilidade global permanente do mapa durante a expedição.
-- O jogador começa com alcance de visão/percepção reduzido, mas suficiente para navegar e minerar sem adivinhação frustrante. Melhorias podem ampliar esse alcance.
-- Um lampião/lanterna fornece a fonte principal de iluminação portátil. Regiões fora do alcance de visão ficam completamente ocultas. A luz física do lampião e a percepção/visão são sistemas separados, com raios ainda a definir.
+- O jogador começa com alcance de visão reduzido, mas suficiente para navegar e minerar. Melhorias podem ampliá-lo.
+- Um lampião/lanterna fornece a iluminação portátil. A luz física e a percepção são sistemas separados, com raios a definir.
+- Áreas nunca vistas ficam completamente ocultas. Áreas já exploradas permanecem mapeadas e escurecidas, como foram vistas pela última vez. Essa memória vale para a mina atual e não é salva.
+- O contorno da mira só aparece sobre blocos visíveis no momento.
 - A base deve oferecer melhorias que aumentem o alcance, a intensidade ou a qualidade da iluminação.
 - O mapa pode continuar existindo integralmente no estado do mundo; o que muda é a apresentação ao jogador (visibilidade/fog of war), não a geração nem a existência dos blocos.
-- Definir claramente se áreas já exploradas permanecem conhecidas, mas escuras, ou ficam ocultas novamente. Recomendação para protótipo: áreas exploradas permanecem mapeadas, porém sem iluminação atual, caso isso seja tecnicamente simples.
+- O minerador nunca deve ficar sem enxergar os blocos que alcança.
 - Iluminação não deve revelar automaticamente todos os recursos através de paredes. Visibilidade de cenário e detecção de minério são sistemas separados.
 - A implementação aprovada usa luzes e oclusores 2D nativos da Godot, integrados ao carregamento de chunks. Oclusão impede ver minérios através de paredes. A lógica de visibilidade/descoberta continua necessária, pois luzes 2D não ocultam sozinhas regiões distantes. Medir desempenho em mapas maiores.
 - A implementação deve considerar acessibilidade: opção para reduzir efeitos de escurecimento/piscar e manter contraste suficiente.
@@ -85,12 +94,12 @@ As duas áreas devem ser alternativas independentes, sem ordem fixa obrigatória
 
 Identidade:
 - Cavernas com cristais luminosos e depósitos de minerais cristalinos.
-- Minérios cristalinos têm peso-base inferior ao dos minérios comuns. Cristais consumíveis seguem o peso normal da mochila no início; dois upgrades universais reduzem seu peso para metade e depois zero.
+- Minérios cristalinos têm peso-base inferior ao dos minérios comuns. Cristais consumíveis têm o peso definido no item.
 - Depósitos podem conceder múltiplas unidades por bloco, com quantidade configurada por dados e balanceada por teste.
 - Incluir dois consumíveis cristalinos distintos:
   - **Cristal de Foco** (nome provisório): buff temporário de velocidade de mineração.
   - **Cristal de Impulso** (nome provisório): buff temporário de velocidade de movimento e altura/impulso do pulo.
-- Inicialmente, coletar cristal ativa o efeito imediatamente. Upgrade de luvas desbloqueia transporte de um cristal e ativação manual por um botão. Se o espaço estiver ocupado, cristais adicionais vão ao estoque protegido da base.
+- Sem as luvas, coletar um cristal ativa o efeito na hora. Com as luvas, ele é levado no espaço portátil e ativado por um botão. Se o espaço estiver ocupado ou a mochila não comportar o peso, o cristal ativa na hora.
 - Efeitos, duração, raridade, limites de acúmulo e regras de renovação ainda precisam de ADR/validação de balanceamento.
 - Os buffs devem ter duração visível e comportamento determinístico; não permitir acumulação infinita.
 
@@ -132,13 +141,14 @@ Candidatos para avaliação, não todos obrigatórios:
 
 Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade claramente diferente.
 
-## 8. Cristais consumíveis — transporte e peso
+## 8. Cristais consumíveis: transporte
 
-- Inicialmente, coletar um cristal ativa seu efeito imediatamente.
-- Um upgrade de luvas desbloqueia um espaço portátil de cristal e ativação manual por um único botão. O espaço comporta um cristal.
-- Se o espaço portátil estiver ocupado, cristais adicionais vão diretamente para o armazenamento protegido da base. Na base, o jogador pode selecionar/trocar o cristal da próxima expedição.
-- Todos os cristais consumíveis contam no peso da mochila; dois upgrades universais reduzem o peso para 50% e depois para 0%.
-- Na morte, o estoque da base permanece protegido, o cristal portátil é perdido e o buff ativo termina imediatamente.
+- Sem as luvas, coletar ativa o efeito na hora e nada entra na mochila.
+- O upgrade de luvas desbloqueia um espaço portátil, para um cristal, e a ativação manual por um botão. O cristal levado conta no peso da mochila.
+- Se o espaço estiver ocupado ou a mochila não comportar o peso, o cristal ativa na hora. O bloco é quebrado normalmente e nada é enviado à base durante a expedição.
+- Na base, o jogador escolhe o cristal da próxima expedição entre os do estoque protegido.
+- Na morte, o estoque da base permanece, o cristal portátil é perdido e o buff ativo termina.
+- Em aberto: como o estoque da base recebe cristais, já que a coleta não envia mais excedentes. Proposta: o cristal portátil não usado é guardado ao entrar na base.
 
 ## 9. Escopo mínimo obrigatório da 1.2.0
 
@@ -183,6 +193,12 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 - Transferência automática.
 - Save/migração e testes.
 
+### Etapa 13B — Mundo ampliado e chunks
+- Ver decisão 011. Vem antes da iluminação, que depende do carregamento.
+- Mapa maior, ainda sem as novas regiões, com geração separada da instanciação.
+- Carregar e descarregar chunks preservando o estado.
+- Medir desempenho antes de seguir.
+
 ### Etapa 14 — Iluminação e lampião
 - Alcance inicial reduzido.
 - Melhorias compráveis.
@@ -212,7 +228,11 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 - Uma coleta recusada não altera inventário, mundo ou peso.
 - Ao entrar na base, todos os itens elegíveis são transferidos e a vida é restaurada uma única vez por entrada; `E` abre a loja.
 - O golpe final que produziria drop acima da capacidade é recusado sem destruir o bloco nem rerrolar o drop.
-- Cristais portáteis respeitam upgrade de luvas, limite de um, peso normal/50%/0% e regras de morte.
+- Cristais portáteis respeitam o upgrade de luvas, o limite de um, o peso na mochila e as regras de morte.
+- Um cristal que não puder ser levado ativa na hora.
+- Áreas exploradas permanecem mapeadas; o nunca visto fica oculto.
+- Chunks recarregados preservam blocos removidos, dano e drops já sorteados.
+- As metas de desempenho da decisão 011 são medidas e registradas.
 - Saves 1.1.0 carregam sem perder progresso; a migração é versionada e testada.
 - O jogador não vê o mapa inteiro desde o início.
 - Melhorias de lampião aumentam o alcance de forma verificável.

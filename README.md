@@ -17,8 +17,22 @@ A 1.2.0 planeja duas novas áreas subterrâneas com progressão independente ent
 
 ## Como rodar
 
-1. No Godot 4.8, selecione **Importar** e escolha `project.godot`.
-2. Aperte **F5**. Consulte os controles atualizados na ajuda do jogo.
+1. No Godot 4.8, **Importar** → selecione `project.godot`.
+2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; na base, E deposita e abre a loja e N gera outra mina; R pede resgate; Esc mostra a ajuda e pausa.
+
+Testes (no terminal, na pasta do projeto, depois de abrir o projeto uma vez):
+
+```
+godot --headless --script res://tests/unit/test_player_movement.gd
+godot --headless --script res://tests/unit/test_world_grid.gd
+godot --headless --script res://tests/unit/test_block_targeting.gd
+godot --headless --script res://tests/unit/test_world_generator.gd
+godot --headless --script res://tests/unit/test_progress.gd
+godot --headless --script res://tests/unit/test_mining_rules.gd
+godot --headless --script res://tests/unit/test_save_service.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
+```
 
 ## Documentos
 
