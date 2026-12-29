@@ -1,10 +1,7 @@
-# Fase 8 — Propostas (aprovadas; ver decisão 005)
+# Fase 8 — Histórico da proposta (1.1.0)
 
-1. **Itens:** `ItemDefinition` (id, nome, valor, ícone) substitui `MineralDefinition`. IDs fixos: `copper`, `iron`, `pickaxe`.
-2. **Picareta:** nível 0 básica (dano 4); nível 1 de cobre (dano 7, 15 de cobre). O save atual continua valendo.
-3. **Ferro:** bloco `iron_ore`, resistência 8, exige picareta nível 1, solta 1 ferro.
-4. **Distribuição:** só substitui pedra, a partir da linha 35; cerca de 30 veios de 2 a 4 blocos. Gerador passa à versão 2, aplicando o ferro por último para manter terreno e cobre das seeds antigas.
-5. **Função do ferro:** nova melhoria "botas reforçadas", 12 de ferro, reduz o dano de queda em 40%.
-6. **Valores:** cobre 5, ferro 12 (referência para uma loja futura; melhorias custam materiais).
-7. **Derrota:** perde metade de cada item carregado, arredondada para cima.
-8. **Bloqueio:** sem picareta suficiente não há dano; contorno roxo e aviso "Precisa da picareta de cobre".
+**Estado:** proposta histórica aprovada e substituída pela decisão 005.
+
+Este arquivo é mantido para rastreabilidade. Para regras vigentes da 1.1.0, consultar `decisions/005-release-1.1.0-content.md`.
+
+Correção importante: a proposta inicial mencionava redução de dano de queda de 40% para as botas reforçadas. O valor final aprovado na decisão 005 é **25%**. A decisão 005 é a fonte de verdade.

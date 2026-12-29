@@ -1,158 +1,29 @@
 # Changelog — Deep Miner
 
-Todas as alterações relevantes do projeto devem ser registradas aqui.
+Mudanças relevantes por versão. Planejamento não deve ser descrito como funcionalidade implementada.
 
-## [1.1.0] — 2026-12-28
+## [1.2.0] — Planejada
 
-Release: estabilização (save e validações), ferro, picareta de cobre, botas reforçadas e loja da base.
-Valores do balanceamento confirmados após o teste do autor. Ver `TEST_REPORT_1.1.0.md`.
+### Planejamento aprovado
+- Mochila de expedição baseada em peso.
+- Bloqueio de coleta quando o drop excede a capacidade.
+- Descarregamento automático ao retornar à base.
+- Visibilidade subterrânea limitada e melhorias de lampião.
+- Cavernas Cristalinas com recursos leves e depósitos de drops múltiplos.
+- Dois consumíveis cristalinos: buff temporário de mineração e buff temporário de movimento/pulo.
+- Segunda área subterrânea com progressão independente das Cavernas Cristalinas.
 
-## [1.1.0-beta.2] — 2026-12-28
+### Ainda não implementado
+Todos os itens acima são escopo planejado até que sejam implementados, testados e aprovados.
 
-### Adicionado
-- Loja da base (`E`), alimentada por `UpgradeDefinition`; aviso do dano de queda.
+## [1.1.0] — Concluída conforme declaração do responsável
 
-### Balanceamento
-- Botas: redução de 40% para 25%; com 40%, nenhuma queda matava com vida cheia.
-- Teclas U e B removidas.
+- Ferro e requisitos de ferramenta.
+- Picareta de cobre e botas reforçadas.
+- Ajustes de economia, derrota e persistência conforme documentação da release.
 
-## [1.1.0-beta.1] — 2026-12-28
+## [1.0.1] — Estabilização
+- Correções e ajustes posteriores ao MVP, conforme histórico do projeto.
 
-### Adicionado
-- `ItemDefinition`, ferro, gerador v2, picareta de cobre como requisito e botas reforçadas.
-- Contorno roxo para bloco que exige ferramenta melhor.
-
-### Alterado
-- Save no schema 3, com migração das versões 1 e 2; derrota atinge cobre e ferro.
-- `MineralDefinition` removido.
-
-## [1.0.2] — 2026-12-28
-
-### Adicionado
-- Botão "Apagar progresso", com confirmação, na tela de ajuda; guarda cópia do save anterior.
-- Decisão 005 com o conteúdo aprovado para a 1.1.0.
-
-## [1.0.1] — 2026-12-28
-
-### Corrigido
-- Save com envelope versionado, validação, arquivo temporário, backup, migração da versão 1 e preservação de arquivos inválidos ou futuros.
-- Requisito de ferramenta aplicado, com resultados explícitos de mineração.
-- Validação de drops e inventário; recorde de profundidade gravado durante o jogo.
-
-### Testes
-- Novos testes de save e mineração; geração em 1000 seeds. Ver `TEST_REPORT_1.0.1.md`.
-- Sessão manual do autor pendente.
-
-## [1.1.0] — Planejamento
-
-### Planejado
-- Fase 7 de estabilização da 1.0.0 antes da expansão.
-- Correções prioritárias de persistência, validação da mineração, inventário/economia, geração procedural e consistência documental.
-- Primeiro incremento de conteúdo: ferro, ferramenta de cobre, requisitos de mineração e economia integrada.
-
-> Esta seção registra planejamento, não funcionalidades implementadas.
-
-## [1.0.0] — Baseline declarada pelo responsável
-
-### Estado
-- O responsável informa que esta é a versão atual do jogo.
-- O ZIP analisado ainda contém `project.godot` com `config/version="0.9.1"`; sincronização e validação da build estão listadas na Fase 7.
-- Não foram presumidos testes executados nesta revisão documental.
-
-## [0.9.1] — 2026-12-28
-
-### Corrigido
-- Quedas altas agora matam e mostram a tela de morte.
-- Textos pixelados: a escala passou a `canvas_items` e a fonte aumentou.
-- Plataforma indestrutível na base, para não perder o acesso.
-
-## [0.9.0] — 2026-12-28
-
-### Adicionado
-- Painel com barra de vida, avisos temporários, tela de ajuda e pausa (Esc).
-- Teste do ciclo de depósito, melhoria e derrota.
-
-### Balanceamento
-- Valores da decisão 004 mantidos após o teste do autor na 0.8.0.
-
-### Pendente
-- Sessão completa jogada pelo autor para declarar o MVP (1.0.0).
-
-## [0.8.0] — 2026-12-28
-
-### Adicionado
-- Base com depósito, dano de queda, derrota com perda parcial, resgate, melhoria da picareta e save versionado (decisão 004).
-
-### Alterado
-- R deixou de ser volta gratuita; N só funciona na base.
-
-## [0.7.0] — 2026-12-28
-
-### Adicionado
-- Gerador v1 com seed, terra, pedra, cavernas e veios de cobre; cena `mine.tscn`.
-- Atalhos provisórios R (voltar à superfície) e N (nova mina).
-
-## [0.6.0] — 2026-12-28
-
-### Adicionado
-- Mineração segurando o botão esquerdo, com bloco escurecendo.
-- Drops, inventário sem limite e contador de cobre.
-- Regra contra minerar bloco escondido.
-
-## [0.5.0] — 2026-12-28
-
-### Adicionado
-- Mira com o mouse, alcance de 2 tiles e contorno no bloco apontado, com teste unitário.
-
-## [0.4.0] — 2026-12-28
-
-### Adicionado
-- `Resource`s de terra, pedra, minério de cobre e cobre.
-- `WorldGrid` (estado dos blocos) e `WorldView` (visual e colisão).
-- Área de mineração na sala de teste e teste unitário do mundo.
-
-## [0.3.1] — 2026-12-28
-
-### Corrigido
-- Sala de teste: obstáculos e plataformas mais baixos e próximos; o percurso antigo tinha saltos impossíveis.
-- Teste de integração agora percorre os quatro degraus.
-
-## [0.3.0] — 2026-12-28
-
-### Adicionado
-- Projeto Godot 4.8: minerador provisório, sala de teste, plataformas, câmera e testes.
-- Decisão 003 (escala 480×270, tile 16, dano de queda, inventário sem limite, plataformas).
-
-### Alterado
-- `hardness` removido do contrato de bloco.
-- Arquitetura, game design, progressão, roadmap e README atualizados.
-
-### Validação
-- Controles testados pelo autor após a correção 0.3.1.
-
-## [0.2.0] — 2026-12-28
-
-### Alterado
-- Decisão 002 aprovada: Godot 4.8 + GDScript tipado.
-- `ARCHITECTURE.md` atualizado com convenções da stack, `Resource`s tipados, separação de lógica pura, módulos `Enemies`, `Structures` e `UI`, contratos de dados, fluxo de mineração e invariantes de persistência.
-- `GDD.md` definido como fonte da verdade para visão, pilares e escopo do MVP.
-- `GAME_DESIGN.md` reposicionado como especificação operacional complementar, sem duplicar a visão do GDD.
-- README e roadmap alinhados à tecnologia aprovada.
-
-## [0.1.0] — 2026-12-28
-
-### Adicionado
-- Conceito inicial e pilares de Deep Miner.
-- Definições iniciais de gameplay.
-- Estrutura documental e arquitetura proposta.
-- Proposta de geração procedural híbrida.
-- Diretrizes iniciais de progressão e perda parcial.
-- Roadmap do MVP.
-
-### Decisões registradas
-- Pixel art e câmera lateral.
-- Mineração manual.
-- Movimentação híbrida: movimento livre com mineração baseada em blocos.
-- Retorno combinado: elevadores/pontos, consumíveis e caminhos físicos.
-- Mundo híbrido: exploração contínua com regiões reconhecíveis.
-- Morte com perda parcial de recursos.
+## [1.0.0] — Baseline/MVP
+- Ciclo inicial de mineração, coleta, expedição e progressão.

@@ -1,111 +1,52 @@
 # World Generation — Deep Miner
 
-**Versão:** 0.1.0  
-**Estado:** proposta de design
+**Estado:** documentação da geração atual da 1.1.0 e requisitos planejados para a 1.2.0.
 
-## 1. Objetivo
+## 1. Responsabilidade
 
-Criar um mundo subterrâneo vertical que pareça contínuo durante a exploração, mas apresente regiões com identidade própria. A geração deve produzir variedade sem criar mapas impossíveis, inacessíveis ou sem progressão.
+O módulo `Generation` cria terreno, depósitos, cavernas, áreas e posicionamento inicial de estruturas a partir de seed, versão do gerador e parâmetros. Não controla o jogador nem executa mineração durante o jogo.
 
-## 2. Modelo híbrido
+## 2. Invariantes
 
-O mundo combina:
-- Continuidade espacial: o jogador explora e desce sem tratar cada camada como uma fase independente.
-- Regiões definidas: profundidades e zonas possuem identidade visual, materiais, estruturas e perigos próprios.
-- Geração procedural: formatos de cavernas, depósitos e detalhes variam entre expedições.
-- Conteúdo controlado: pontos importantes e regras de progressão não ficam sujeitos apenas ao acaso.
+- Mesma seed, versão do gerador e parâmetros devem reproduzir o mesmo resultado.
+- A geração deve respeitar limites e evitar áreas inacessíveis/softlocks.
+- Recursos raros devem ter distribuição controlada.
+- Conteúdo de áreas especiais deve ser configurável por dados.
+- A versão do gerador deve ser incrementada quando uma mudança altera o resultado de uma mesma seed.
 
-## 3. Etapas de geração
+## 3. Geração documentada na 1.1.0
 
-### A. Definição da expedição
-- Criar ou receber uma seed.
-- Definir parâmetros da expedição.
-- Determinar a sequência de regiões e regras aplicáveis.
+A documentação da release descreve:
+- Mina-base de 60×68 blocos.
+- Superfície na linha 8.
+- Pedra por volta da linha 30 (±2 por coluna).
+- 16 cavernas por passeio aleatório, fora das 5 primeiras linhas.
+- 55 veios de cobre.
+- Gerador v2 adiciona cerca de 30 veios de ferro de 2 a 4 blocos, sobre pedra a partir da linha 35, aplicados depois do cobre.
 
-### B. Geração do terreno
-- Criar a massa de terreno.
-- Definir espaços vazios e túneis naturais.
-- Aplicar materiais conforme a profundidade e região.
-- Garantir continuidade e áreas jogáveis.
+Esses parâmetros devem ser confirmados contra o código antes de serem tratados como descrição executável definitiva.
 
-### C. Distribuição de recursos
-- Posicionar depósitos de minérios.
-- Respeitar raridade e regiões permitidas.
-- Evitar concentrações que prejudiquem o balanceamento.
+## 4. Requisitos da 1.2.0
 
-### D. Inserção de estruturas
-- Cavernas secundárias.
-- Lojas ou postos de serviço.
-- Elevadores e pontos de retorno.
-- Salas de recompensa e estruturas especiais.
+### Cavernas Cristalinas
+- Área com identidade visual e distribuição de cristais própria.
+- Depósitos cristalinos configurados por `Resource`/dados.
+- Drop múltiplo configurável por depósito.
+- Recursos com peso unitário inferior aos minérios comuns de referência.
+- Cristais consumíveis podem ser encontrados como drops ou recompensas, conforme decisão de conteúdo posterior.
 
-### E. Validação
-- Verificar acesso ao caminho principal.
-- Verificar que estruturas obrigatórias podem ser alcançadas.
-- Verificar colisões e espaços insuficientes.
-- Registrar a seed para reprodução de bugs.
+### Segunda área independente
+- Tema final ainda em aberto.
+- Deve ter recursos, estruturas e recompensas próprias.
+- Não pode exigir item ou desbloqueio exclusivo das Cavernas Cristalinas.
+- Pode ser encontrada antes ou depois das Cavernas Cristalinas.
 
-## 4. Regras de geração
+### Seleção/ordem das áreas
+- Seed determina de forma reproduzível quais áreas aparecem e onde.
+- A ordem de descoberta não pode impor ordem obrigatória de progressão.
+- Testar cenários em que Área A aparece primeiro e Área B aparece primeiro.
+- Não colocar a única fonte de um requisito essencial de uma área dentro da outra.
 
-- O caminho de progressão principal deve permanecer viável.
-- Estruturas obrigatórias devem obedecer a limites de profundidade.
-- Conteúdo opcional pode variar por chance.
-- Regiões devem ter transições compreensíveis.
-- Recursos raros devem ser distribuídos de forma controlada.
-- A geração não pode depender da posição atual do jogador para produzir resultados inconsistentes.
+## 5. Não prometer ainda
 
-## 5. Regiões iniciais conceituais
-
-| Região | Identidade inicial | Materiais/elementos |
-|---|---|---|
-| Superfície | Área segura e base | Solo, instalações |
-| Terra | Região introdutória | Terra, cobre |
-| Pedra | Região mais resistente | Pedra, novos depósitos |
-| Profundezas | Ambiente mais hostil | Recursos raros e cavernas |
-| Abismo | Região avançada | Conteúdo de alto risco |
-
-Os nomes e a quantidade de regiões não são definitivos.
-
-## 6. Cavernas especiais
-
-Cavernas podem ser entradas laterais conectadas ao mundo principal. Elas podem conter:
-- Depósitos concentrados.
-- Salas de recompensa.
-- Rotas alternativas.
-- Personagens e serviços.
-- Desafios específicos.
-
-Cada tipo de caverna deve possuir regras próprias de entrada, conteúdo e saída.
-
-## 7. Seed e depuração
-
-Cada expedição deve poder ser reproduzida por uma seed. A seed deve ser registrada junto de informações úteis para depuração, como versão do gerador e parâmetros relevantes.
-
-Alterações no algoritmo podem mudar mapas antigos; a versão do gerador deve ser identificável.
-
-## Implementação atual (gerador v1)
-
-Mina de 60×68 blocos; superfície na linha 8; pedra por volta da linha 30 (±2 por coluna); 16 cavernas por passeio aleatório, nunca nas 5 primeiras linhas; 55 veios de cobre. A descida é possível porque os blocos gerados são mineráveis. A subida depende de cavar degraus; no ciclo atual, `R` solicita resgate e aplica a penalidade de derrota (não é retorno gratuito).
-
-## 8. Escopo do MVP
-
-Para o MVP:
-- Gerar um trecho vertical limitado.
-- Usar terra e pedra.
-- Distribuir cobre.
-- Criar espaços escaváveis e algumas cavidades.
-- Garantir um caminho de descida funcional.
-- Usar seed reproduzível.
-
-Lojas variadas, biomas avançados, eventos complexos e grandes cavernas ficam para etapas posteriores.
-
-
-## 9. Limites da implementação atual e preparação da 1.1.0
-
-O gerador v1 cria uma mina fixa de 60×68 células, com terra/pedra, cavernas simples e veios de cobre. Não implementa regiões/biomas distintos, estruturas posicionadas, inimigos ou validação de conectividade geral. A seed é usada durante a geração, mas não é persistida no save atual.
-
-Antes de adicionar ferro ou alterar distribuição, ampliar testes de seeds e invariantes; incrementar `WorldGenerator.VERSION` quando a alteração mudar o resultado para uma mesma seed. Documentar os parâmetros do gerador e manter testes que confirmem spawn, limites, distribuição e caminho jogável.
-
-## Gerador v2 (1.1.0)
-
-Ferro: 30 veios de 2 a 4 blocos, só sobre pedra, da linha 35 para baixo, aplicados depois do cobre.
+A 1.2.0 não exige mundo infinito, streaming, geração em chunks ou número fixo de salas. Essas soluções só devem ser introduzidas se a escala/medição técnica demonstrar necessidade.

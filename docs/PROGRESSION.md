@@ -1,83 +1,56 @@
 # Progression — Deep Miner
 
-**Versão:** 0.1.0  
-**Estado:** regras do MVP implementadas conforme decisão 004; expansão e balanceamento da 1.1.0 pendentes
+**Estado:** regras atuais da baseline 1.1.0 e expansão planejada 1.2.0 claramente separadas.
 
-## 1. Objetivo
+## 1. Princípios
 
-Fazer cada expedição contribuir para o avanço geral do jogador, mesmo quando termina em derrota. A progressão deve recompensar exploração e planejamento, sem remover o risco de continuar descendo.
+A progressão combina recursos carregados durante a expedição com recursos protegidos na base. A expedição cria risco; o retorno converte coleta em progresso permanente.
 
-## 2. Categorias de recursos
+## 2. Estado atual documentado (1.1.0)
 
-### Recursos carregados
-Materiais e valores coletados durante a expedição e ainda não protegidos. Podem ser perdidos parcialmente quando o jogador morre.
+- Itens documentados: cobre e ferro, além de equipamentos/melhorias.
+- Picareta básica e picareta de cobre.
+- Botas reforçadas reduzem dano de queda em 25%, conforme decisão 005.
+- Valores de venda de referência: cobre 5; ferro 12.
+- Derrota perde metade de cada item carregado, arredondada para cima, conforme decisão 005.
+- Melhorias permanentes e recursos protegidos permanecem separados dos recursos carregados.
 
-### Recursos protegidos
-Recursos já depositados, convertidos ou guardados na base. Não são perdidos com a morte.
+Consultar `decisions/005-release-1.1.0-content.md` para os valores de conteúdo da release.
 
-### Desbloqueios permanentes
-Melhorias, ferramentas ou funcionalidades liberadas. Permanecem disponíveis entre expedições.
+## 3. Mudanças planejadas para 1.2.0
 
-A nomenclatura final da economia pode mudar, mas a distinção entre recursos temporários e permanentes deve ser mantida.
+### Mochila
+- A mochila substitui a coleta sem limite.
+- Capacidade medida por peso total.
+- Cada item define peso por unidade.
+- Coleta que excederia a capacidade é bloqueada integralmente.
+- Recursos são transferidos automaticamente para o armazenamento protegido ao retornar à base.
+- Melhorias da mochila podem aumentar a capacidade; números e custos serão balanceados.
 
-## 3. Regra de morte
+### Iluminação
+- O jogador começa com alcance de visão reduzido.
+- Melhorias de lampião compradas/desbloqueadas na base aumentam o alcance.
+- Iluminação não substitui detecção de recursos.
 
-Decisão aprovada: perda parcial.
+### Cristais e buffs
+- Recursos cristalinos têm peso unitário menor que minérios comuns de referência.
+- Depósitos cristalinos podem conceder múltiplas unidades.
+- Cristal de Foco: velocidade de mineração temporária.
+- Cristal de Impulso: velocidade de movimento e impulso/altura de pulo temporários.
+- Duração, potência, raridade e acúmulo ainda precisam de balanceamento.
 
-Diretriz inicial:
-- O jogador perde uma parte dos recursos não protegidos que carrega.
-- Recursos já protegidos permanecem.
-- Melhorias e desbloqueios permanentes permanecem.
-- A profundidade máxima registrada permanece.
-- Recuperação de parte dos itens pode ser uma melhoria ou mecânica futura.
+### Áreas independentes
+- Cavernas Cristalinas e uma segunda área de tema ainda em definição.
+- Nenhuma deve ser requisito de desbloqueio da outra.
 
-**Regra atual do MVP (decisão 004):** perde metade do cobre carregado, arredondada para cima. O cobre protegido, o nível da picareta e a profundidade máxima permanecem. A causa de derrota implementada é dano de queda; `R` solicita resgate e aplica a mesma perda.
+## 4. Regras que exigem teste
 
-A regra atual só afeta cobre porque ele é o único item de inventário implementado. Antes de adicionar ferro ou outros itens, definir explicitamente se todos os recursos carregados sofrem perda proporcional ou se existem categorias com tratamento diferente.
+- O depósito automático não pode duplicar recursos.
+- A mochila cheia não pode perder drops silenciosamente.
+- A morte/resgate deve aplicar a regra de perda somente ao que estiver carregado.
+- Buffs devem expirar corretamente e não quebrar requisitos de ferramenta, física ou colisões.
+- Peso e valor dos cristais precisam ser balanceados para não tornar outras rotas irrelevantes.
 
-## 4. Melhorias permanentes
+## 5. Valores ainda não aprovados
 
-Categorias previstas:
-- Mineração: velocidade, força e eficiência.
-- Mobilidade: movimento e opções de exploração.
-- Capacidade: espaço ou peso transportado.
-- Exploração: identificação de recursos e pontos de interesse.
-- Economia: melhores condições de venda ou serviços.
-
-**Implementação atual:** uma melhoria de picareta, nível 1 para nível 2, custa 15 de cobre protegido e altera o dano de mineração de 4 para 7 por segundo. A progressão está codificada em `scripts/progression/progress.gd`; não há ainda uma árvore genérica orientada por `UpgradeDefinition`.
-
-## 5. Ferramentas
-
-Ferramentas podem evoluir por:
-- Maior eficiência contra materiais.
-- Acesso a materiais antes inacessíveis.
-- Menor tempo de mineração.
-- Propriedades especiais, em etapas futuras.
-
-A progressão das ferramentas não deve tornar obsoleta toda a mineração inicial sem uma razão de design.
-
-## 6. Economia da expedição
-
-Durante a exploração, o jogador deve decidir se gasta recursos em serviços ou guarda o que encontrou para proteger na base. Lojas e postos podem oferecer ferramentas, consumíveis e serviços.
-
-Preços, raridade e recompensas ainda não estão definidos.
-
-## 7. Métricas de progressão
-
-Registrar desde cedo:
-- Profundidade atual.
-- Profundidade máxima.
-- Duração da expedição.
-- Recursos coletados.
-- Recursos protegidos.
-- Motivo do encerramento.
-- Melhorias compradas.
-
-Essas métricas ajudarão a balancear a economia e a dificuldade.
-
-
-## 8. Persistência atual e lacunas
-
-**Atualizado na 1.0.1:** o `SaveService` grava um envelope (schema 2) com validação, backup e migração; o restante desta seção sobre o que não é salvo continua valendo. Antes da 1.0.1, o código salvava apenas `bank`, `pickaxe_level` e `max_depth` em `user://save.json`, com `version = 1`. Não salva seed, mapa, posição, blocos alterados ou inventário carregado. Portanto, fechar/reabrir o jogo não retoma a expedição ativa. O formato atual também ainda não implementa o envelope completo, escrita atômica, backup e validação estrita descritos como alvo em `ARCHITECTURE.md`.
-
-Esses pontos são P0 da auditoria pré-expansão. Não adicionar novos IDs de item sem definir migração e política de compatibilidade.
+Capacidade inicial, níveis de mochila, pesos individuais, duração e intensidade dos buffs, custos de upgrades e valores de venda da nova área são parâmetros de balanceamento. Não tratá-los como decisões finais.

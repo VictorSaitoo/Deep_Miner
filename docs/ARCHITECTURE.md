@@ -253,3 +253,32 @@ Priorizar testes unitários de lógica pura para resistência/quebra, drops, inv
 Revisar a arquitetura quando houver mudança aprovada de stack, alteração relevante no modelo do mundo, persistência/migração ou divisão de módulos. A stack atual só muda por nova decisão registrada.
 
 **Nota de estado:** esta arquitetura descreve contratos-alvo. Ao avaliar o código, distinguir o que já está implementado do que ainda é requisito. Em particular, o save robusto da seção 8 e os contratos de resultado explícito da mineração ainda precisam ser implementados e testados, conforme `PRE_EXPANSION_AUDIT.md`.
+
+
+## 12. Preparação arquitetural para a 1.2.0 (planejado)
+
+Os sistemas abaixo são escopo planejado, não implementação confirmada.
+
+### Backpack / ExpeditionInventory
+- A autoridade de capacidade e quantidades deve ficar em `Economy` ou em um serviço de inventário de expedição explicitamente pertencente a `Economy`.
+- `ItemDefinition` deve fornecer `weight_per_unit`; peso total é derivado das quantidades e definições.
+- Operações de coleta devem ser atômicas: aceitar o drop inteiro ou rejeitá-lo sem mutação.
+- O retorno à base solicita uma transferência única para o armazenamento protegido.
+- UI apenas apresenta peso/capacidade e envia comandos; não calcula nem altera saldos diretamente.
+
+### Visibility / Lantern
+- A visibilidade é apresentação derivada da posição do jogador, alcance de iluminação e oclusão.
+- O estado do `World` permanece independente da visibilidade.
+- Detecção de recursos não deve ser acoplada ao lampião.
+- Melhorias são dados de progressão; o efeito é aplicado por um serviço/componente de iluminação.
+
+### Temporary buffs
+- Buffs são estado temporário da expedição, não mutação das definições de `Resource`.
+- Definir duração, origem, efeito e regra de renovação.
+- A aplicação deve passar por um serviço de atributos/efeitos com testes puros.
+- Buff de mineração não pode ignorar requisitos de ferramenta; buff de movimento/pulo não pode quebrar física ou limites.
+
+### New areas
+- `Generation` escolhe/gera áreas com seed e versão; `World` mantém instâncias ativas; `Structures` controla interações.
+- As duas áreas novas devem ser independentes em requisitos de progressão.
+- Dados de área, depósitos, itens e buffs devem ser configuráveis por `Resource`s tipados.

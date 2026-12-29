@@ -1,117 +1,60 @@
 # Roadmap — Deep Miner
 
-**Versão documental:** 0.4.0
+**Baseline:** 1.1.0 concluída conforme declaração do responsável.
+**Próxima release:** 1.2.0 em planejamento.
 
-**Baseline informada:** jogo 1.0.0 (metadado `project.godot` ainda pendente de sincronização). Próxima versão planejada: 1.1.0.
+## Concluído
 
-## Fase 1 — Fundação e pré-produção
-- [x] Definir conceito e pilares iniciais.
-- [x] Definir câmera lateral e direção pixel art.
-- [x] Definir mineração manual.
-- [x] Definir movimentação híbrida.
-- [x] Definir retorno combinado.
-- [x] Definir mundo híbrido.
-- [x] Aprovar engine Godot 4.8 e GDScript tipado.
-- [x] Confirmar resolução interna e escala visual.
-- [x] Aprovar arquitetura técnica inicial e convenções de persistência.
+- **1.0.0 — MVP:** ciclo inicial de mineração e expedição.
+- **1.0.1 — Estabilização:** correções e ajustes de base.
+- **1.1.0 — Primeira expansão:** ferro, ferramentas, botas e ajustes de economia/save conforme changelog e plano da release.
 
-**Critério de conclusão:** documentação base aprovada e tecnologia escolhida.
+## 1.2.0 — Expansão de exploração e expedição
 
-## Fase 2 — Protótipo de movimentação
-- [x] Criar projeto Godot 4.8 e cena principal.
-- [x] Criar personagem provisório.
-- [x] Implementar movimento lateral, pulo e queda.
-- [x] Implementar colisão com terreno.
-- [x] Configurar câmera.
-- [x] Testar controles e sensação de movimento.
+### Fase 12 — Consolidação documental e auditoria
+- Sincronizar documentação com o estado entregue da 1.1.0.
+- Confirmar build, testes e save real.
+- Fechar decisões de design pendentes.
+- Critério: nenhum documento apresenta proposta antiga como estado atual sem identificação.
 
-**Critério de conclusão:** personagem consegue navegar em uma área de teste estável.
+### Fase 13 — Mochila e armazenamento
+- Mochila por peso.
+- Coleta atômica bloqueada quando exceder capacidade.
+- Descarregamento automático na base.
+- Migração de save e UI de carga.
+- Critério: testes de capacidade, retorno, morte e migração aprovados.
 
-## Fase 3 — Protótipo de mineração
-- [x] Definir seleção/alvo de bloco.
-- [x] Implementar mineração manual.
-- [x] Implementar resistência dos blocos.
-- [x] Implementar terra, pedra e cobre via `Resource`s tipados.
-- [x] Implementar coleta e inventário básico.
+### Fase 14 — Visibilidade e lampião
+- Visão inicial limitada.
+- Lampião e melhorias de alcance.
+- Oclusão e apresentação legível.
+- Critério: mapa não fica todo visível e melhorias alteram o alcance de forma verificável.
 
-**Critério de conclusão:** jogador consegue escavar, coletar e visualizar recursos.
+### Fase 15 — Cavernas Cristalinas
+- Recursos leves.
+- Drops múltiplos.
+- Cristal de Foco e Cristal de Impulso.
+- Critério: peso, coleta e buffs validados em conjunto.
 
-## Fase 4 — Mundo procedural
-- [x] Implementar seed.
-- [x] Gerar terreno vertical.
-- [x] Distribuir materiais.
-- [x] Gerar espaços vazios e cavernas simples.
-- [x] Validar continuidade e jogabilidade.
+### Fase 16 — Segunda área independente
+- Definir tema e identidade.
+- Criar recursos, estruturas e recompensas próprias.
+- Garantir acesso independente das Cavernas Cristalinas.
+- Critério: qualquer área pode aparecer primeiro sem softlock.
 
-**Critério de conclusão:** uma expedição gera um mapa reproduzível por seed e versão do gerador.
+### Fase 17 — Integração e release
+- Balanceamento.
+- Testes de regressão e sessões manuais.
+- Atualização do changelog e documentação.
+- Critério: build e todos os testes aprovados; saves migrados; riscos documentados.
 
-## Fase 5 — Expedição e progressão
-- [x] Criar estado de expedição.
-- [x] Implementar retorno à base.
-- [x] Separar recursos carregados e protegidos.
-- [x] Implementar encerramento por derrota.
-- [x] Implementar perda parcial.
-- [x] Implementar uma melhoria permanente.
-- [x] Salvar profundidade máxima em save versionado.
+## Possíveis expansões futuras (não comprometidas)
 
-**Critério de conclusão:** o ciclo de expedição, retorno/derrota e melhoria funciona.
+- Elevadores e pontos de retorno.
+- Inimigos e perigos ambientais.
+- Crafting mais profundo.
+- Eventos subterrâneos.
+- Mais biomas e estruturas.
+- Sistema de missões/objetivos.
 
-## Fase 6 — MVP integrado
-- [x] Integrar sistemas.
-- [x] Criar interface mínima.
-- [x] Corrigir bugs críticos.
-- [x] Testar seeds diferentes.
-- [x] Ajustar ritmo e dificuldade.
-- [x] Atualizar documentação e changelog.
-
-**Critério de conclusão:** uma sessão completa é jogável do início ao fim, com progressão entre tentativas.
-
-## Fora do primeiro ciclo
-
-Chefes, múltiplos biomas completos, árvores extensas de habilidades, crafting complexo, história elaborada e grande variedade de inimigos e eventos serão avaliados depois do MVP.
-
-
-## Fase 7 — Estabilização e auditoria da 1.0.0 (bloqueadora)
-- [x] Sincronizar versão declarada 1.0.0 em `project.godot`, README e changelog após validar a build.
-- [x] Executar todos os testes listados no README em Godot 4.8 e registrar resultados reais.
-- [x] Validar manualmente nova campanha, mineração, depósito, melhoria, derrota, resgate, nova mina e reinício.
-- [x] Endurecer save: validação estrita, escrita temporária, backup, recuperação e migrações.
-- [x] Definir/documentar a política de retomada: o save atual guarda apenas progresso permanente, não a expedição ativa.
-- [x] Aplicar requisitos de ferramenta na mineração e retornar resultados explícitos.
-- [x] Validar drops, IDs, inventário, economia e progressão com testes de borda.
-- [x] Ampliar testes de geração procedural e registrar propriedades verificadas.
-- [x] Corrigir divergências documentais listadas em `PRE_EXPANSION_AUDIT.md`.
-
-**Critério de conclusão:** todos os P0 da auditoria concluídos ou aceitos formalmente como dívida técnica; testes automatizados e fluxo manual registrados; release 1.0.0 consistente.
-
-## Fase 8 — Contratos de conteúdo e economia (1.1.0)
-- [x] Definir contrato genérico de item ou justificar o uso de `MineralDefinition`.
-- [x] Definir dados de ferro, ferramenta de cobre, drops, valores e profundidade/região de ocorrência.
-- [x] Definir requisitos de ferramenta, feedback e regras de progressão.
-- [x] Validar `.tres` e IDs estáveis por teste.
-
-**Critério de conclusão:** contratos tipados aprovados e balanceamento inicial documentado antes da implementação de conteúdo.
-
-## Fase 9 — Minério e ferramentas (1.1.0)
-- [x] Adicionar ferro como recurso e bloco configurável.
-- [x] Integrar distribuição do ferro ao gerador com versão explícita.
-- [x] Adicionar ferramenta de cobre e requisitos de mineração.
-- [x] Integrar drops, inventário, depósito, valor e interface.
-- [x] Testar o ciclo geração → mineração → drop → inventário → depósito → ferramenta.
-
-**Critério de conclusão:** novo conteúdo funciona de ponta a ponta e possui testes unitários/integração.
-
-## Fase 10 — Balanceamento e qualidade (1.1.0)
-- [ ] Testar expedições curtas, médias e longas. (não registrado; levar para a 1.2.0)
-- [ ] Medir tempo até a primeira melhoria e profundidade alcançada. (não medido; só a impressão do autor)
-- [x] Ajustar distribuição, resistência, drops e preços com base em sessões reais.
-- [x] Corrigir regressões e atualizar changelog.
-
-**Critério de conclusão:** progressão compreensível, sem bloqueios involuntários, e critérios de aceite de `RELEASE_1.1.0_PLAN.md` cumpridos.
-
-**Regra:** não iniciar expansão de conteúdo antes de concluir a Fase 7 ou registrar aprovação explícita para cada dívida P0 restante.
-
-## Ideias para a 1.2.0 (do teste do autor)
-
-- Voltar do fundo ao topo demora muito (por exemplo, um elevador).
-- Depois de comprar tudo falta objetivo: mais conteúdo e melhorias.
+Itens desta seção não fazem parte do escopo obrigatório da 1.2.0 sem aprovação posterior.
