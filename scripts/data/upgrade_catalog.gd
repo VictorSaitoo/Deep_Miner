@@ -1,0 +1,14 @@
+class_name UpgradeCatalog
+extends RefCounted
+
+const ALL: Array[UpgradeDefinition] = [
+	preload("res://resources/upgrades/copper_pickaxe.tres"),
+	preload("res://resources/upgrades/boots.tres"),
+]
+
+
+static func find(upgrade_id: StringName) -> UpgradeDefinition:
+	for upgrade: UpgradeDefinition in ALL:
+		if upgrade.id == upgrade_id:
+			return upgrade
+	return null

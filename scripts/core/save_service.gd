@@ -2,7 +2,7 @@ class_name SaveService
 extends RefCounted
 ## Lê e grava o progresso permanente. Nunca descarta um save inválido sem guardar cópia.
 
-const SCHEMA_VERSION: int = 3
+const SCHEMA_VERSION: int = 4
 const MAX_VALUE: int = 1_000_000_000
 
 var path: String
@@ -50,7 +50,7 @@ func save_progress(progress: Progress) -> bool:
 		"game_version": ProjectSettings.get_setting("application/config/version", ""),
 		"generator_version": WorldGenerator.VERSION,
 		"created_at": Time.get_datetime_string_from_system(true),
-		"data": {"bank": progress.bank, "bank_iron": progress.bank_iron, "has_boots": progress.has_boots, "pickaxe_level": progress.pickaxe_level, "max_depth": progress.max_depth},
+		"data": {"storage": progress.storage, "upgrades": progress.upgrades, "max_depth": progress.max_depth},
 	}
 	var temp: String = path + ".tmp"
 	var file: FileAccess = FileAccess.open(temp, FileAccess.WRITE)
@@ -97,30 +97,51 @@ static func _is_future(raw: Dictionary) -> bool:
 
 
 ## Devolve null se qualquer campo estiver ausente, com tipo errado ou fora da faixa.
+## Cada formato antigo é lido pelos campos que ele tinha, qualquer que seja o schema atual.
 static func _decode(raw: Variant) -> Progress:
 	if not raw is Dictionary:
 		return null
+	var schema: int = 0
 	var data: Variant = null
 	if _is_int(raw.get("version"), 1, 1):
-		data = raw  # versão 1, sem envelope
+		schema = 1
+		data = raw
 	elif _is_int(raw.get("schema_version"), 2, SCHEMA_VERSION):
+		schema = int(raw["schema_version"])
 		data = raw.get("data")
-	if not data is Dictionary:
-		return null
-	if not (_is_int(data.get("bank"), 0, MAX_VALUE) and _is_int(data.get("max_depth"), 0, MAX_VALUE)
-			and _is_int(data.get("pickaxe_level"), 0, Progress.PICKAXE_DAMAGE.size() - 1)):
+	if not data is Dictionary or not _is_int(data.get("max_depth"), 0, MAX_VALUE):
 		return null
 	var progress: Progress = Progress.new()
-	progress.bank = int(data["bank"])
-	progress.pickaxe_level = int(data["pickaxe_level"])
 	progress.max_depth = int(data["max_depth"])
-	# Ferro e botas só existem a partir do schema 3.
-	if raw.has("schema_version") and raw["schema_version"] == SCHEMA_VERSION:
-		if not (_is_int(data.get("bank_iron"), 0, MAX_VALUE) and data.get("has_boots") is bool):
+	if schema >= 4:
+		if not (_read_counts(data.get("storage"), progress.storage)
+				and _read_counts(data.get("upgrades"), progress.upgrades)):
 			return null
-		progress.bank_iron = int(data["bank_iron"])
-		progress.has_boots = data["has_boots"]
+	else:
+		if not (_is_int(data.get("bank"), 0, MAX_VALUE) and _is_int(data.get("pickaxe_level"), 0, 1)):
+			return null
+		progress.bank = int(data["bank"])
+		progress.pickaxe_level = int(data["pickaxe_level"])
+		if schema == 3:
+			if not (_is_int(data.get("bank_iron"), 0, MAX_VALUE) and data.get("has_boots") is bool):
+				return null
+			progress.bank_iron = int(data["bank_iron"])
+			progress.has_boots = data["has_boots"]
+	for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
+		if progress.level(upgrade.id) > upgrade.max_level():
+			return null
 	return progress
+
+
+## Copia um mapa id -> quantidade. Ids desconhecidos são mantidos, para nada se perder.
+static func _read_counts(source: Variant, into: Dictionary[StringName, int]) -> bool:
+	if not source is Dictionary:
+		return false
+	for key: Variant in source:
+		if not (key is String and key != "" and _is_int(source[key], 0, MAX_VALUE)):
+			return false
+		into[StringName(key)] = int(source[key])
+	return true
 
 
 static func _is_int(value: Variant, low: int, high: int) -> bool:

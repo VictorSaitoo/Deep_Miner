@@ -1,64 +1,77 @@
 class_name Progress
 extends RefCounted
-## O que é permanente: cobre protegido, picareta e recorde. A gravação fica no SaveService.
+## O que é permanente: itens protegidos, melhorias e recorde. A gravação fica no SaveService.
 
-const PICKAXE_DAMAGE: Array[float] = [4.0, 7.0]
-
-const BOOTS_FACTOR: float = 0.75  # 25% menos dano
-const ITEMS: Array[StringName] = [&"copper", &"iron"]
-
-var bank: int = 0  # cobre
-var bank_iron: int = 0
-var has_boots: bool = false
-var pickaxe_level: int = 0
+var storage: Dictionary[StringName, int] = {}
+var upgrades: Dictionary[StringName, int] = {}  # id -> nível
 var max_depth: int = 0
+
+var bank: int:  # cobre protegido
+	get:
+		return stored(&"copper")
+	set(value):
+		storage[&"copper"] = value
+var bank_iron: int:
+	get:
+		return stored(&"iron")
+	set(value):
+		storage[&"iron"] = value
+var pickaxe_level: int:
+	get:
+		return level(&"copper_pickaxe")
+	set(value):
+		upgrades[&"copper_pickaxe"] = value
+var has_boots: bool:
+	get:
+		return level(&"boots") > 0
+	set(value):
+		upgrades[&"boots"] = 1 if value else 0
+
+
+func stored(item_id: StringName) -> int:
+	return storage.get(item_id, 0)
+
+
+func level(upgrade_id: StringName) -> int:
+	return upgrades.get(upgrade_id, 0)
 
 
 func deposit(inventory: Inventory) -> void:
-	bank += inventory.remove(&"copper", inventory.count(&"copper"))
-	bank_iron += inventory.remove(&"iron", inventory.count(&"iron"))
+	for item_id: StringName in ItemCatalog.ids():
+		storage[item_id] = stored(item_id) + inventory.remove(item_id, inventory.count(item_id))
 
 
 ## Derrota: perde metade de cada item carregado (arredonda contra o jogador).
 func apply_defeat(inventory: Inventory) -> Dictionary[StringName, int]:
 	var lost: Dictionary[StringName, int] = {}
-	for item_id: StringName in ITEMS:
+	for item_id: StringName in ItemCatalog.ids():
 		lost[item_id] = inventory.remove(item_id, ceili(inventory.count(item_id) / 2.0))
 	return lost
 
 
-func fall_damage(speed: float) -> int:
-	var damage: int = FallDamage.for_speed(speed)
-	return roundi(damage * BOOTS_FACTOR) if has_boots else damage
-
-
-func owns(upgrade_id: StringName) -> bool:
-	if upgrade_id == &"copper_pickaxe":
-		return pickaxe_level >= 1
-	return upgrade_id == &"boots" and has_boots
-
-
 func can_buy(upgrade: UpgradeDefinition) -> bool:
-	if not upgrade.id in [&"copper_pickaxe", &"boots"] or owns(upgrade.id) or upgrade.cost <= 0:
+	if not upgrade.is_valid() or UpgradeCatalog.find(upgrade.id) == null:
 		return false
-	if upgrade.cost_item == &"copper":
-		return bank >= upgrade.cost
-	return upgrade.cost_item == &"iron" and bank_iron >= upgrade.cost
+	var current: int = level(upgrade.id)
+	return current < upgrade.max_level() and stored(upgrade.cost_item) >= upgrade.costs[current]
 
 
 func buy(upgrade: UpgradeDefinition) -> bool:
 	if not can_buy(upgrade):
 		return false
-	if upgrade.cost_item == &"copper":
-		bank -= upgrade.cost
-	else:
-		bank_iron -= upgrade.cost
-	if upgrade.id == &"boots":
-		has_boots = true
-	else:
-		pickaxe_level = 1
+	var current: int = level(upgrade.id)
+	storage[upgrade.cost_item] = stored(upgrade.cost_item) - upgrade.costs[current]
+	upgrades[upgrade.id] = current + 1
 	return true
 
 
+func stat(upgrade_id: StringName) -> float:
+	return UpgradeCatalog.find(upgrade_id).values[level(upgrade_id)]
+
+
 func damage_per_second() -> float:
-	return PICKAXE_DAMAGE[pickaxe_level]
+	return stat(&"copper_pickaxe")
+
+
+func fall_damage(speed: float) -> int:
+	return roundi(FallDamage.for_speed(speed) * stat(&"boots"))

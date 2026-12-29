@@ -32,7 +32,7 @@ func _run() -> void:
 	ok = ok and progress.bank == 20
 	var shop: ShopPanel = mine.get("_shop")
 	shop.open()
-	shop.buy(ShopPanel.CATALOG[0])
+	shop.buy(UpgradeCatalog.ALL[0])
 	shop.close()
 	ok = ok and progress.bank == 5 and progress.pickaxe_level == 1 and not paused
 	inventory.add(&"copper", 4)

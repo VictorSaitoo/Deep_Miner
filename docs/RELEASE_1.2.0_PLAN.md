@@ -148,7 +148,7 @@ Não adicionar itens redundantes. Cada item deve criar uma decisão ou utilidade
 - Se o espaço estiver ocupado ou a mochila não comportar o peso, o cristal ativa na hora. O bloco é quebrado normalmente e nada é enviado à base durante a expedição.
 - Na base, o jogador escolhe o cristal da próxima expedição entre os do estoque protegido.
 - Na morte, o estoque da base permanece, o cristal portátil é perdido e o buff ativo termina.
-- Em aberto: como o estoque da base recebe cristais, já que a coleta não envia mais excedentes. Proposta: o cristal portátil não usado é guardado ao entrar na base.
+- Ao entrar na base, o cristal portátil não usado é guardado no estoque protegido.
 
 ## 9. Escopo mínimo obrigatório da 1.2.0
 

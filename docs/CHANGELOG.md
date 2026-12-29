@@ -2,6 +2,16 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.1] — 2026-12-29
+
+### Corrigido
+- Leitor do save: ferro e botas seriam zerados numa mudança de schema.
+
+### Alterado
+- Save no schema 4, com itens e melhorias por id; migra as versões 1 a 3.
+- `ItemCatalog` e `UpgradeCatalog`; melhorias com níveis definidos em `.tres`.
+- O drop é sorteado antes do golpe final e pode ser recusado (ainda sem limite de carga).
+
 ## [1.2.0] — Em planejamento
 
 - Mochila por peso, coleta bloqueada no golpe final, depósito e cura ao entrar na base.

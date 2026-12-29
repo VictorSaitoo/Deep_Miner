@@ -37,6 +37,20 @@ func _init() -> void:
 	progress = saves.load_progress()
 	_check(progress.bank_iron == 4 and progress.has_boots, "grava ferro e botas")
 	_clean()
+	_write('{"schema_version":3,"data":{"bank":5,"bank_iron":9,"has_boots":true,"pickaxe_level":1,"max_depth":33}}')
+	progress = saves.load_progress()
+	_check(progress.bank == 5 and progress.bank_iron == 9 and progress.has_boots
+			and progress.pickaxe_level == 1 and progress.max_depth == 33, "migra o save 1.1.0 inteiro")
+	_check(FileAccess.file_exists(PATH + ".v3"), "guarda o original v3")
+	progress.storage[&"futuro"] = 2
+	saves.save_progress(progress)
+	progress = saves.load_progress()
+	_check(progress.bank_iron == 9 and progress.has_boots and progress.stored(&"futuro") == 2, "relê schema 4")
+	_write("{quebrado")
+	_check(saves.load_progress().bank_iron == 9, "backup schema 4")
+	for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
+		_check(upgrade.is_valid(), "melhoria " + String(upgrade.id))
+	_clean()
 	_write('{"schema_version":99,"data":{}}')
 	saves.load_progress()
 	_check(not saves.save_progress(Progress.new()), "não sobrescreve versão futura")

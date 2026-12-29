@@ -24,5 +24,10 @@ func remove(item_id: StringName, amount: int) -> int:
 	return taken
 
 
+## Ponto único de recusa de carga. Sem limite até a mochila (Etapa 13).
+func can_accept(drops: Dictionary[StringName, int]) -> bool:
+	return drops.values().all(func(amount: int) -> bool: return amount > 0)
+
+
 func count(item_id: StringName) -> int:
 	return _items.get(item_id, 0)

@@ -4,12 +4,6 @@ extends CanvasLayer
 
 signal purchased(upgrade: UpgradeDefinition)
 
-const CATALOG: Array[UpgradeDefinition] = [
-	preload("res://resources/upgrades/copper_pickaxe.tres"),
-	preload("res://resources/upgrades/boots.tres"),
-]
-const ITEM_NAMES: Dictionary[StringName, String] = {&"copper": "cobre", &"iron": "ferro"}
-
 var _progress: Progress
 var _balance: Label
 var _rows: VBoxContainer = VBoxContainer.new()
@@ -30,7 +24,7 @@ func setup(progress: Progress) -> void:
 	_rows.add_theme_constant_override("separation", 8)
 	add_child(_rows)
 	_balance = _text("")
-	for upgrade: UpgradeDefinition in CATALOG:
+	for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
 		_text("%s: %s" % [upgrade.display_name, upgrade.description])
 		var button: Button = _button()
 		button.pressed.connect(buy.bind(upgrade))
@@ -65,12 +59,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
-	_balance.text = "LOJA DA BASE\nVocê tem %d de cobre e %d de ferro" % [_progress.bank, _progress.bank_iron]
-	for i: int in CATALOG.size():
-		var upgrade: UpgradeDefinition = CATALOG[i]
-		var owned: bool = _progress.owns(upgrade.id)
-		_buttons[i].text = "Já comprado" if owned else "Comprar: %d de %s" % [upgrade.cost, ITEM_NAMES[upgrade.cost_item]]
-		_buttons[i].disabled = owned or not _progress.can_buy(upgrade)
+	_balance.text = "LOJA DA BASE\nVocê tem %s" % ItemCatalog.describe(_progress.storage)
+	for i: int in UpgradeCatalog.ALL.size():
+		var upgrade: UpgradeDefinition = UpgradeCatalog.ALL[i]
+		var current: int = _progress.level(upgrade.id)
+		var maxed: bool = current >= upgrade.max_level()
+		_buttons[i].text = "Já comprado" if maxed else "Comprar: %d de %s" % [upgrade.costs[current], ItemCatalog.label(upgrade.cost_item)]
+		_buttons[i].disabled = not _progress.can_buy(upgrade)
 
 
 func _text(content: String) -> Label:

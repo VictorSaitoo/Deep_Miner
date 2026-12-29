@@ -5,7 +5,7 @@ extends RefCounted
 const DAMAGE_PER_SECOND: float = 4.0  # ferramenta inicial
 const TOOL_ID: StringName = &"pickaxe"
 
-enum Result { NO_TARGET, OUT_OF_RANGE, BLOCKED, INSUFFICIENT_TOOL, INVALID_DAMAGE, DAMAGED, DESTROYED }
+enum Result { NO_TARGET, OUT_OF_RANGE, BLOCKED, INSUFFICIENT_TOOL, INVALID_DAMAGE, DAMAGED, DESTROYED, CARGO_REFUSED }
 
 
 static func tool_can_mine(definition: BlockDefinition, tool_id: StringName, level: int) -> bool:
@@ -13,9 +13,10 @@ static func tool_can_mine(definition: BlockDefinition, tool_id: StringName, leve
 	return right_tool and level >= definition.minimum_tool_level
 
 
-## Valida e aplica um golpe. Quem chama remove o bloco e entrega os drops em DESTROYED.
+## Valida e aplica um golpe. Em DESTROYED, quem chama remove o bloco e entrega block.drops.
+## Se accepts recusar a carga, o golpe final não acontece e o sorteio fica guardado.
 static func strike(grid: WorldGrid, definition_of: Callable, origin: Vector2, aim: Vector2,
-		tool_level: int, amount: float) -> Result:
+		tool_level: int, amount: float, rng: RandomNumberGenerator, accepts: Callable) -> Result:
 	match BlockTargeting.evaluate(grid, origin, aim):
 		BlockTargeting.Result.NO_BLOCK:
 			return Result.NO_TARGET
@@ -30,6 +31,12 @@ static func strike(grid: WorldGrid, definition_of: Callable, origin: Vector2, ai
 		return Result.INSUFFICIENT_TOOL
 	if not is_finite(amount) or amount <= 0.0:
 		return Result.INVALID_DAMAGE
+	if amount >= block.current_health:
+		if not block.drops_rolled:
+			block.drops = roll_drops(definition_of.call(block), rng)
+			block.drops_rolled = true
+		if not accepts.call(block.drops):
+			return Result.CARGO_REFUSED
 	return Result.DESTROYED if damage(block, amount) else Result.DAMAGED
 
 

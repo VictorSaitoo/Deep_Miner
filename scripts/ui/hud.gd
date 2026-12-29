@@ -107,7 +107,7 @@ func toggle_help() -> void:
 
 
 func show_death(reason: String, lost: Dictionary[StringName, int]) -> void:
-	_show_screen("VOCÊ MORREU\n\n%s\nVocê perdeu %d de cobre e %d de ferro.\n\nEsc: voltar à base" % [reason, lost[&"copper"], lost[&"iron"]])
+	_show_screen("VOCÊ MORREU\n\n%s\nVocê perdeu %s.\n\nEsc: voltar à base" % [reason, ItemCatalog.describe(lost)])
 
 
 func _show_screen(text: String) -> void:

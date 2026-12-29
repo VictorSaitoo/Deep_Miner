@@ -20,6 +20,7 @@
 ### Fase 12B — Fundação técnica e correção de save
 - Corrigir migração de save 1.1.0 preservando cobre, ferro, botas, picareta e recorde.
 - Generalizar itens/economia/melhorias e resolver contrato de drops.
+- Estado: implementada; falta a validação manual.
 
 ### Fase 13 — Mochila e armazenamento
 - Mochila por peso.

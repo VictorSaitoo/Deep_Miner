@@ -23,7 +23,7 @@ A 1.2.0 adicionará uma área subterrânea cristalina e itens especiais que ince
 - Inicialmente, coletar um cristal ativa seu efeito imediatamente.
 - Um upgrade de luvas desbloqueia o transporte de um cristal portátil e sua ativação manual por um único botão. O espaço portátil comporta apenas um cristal.
 - Se o espaço portátil estiver ocupado ou a mochila não comportar o peso, o cristal coletado ativa na hora. Nada é enviado à base durante a expedição. Na base, o jogador escolhe o cristal que levará.
-- Como o estoque da base recebe cristais está em aberto (proposta: guardar o cristal portátil não usado ao entrar na base).
+- Ao entrar na base, o cristal portátil não usado é guardado no estoque protegido.
 - O espaço portátil é separado do estoque protegido da base. Ativar manualmente consome o cristal portátil e inicia o buff.
 - Na morte, cristais guardados na base permanecem protegidos; o cristal carregado na expedição é perdido; qualquer buff ativo termina imediatamente. Para uma nova expedição, o jogador escolhe novamente um cristal na base.
 - O cristal levado tem peso normal (decisão 010, revista).

@@ -21,15 +21,13 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 	var cell: Vector2i = BlockTargeting.cell_at(aim)
 	var block: BlockState = world.grid.get_block(cell)
 	var result: MiningRules.Result = MiningRules.strike(world.grid, world.definition_of,
-		player.global_position, aim, tool_level, damage_per_second * delta)
+		player.global_position, aim, tool_level, damage_per_second * delta, _rng, inventory.can_accept)
 	if result == MiningRules.Result.DAMAGED:
 		world.refresh_block(cell)
 	elif result == MiningRules.Result.DESTROYED:
-		var definition: BlockDefinition = world.definition_of(block)
 		world.remove_block(cell)
-		var drops: Dictionary[StringName, int] = MiningRules.roll_drops(definition, _rng)
-		for item_id: StringName in drops:
-			inventory.add(item_id, drops[item_id])
+		for item_id: StringName in block.drops:
+			inventory.add(item_id, block.drops[item_id])
 	elif result == MiningRules.Result.INSUFFICIENT_TOOL:
 		tool_rejected.emit()
 	return result

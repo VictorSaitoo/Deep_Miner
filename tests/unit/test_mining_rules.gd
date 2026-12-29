@@ -3,6 +3,7 @@ extends SceneTree
 
 var _failures: int = 0
 var _definition: BlockDefinition
+var _accept: bool = true
 
 
 func _init() -> void:
@@ -24,6 +25,17 @@ func _init() -> void:
 	_check(_strike(grid, here, aim, 1.0) == MiningRules.Result.DAMAGED, "dano")
 	_check(_strike(grid, here, aim, 9.0) == MiningRules.Result.DESTROYED, "destrói")
 	_check(_strike(grid, here, aim, 9.0) == MiningRules.Result.NO_TARGET, "destrói uma vez só")
+	# Carga recusada: o bloco fica intacto e o sorteio não se repete.
+	_definition = load("res://resources/blocks/copper_ore.tres")
+	var block: BlockState = grid.place(_definition, Vector2i(2, 0))
+	_accept = false
+	_check(_strike(grid, here, aim, 99.0) == MiningRules.Result.CARGO_REFUSED, "recusa")
+	var rolled: Dictionary = block.drops.duplicate()
+	for i: int in 20:
+		_strike(grid, here, aim, 99.0)
+	_check(block.current_health == _definition.max_health and block.drops == rolled, "intacto e sem rerrolar")
+	_accept = true
+	_check(_strike(grid, here, aim, 99.0) == MiningRules.Result.DESTROYED and block.drops == rolled, "aceita depois")
 	var bad: DropEntry = DropEntry.new()
 	_check(not bad.is_valid(), "drop sem id")
 	print("mining_rules: %d falha(s)" % _failures)
@@ -31,7 +43,8 @@ func _init() -> void:
 
 
 func _strike(grid: WorldGrid, from: Vector2, aim: Vector2, amount: float) -> MiningRules.Result:
-	return MiningRules.strike(grid, func(_b: BlockState) -> BlockDefinition: return _definition, from, aim, 0, amount)
+	return MiningRules.strike(grid, func(_b: BlockState) -> BlockDefinition: return _definition, from, aim, 0, amount,
+		RandomNumberGenerator.new(), func(_d: Dictionary) -> bool: return _accept)
 
 
 func _check(ok: bool, name: String) -> void:

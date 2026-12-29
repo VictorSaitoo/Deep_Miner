@@ -8,4 +8,5 @@ id = &"boots"
 display_name = "Botas reforçadas"
 description = "25% menos dano de queda"
 cost_item = &"iron"
-cost = 12
+costs = Array[int]([12])
+values = Array[float]([1.0, 0.75])
