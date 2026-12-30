@@ -15,3 +15,4 @@ max_health = 4.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
 color = Color(0.15, 0.55, 0.3, 1)
 speck_color = Color(1.0, 1.0, 0.35, 1)
+blast_proof = true

@@ -80,6 +80,12 @@ func refresh_block(cell: Vector2i) -> void:
 	visual.color = definition.color.darkened(lost * 0.7)
 
 
+## Pisca a dinamite acesa.
+func flash_block(cell: Vector2i, on: bool) -> void:
+	if _bodies.has(cell):
+		_bodies[cell].modulate = Color(3, 3, 3) if on else Color.WHITE
+
+
 func definition_of(state: BlockState) -> BlockDefinition:
 	return _definitions[state.definition_id]
 

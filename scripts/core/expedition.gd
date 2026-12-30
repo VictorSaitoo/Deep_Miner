@@ -10,7 +10,6 @@ const SPAWN: Vector2 = Vector2(WorldGenerator.WIDTH * TILE / 2.0, WorldGenerator
 @export var show_help: bool = true
 
 const MAX_HEALTH: int = 100
-const CAMERA_ZOOM: float = 1.5  # um upgrade futuro pode afastar
 static var _help_shown: bool = false
 static var _carry_over: StringName = &""  # cristal escolhido que segue para a mina nova
 
@@ -24,6 +23,7 @@ var _world: WorldView = WorldView.new()
 var _stats: Label = Label.new()
 var _fog: FogOfWar = FogOfWar.new()
 var _buffs: CrystalBuffs = CrystalBuffs.new()
+var _explosives: Explosives = Explosives.new()
 var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
@@ -43,7 +43,7 @@ func _ready() -> void:
 	world.occluders = true
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore", "impulse_crystal", "mining_crystal"]:
+	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore", "impulse_crystal", "mining_crystal", "metal_wall", "scrap_pile", "dynamite"]:
 		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
 	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
 	for cell: Vector2i in cells:
@@ -51,16 +51,16 @@ func _ready() -> void:
 	_add_bounds()
 	_add_base_platform()
 
+	_saves = SaveService.new(save_path)
+	progress = _saves.load_progress()
+	_apply_zoom()
 	_player.position = SPAWN
 	_world.focus(_view_center())
 	var camera: Camera2D = _player.get_node("Camera")
-	camera.zoom = Vector2.ONE * CAMERA_ZOOM
 	_player.z_index = 6
 	camera.limit_right = WorldGenerator.WIDTH * TILE
 	camera.limit_bottom = WorldGenerator.HEIGHT * TILE
 
-	_saves = SaveService.new(save_path)
-	progress = _saves.load_progress()
 	_saved_depth = progress.max_depth
 	_mining.tool_level = progress.pickaxe_level
 	_mining.tool_rejected.connect(func() -> void: _hud.notify("Precisa da picareta de cobre."))
@@ -73,6 +73,7 @@ func _ready() -> void:
 	inventory.held = _carry_over
 	_carry_over = &""
 	_mining.crystal_collected.connect(_on_crystal_collected)
+	_mining.dynamite_struck.connect(_light_fuse)
 	add_child(_mining)
 	_player.landed.connect(_on_landed)
 	var highlight: TargetHighlight = TargetHighlight.new()
@@ -108,6 +109,7 @@ func _ready() -> void:
 # Entrar é pisar na base vindo de fora. Roda depois do dano de queda do quadro anterior.
 func _physics_process(delta: float) -> void:
 	_buffs.tick(delta)  # pausa junto com o jogo
+	_tick_explosives(delta)
 	_player.speed_factor = _buffs.speed()
 	_player.jump_factor = _buffs.jump()
 	_mining.damage_per_second = progress.damage_per_second() * _buffs.mining()
@@ -141,7 +143,7 @@ func _process(_delta: float) -> void:
 
 # Centro da câmera, que para nas bordas do mapa.
 func _view_center() -> Vector2:
-	var half: Vector2 = WorldView.VIEW / CAMERA_ZOOM / 2.0
+	var half: Vector2 = WorldView.VIEW / progress.stat(&"visor") / 2.0
 	var size: Vector2 = Vector2(WorldGenerator.WIDTH, WorldGenerator.HEIGHT) * TILE
 	return _player.position.clamp(half, size - half)
 
@@ -188,6 +190,7 @@ func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	inventory.capacity = progress.capacity()
 	_fog.radius = progress.stat(&"lantern")
 	_fog.invalidate()
+	_apply_zoom()
 	_hud.notify("%s: comprado!" % upgrade.display_name)
 	_saves.save_progress(progress)
 
@@ -202,6 +205,58 @@ func _on_reset_confirmed() -> void:
 	reset_progress()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+func _apply_zoom() -> void:
+	(_player.get_node("Camera") as Camera2D).zoom = Vector2.ONE * progress.stat(&"visor")
+
+
+func _light_fuse(cell: Vector2i, fuse: float) -> void:
+	if _explosives.ignite(cell, fuse):
+		_hud.notify("Pavio aceso! Afaste-se!")
+
+
+func _tick_explosives(delta: float) -> void:
+	for cell: Vector2i in _explosives.lit_cells():
+		_world.flash_block(cell, Time.get_ticks_msec() % 300 < 150)
+	for cell: Vector2i in _explosives.tick(delta):
+		_explode(cell)
+
+
+# Quebra terreno e paredes; minérios ficam expostos; outra dinamite acende em cadeia.
+func _explode(center: Vector2i) -> void:
+	_world.remove_block(center)
+	for cell: Vector2i in Explosives.cells_in_blast(center):
+		var block: BlockState = _world.grid.get_block(cell)
+		if block == null:
+			continue
+		var definition: BlockDefinition = _world.definition_of(block)
+		if definition.fuse_time > 0.0:
+			_explosives.ignite(cell, Explosives.CHAIN_FUSE)
+		elif not definition.blast_proof:
+			_world.remove_block(cell)
+	_fog.invalidate()
+	var middle: Vector2 = Vector2(center * TILE) + Vector2.ONE * TILE / 2.0
+	_flash(middle)
+	var damage: int = roundi(Explosives.damage_at(_player.position.distance_to(middle) / TILE) * progress.stat(&"helmet"))
+	if damage > 0:
+		health -= damage
+		_hud.notify("Explosão: -%d de vida" % damage)
+		if health <= 0:
+			defeat("Explosão")
+
+
+func _flash(at: Vector2) -> void:
+	var flash: Polygon2D = Polygon2D.new()
+	var points: PackedVector2Array = []
+	for i: int in 20:
+		points.append(Vector2.from_angle(TAU * i / 20.0) * Explosives.BLAST_RADIUS * TILE)
+	flash.polygon = points
+	flash.color = Color(1.0, 0.7, 0.2, 0.85)
+	flash.position = at
+	flash.z_index = 8
+	add_child(flash)
+	flash.create_tween().tween_property(flash, "modulate:a", 0.0, 0.35).finished.connect(flash.queue_free)
 
 
 func use_crystal() -> void:
@@ -279,6 +334,15 @@ func _add_cave_wall() -> void:
 	wall.color = Color("2e2019")
 	wall.z_index = -10
 	var crystal: Rect2i = WorldGenerator.crystal_area(seed_value)
+	var ruins: Rect2i = WorldGenerator.complex_area(seed_value)
+	var metal: ColorRect = ColorRect.new()  # ambiente do Complexo Abandonado
+	metal.position = Vector2(ruins.position * TILE)
+	metal.size = Vector2(ruins.size * TILE)
+	metal.color = Color("1f2b2a")
+	metal.z_index = -9
+	metal.light_mask = 3
+	metal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(metal)
 	var tint: ColorRect = ColorRect.new()  # ambiente das Cavernas Cristalinas
 	tint.position = Vector2(crystal.position * TILE)
 	tint.size = Vector2(crystal.size * TILE)

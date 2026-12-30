@@ -34,6 +34,7 @@ godot --headless --script res://tests/unit/test_backpack.gd
 godot --headless --script res://tests/unit/test_chunks.gd
 godot --headless --script res://tests/unit/test_visibility.gd
 godot --headless --script res://tests/unit/test_crystals.gd
+godot --headless --script res://tests/unit/test_explosives.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
 ```

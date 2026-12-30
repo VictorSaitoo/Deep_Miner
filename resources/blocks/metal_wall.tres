@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BlockDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"metal_wall"
+display_name = "Parede antiga"
+max_health = 7.0
+color = Color(0.28, 0.36, 0.38, 1)
+speck_color = Color(0.6, 0.68, 0.68, 1)

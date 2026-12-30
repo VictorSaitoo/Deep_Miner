@@ -7,6 +7,7 @@ const ALL: Array[ItemDefinition] = [
 	preload("res://resources/items/iron.tres"),
 	preload("res://resources/items/coal.tres"),
 	preload("res://resources/items/quartz.tres"),
+	preload("res://resources/items/scrap.tres"),
 ]
 
 

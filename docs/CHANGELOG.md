@@ -2,6 +2,15 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.7] — 2026-12-29
+
+### Adicionado
+- Complexo Abandonado (gerador v6) com sucata, paredes antigas e dinamite.
+- Capacete (15 de sucata) e visor, que afasta a câmera (25 de sucata).
+
+### Provisório
+- Pavio de 2,5 s; quebra raio de 2,5 tiles e fere até 3,5 (60 a 20 de dano). Minérios sobrevivem à explosão.
+
 ## [1.2.0-alpha.6] — 2026-12-29
 
 ### Adicionado

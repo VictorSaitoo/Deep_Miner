@@ -2,7 +2,7 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 5
+const VERSION: int = 6
 const WIDTH: int = 120
 const HEIGHT: int = 68
 const SURFACE: int = 8       # primeira linha de terreno
@@ -15,6 +15,9 @@ const COAL_VEINS: int = 130
 const CRYSTAL_SIZE: Vector2i = Vector2i(40, 34)
 const CRYSTAL_TOP: int = 24
 const CRYSTALS_EACH: int = 10
+const COMPLEX_TOP: int = 30
+const ROOMS: int = 6
+const DYNAMITES: int = 12
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
@@ -62,7 +65,41 @@ static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
 			if cells.get(at) in [&"dirt", &"stone"]:
 				cells[at] = id
 				placed += 1
+	_add_complex(cells, rng, complex_area(seed_value))
 	return cells
+
+
+## Complexo Abandonado: sempre do lado oposto às cavernas.
+static func complex_area(seed_value: int) -> Rect2i:
+	var crystal: Rect2i = crystal_area(seed_value)
+	var x: int = WIDTH - CRYSTAL_SIZE.x - 2 if crystal.position.x == 2 else 2
+	return Rect2i(x, COMPLEX_TOP, CRYSTAL_SIZE.x, 32)
+
+
+static func _add_complex(cells: Dictionary[Vector2i, StringName], rng: RandomNumberGenerator, area: Rect2i) -> void:
+	# Salas retangulares com piso e teto de parede antiga.
+	for i: int in ROOMS:
+		var size: Vector2i = Vector2i(rng.randi_range(8, 14), rng.randi_range(3, 4))
+		var at: Vector2i = area.position + Vector2i(rng.randi_range(0, area.size.x - size.x), 1 + (i * 5) % (area.size.y - 6))
+		for x: int in size.x:
+			cells[at + Vector2i(x, -1)] = &"metal_wall"
+			cells[at + Vector2i(x, size.y)] = &"metal_wall"
+			for y: int in size.y:
+				cells.erase(at + Vector2i(x, y))
+	for i: int in 50:
+		var at: Vector2i = area.position + Vector2i(rng.randi_range(0, area.size.x - 1), rng.randi_range(0, area.size.y - 1))
+		for j: int in rng.randi_range(2, 4):
+			if area.has_point(at) and cells.get(at) in [&"dirt", &"stone"]:
+				cells[at] = &"scrap_pile"
+			at += STEPS[rng.randi_range(0, 3)]
+	# Dinamites apoiadas em algum piso.
+	var floors: Array[Vector2i] = []
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			if not cells.has(Vector2i(x, y)) and cells.has(Vector2i(x, y + 1)):
+				floors.append(Vector2i(x, y))
+	for i: int in mini(DYNAMITES, floors.size()):
+		cells[floors.pop_at(rng.randi_range(0, floors.size() - 1))] = &"dynamite"
 
 
 ## Cavernas Cristalinas: à esquerda ou à direita, conforme a seed.

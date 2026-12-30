@@ -121,6 +121,23 @@ func _run() -> void:
 	crystal_ok = crystal_ok and carried.held == &"" and float(player.get("speed_factor")) == 1.0
 	print("cristais: %s" % ("ok" if crystal_ok else "FALHOU"))
 	ok = ok and crystal_ok
+	# Dinamite: acende, explode, quebra terreno, poupa minério e fere quem está perto.
+	paused = false
+	for x: int in range(10, 17):
+		for y: int in range(40, 45):
+			world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(x, y))
+	world.add_block(load("res://resources/blocks/dynamite.tres"), Vector2i(13, 42))
+	world.add_block(load("res://resources/blocks/copper_ore.tres"), Vector2i(14, 42))
+	player.position = Vector2(216, 40 * 16 - 11)
+	player.velocity = Vector2.ZERO
+	mine.set("health", 100)
+	mine.call("_light_fuse", Vector2i(13, 42), 0.5)
+	for i: int in 60:
+		await physics_frame
+	var boom: bool = world.grid.get_block(Vector2i(13, 42)) == null and world.grid.get_block(Vector2i(12, 42)) == null \
+		and world.grid.get_block(Vector2i(14, 42)) != null and int(mine.get("health")) < 100
+	print("dinamite: %s (vida %d)" % ["ok" if boom else "FALHOU", mine.get("health")])
+	ok = ok and boom
 	mine.call("reset_progress")
 	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
 	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0

@@ -10,6 +10,8 @@ extends Resource
 @export var collision_enabled: bool = true
 @export var color: Color = Color.WHITE  # visual provisório
 @export var speck_color: Color = Color(0, 0, 0, 0)  # pintas do minério
+@export var fuse_time: float = 0.0  # > 0: ao ser golpeado acende e explode
+@export var blast_proof: bool = false  # minérios sobrevivem a explosões
 
 
 ## Lista de problemas; vazia quando a definição é válida.
@@ -19,6 +21,8 @@ func validate(known_items: Array[StringName]) -> PackedStringArray:
 		errors.append("id vazio")
 	if not is_finite(max_health) or max_health <= 0.0:
 		errors.append("max_health deve ser positivo")
+	if fuse_time < 0.0:
+		errors.append("fuse_time negativo")
 	if minimum_tool_level < 0:
 		errors.append("minimum_tool_level negativo")
 	for entry: DropEntry in drops:

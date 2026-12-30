@@ -24,3 +24,6 @@ A atualização 1.2.0 deve incluir duas novas áreas subterrâneas. O responsáv
 - Implementar carregamento por chunks próximos à câmera, com margem para evitar aparecimento tardio, preservando estado e alterações de chunks descarregados e sem rerrolar a geração.
 - A versão da geração deve ser incrementada se a mudança alterar resultados para uma mesma seed.
 - A posição e disponibilidade das áreas devem ser reproduzíveis com seed e versão do gerador.
+
+## Complexo Abandonado (1.2.0-alpha.7)
+Aprovado pelo autor: sucata para novas melhorias e dinamite que explode depois de golpeada. Fica do lado oposto às Cavernas Cristalinas. A explosão quebra terreno e paredes, poupa minérios, cristais e sucata, e acende outras dinamites. Valores provisórios.

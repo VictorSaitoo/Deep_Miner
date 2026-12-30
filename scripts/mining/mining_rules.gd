@@ -5,7 +5,7 @@ extends RefCounted
 const DAMAGE_PER_SECOND: float = 4.0  # ferramenta inicial
 const TOOL_ID: StringName = &"pickaxe"
 
-enum Result { NO_TARGET, OUT_OF_RANGE, BLOCKED, INSUFFICIENT_TOOL, INVALID_DAMAGE, DAMAGED, DESTROYED, CARGO_REFUSED }
+enum Result { NO_TARGET, OUT_OF_RANGE, BLOCKED, INSUFFICIENT_TOOL, INVALID_DAMAGE, DAMAGED, DESTROYED, CARGO_REFUSED, IGNITED }
 
 
 static func tool_can_mine(definition: BlockDefinition, tool_id: StringName, level: int) -> bool:
@@ -31,6 +31,8 @@ static func strike(grid: WorldGrid, definition_of: Callable, origin: Vector2, ai
 		return Result.INSUFFICIENT_TOOL
 	if not is_finite(amount) or amount <= 0.0:
 		return Result.INVALID_DAMAGE
+	if definition_of.call(block).fuse_time > 0.0:
+		return Result.IGNITED
 	if amount >= block.current_health:
 		if not block.drops_rolled:
 			block.drops = roll_drops(definition_of.call(block), rng)

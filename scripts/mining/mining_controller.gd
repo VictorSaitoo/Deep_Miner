@@ -5,6 +5,7 @@ extends Node
 signal tool_rejected
 signal cargo_refused
 signal block_destroyed
+signal dynamite_struck(cell: Vector2i, fuse: float)
 signal crystal_collected(crystal: ConsumableDefinition)
 
 var world: WorldView
@@ -36,6 +37,8 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 				crystal_collected.emit(crystal)
 			else:
 				inventory.add(item_id, block.drops[item_id])
+	elif result == MiningRules.Result.IGNITED:
+		dynamite_struck.emit(cell, world.definition_of(block).fuse_time)
 	elif result == MiningRules.Result.CARGO_REFUSED:
 		cargo_refused.emit()
 	elif result == MiningRules.Result.INSUFFICIENT_TOOL:

@@ -56,6 +56,7 @@
 - Criar recursos, estruturas e recompensas próprias; mecânicas específicas permanecem a definir.
 - Garantir descoberta independente e preservar estado dos chunks.
 - Critério: qualquer área pode aparecer primeiro sem softlock.
+- Estado: implementada; falta a validação manual.
 
 ### Fase 17 — Integração e release
 - Balanceamento.

@@ -29,6 +29,12 @@ func _init() -> void:
 				failures += 1
 		if cells.values().count(&"impulse_crystal") != 10 or cells.values().count(&"mining_crystal") != 10:
 			failures += 1
+		var ruins: Rect2i = WorldGenerator.complex_area(seed_value)
+		for cell: Vector2i in cells:
+			if cells[cell] in [&"scrap_pile", &"dynamite", &"metal_wall"] and not ruins.grow(1).has_point(cell):
+				failures += 1
+		if ruins.intersects(crystal) or not cells.values().has(&"scrap_pile") or not cells.values().has(&"dynamite"):
+			failures += 1
 		if not cells.values().has(&"coal_ore") or not cells.values().has(&"quartz_ore"):
 			failures += 1
 		if not cells.values().has(&"iron_ore") or not _reaches_bottom(cells):

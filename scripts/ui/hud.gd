@@ -10,13 +10,14 @@ Quedas altas machucam. Morrer custa metade do cobre carregado.
 A/D: andar    Espaço: pular    S + Espaço: descer plataforma
 Mouse: mirar    Botão esquerdo: minerar
 Entrar na base deposita e cura. E: loja, N: nova mina
-A mochila tem limite de peso. F: usar cristal (com luvas)
+A mochila tem limite de peso. F: usar cristal (com luvas)\nDinamite: bata para acender e corra.
 O ferro fica no fundo e exige a picareta de cobre.
 R: resgate (perde metade dos minérios)    F3: desempenho    L: clarear
 
 Esc: continuar / pausar"""
 
 var _inventory: Inventory
+var _panel: ColorRect
 var _screen: Label
 var _reset: Button = Button.new()
 var _confirm: Button = Button.new()
@@ -44,6 +45,9 @@ func setup(inventory: Inventory) -> void:
 	_health.color = Color("d9534f")
 	add_child(_health)
 	_info = _label(Vector2(24, 15))
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.size.x = 322.0
+	_panel = panel
 	_hint = _label(Vector2(20, 252))
 	_notice = _label(Vector2(20, 74))
 	_overlay.size = Vector2(480, 270)
@@ -96,6 +100,8 @@ func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint:
 		progress.level(&"lantern") + 1, depth, progress.max_depth, seed_value]
 	if crystals != "":
 		_info.text += "\n" + crystals
+	_panel.size.y = 16.0 + _info.get_line_count() * 13.0
+	_notice.position.y = _panel.size.y + 8.0
 	_hint.text = hint
 
 
