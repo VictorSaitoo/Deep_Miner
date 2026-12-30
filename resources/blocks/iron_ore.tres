@@ -7,7 +7,7 @@
 script = ExtResource("2")
 item_id = &"iron"
 min_amount = 1
-max_amount = 1
+max_amount = 2
 
 [resource]
 script = ExtResource("1")

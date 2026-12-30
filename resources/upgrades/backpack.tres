@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"backpack"
 display_name = "Mochila maior"
 description = "Carrega mais peso"
-costs = Array[Dictionary]([{&"copper": 20}, {&"copper": 40}, {&"copper": 80}])
+costs = Array[Dictionary]([{&"copper": 20}, {&"iron": 12}, {&"iron": 24}])
 values = Array[float]([100.0, 150.0, 225.0, 325.0])

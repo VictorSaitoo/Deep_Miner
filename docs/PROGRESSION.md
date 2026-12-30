@@ -67,3 +67,7 @@ Cobre pesa 4 e ferro 7. Capacidade 100, ampliável para 150, 225 e 325 por 20, 4
 ## 8. Carvão e quartzo (1.2.0-alpha.5, provisório)
 
 Lampião nível 2: 20 cobre e 10 carvão. Nível 3: 12 ferro e 20 carvão. O quartzo das Cavernas Cristalinas ainda não tem uso definido.
+
+## 9. Ajuste 1.2.0-alpha.10 (provisório)
+
+Picareta: 15 de cobre, depois 18 de ferro. Mochila: 20 de cobre, depois 12 e 24 de ferro. Ferro solta 1 ou 2 por bloco. Substitui os custos de mochila citados acima.

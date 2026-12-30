@@ -2,6 +2,16 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.10] — 2026-12-29
+
+### Balanceamento (a partir do relatório do autor: 79 de cobre e 3 de ferro em 6:38)
+- Picareta de ferro (18 de ferro, dano 11).
+- Mochila: níveis 2 e 3 passam a custar ferro (12 e 24).
+- Bloco de ferro solta 1 ou 2.
+
+### Corrigido
+- Estatísticas ignoram saídas da base sem descer.
+
 ## [1.2.0-alpha.9] — 2026-12-29
 
 ### Adicionado

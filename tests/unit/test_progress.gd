@@ -37,6 +37,10 @@ func _init() -> void:
 	miner.storage[&"coal"] = 10
 	if not miner.buy(lantern) or miner.stored(&"copper") != 0 or miner.stored(&"coal") != 0 or miner.stat(&"lantern") != 7.0:
 		failures += 1
+	var miner2: Progress = Progress.new()
+	miner2.storage = {&"copper": 15, &"iron": 18}
+	if not miner2.buy(pickaxe) or not miner2.buy(pickaxe) or miner2.damage_per_second() != 11.0 or miner2.bank_iron != 0 or miner2.buy(pickaxe):
+		failures += 1
 	if FallDamage.for_speed(306.0) != 0 or FallDamage.for_speed(500.0) != 120:
 		failures += 1
 	print("progress: %d falha(s)" % failures)
