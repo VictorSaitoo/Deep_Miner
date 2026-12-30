@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"metal_wall"
 display_name = "Parede antiga"
 max_health = 7.0
-color = Color(0.28, 0.36, 0.38, 1)
-speck_color = Color(0.6, 0.68, 0.68, 1)
+color = Color(0.22, 0.28, 0.3, 1)
+speck_color = Color(0, 0, 0, 0)

@@ -2,6 +2,17 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.9] — 2026-12-29
+
+### Adicionado
+- Estatísticas salvas à parte (`save_stats.json`), zeradas com "Apagar progresso", e botão para copiar o relatório. Ficam só no computador.
+
+## [1.2.0-alpha.8] — 2026-12-29
+
+### Corrigido
+- Sucata (amarela) e parede antiga (lisa, não solta nada) agora são fáceis de distinguir.
+- Aviso na tela a cada coleta.
+
 ## [1.2.0-alpha.7] — 2026-12-29
 
 ### Adicionado

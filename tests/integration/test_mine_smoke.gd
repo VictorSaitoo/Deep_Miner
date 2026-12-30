@@ -141,6 +141,16 @@ func _run() -> void:
 	mine.call("reset_progress")
 	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
 	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0
+	var log: GameStats = mine.get("stats")
+	log.add("teste")
+	mine.call("_export_stats")
+	paused = false
+	ok = ok and log.report("x").contains("teste = 1")
+	mine.call("reset_progress")
+	ok = ok and (mine.get("stats") as GameStats).count("teste") == 0
+	print("estatisticas: %s" % ("ok" if ok else "FALHOU"))
+	for suffix: String in ["_stats.json", "_stats.json.before-reset"]:
+		DirAccess.remove_absolute("user://smoke_save" + suffix)
 	for suffix: String in ["", ".bak", ".before-reset"]:
 		DirAccess.remove_absolute("user://smoke_save.json" + suffix)
 	print("mina: %s" % ("ok" if ok else "FALHOU"))

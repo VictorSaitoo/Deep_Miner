@@ -24,6 +24,9 @@ var _confirm: Button = Button.new()
 var _cancel: Button = Button.new()
 
 signal reset_confirmed
+signal export_requested
+
+var _export: Button = Button.new()
 var _info: Label
 var _hint: Label
 var _notice: Label
@@ -73,6 +76,19 @@ func _setup_buttons() -> void:
 		buttons[i].focus_mode = Control.FOCUS_NONE
 		buttons[i].add_theme_font_size_override("font_size", 9)
 		_overlay.add_child(buttons[i])
+	_reset.position.x = 130
+	_export.text = "Copiar estatísticas"
+	_export.position = Vector2(250, 238)
+	_export.size = Vector2(120, 18)
+	_export.focus_mode = Control.FOCUS_NONE
+	_export.add_theme_font_size_override("font_size", 9)
+	_export.pressed.connect(func() -> void: export_requested.emit())
+	_overlay.add_child(_export)
+	# Tamanho definido já com a fonte menor, para os botões não se sobreporem.
+	_reset.position = Vector2(90, 245)
+	_reset.size = Vector2(130, 18)
+	_export.position = Vector2(260, 245)
+	_export.size = Vector2(130, 18)
 	_reset.pressed.connect(_ask_reset)
 	_confirm.pressed.connect(func() -> void: reset_confirmed.emit())
 	_cancel.pressed.connect(func() -> void: _show_screen(HELP))
@@ -85,6 +101,7 @@ func _ask_reset() -> void:
 
 func _set_buttons(reset: bool, confirm: bool) -> void:
 	_reset.visible = reset
+	_export.visible = reset
 	_confirm.visible = confirm
 	_cancel.visible = confirm
 
@@ -120,6 +137,11 @@ func toggle_help() -> void:
 
 func show_death(reason: String, lost: Dictionary[StringName, int]) -> void:
 	_show_screen("VOCÊ MORREU\n\n%s\nVocê perdeu %s.\n\nEsc: voltar à base" % [reason, ItemCatalog.describe(lost)])
+
+
+func show_exported(path: String) -> void:
+	_show_screen("Estatísticas copiadas!\nCole na conversa (Ctrl+V).\n\nTambém salvas em:\n%s\n\nEsc: continuar" % path)
+	_screen.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 
 
 func _show_screen(text: String) -> void:

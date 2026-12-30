@@ -24,6 +24,10 @@ var _stats: Label = Label.new()
 var _fog: FogOfWar = FogOfWar.new()
 var _buffs: CrystalBuffs = CrystalBuffs.new()
 var _explosives: Explosives = Explosives.new()
+var stats: GameStats
+var _stats_timer: float = 0.0
+var _fps_timer: float = -3.0  # ignora o carregamento
+var _refused_at: int = -10000
 var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
@@ -54,6 +58,10 @@ func _ready() -> void:
 	_saves = SaveService.new(save_path)
 	progress = _saves.load_progress()
 	_apply_zoom()
+	stats = GameStats.load_from(_stats_path())
+	if stats.play_time == 0.0 and not progress.upgrades.is_empty():
+		stats.partial = true
+	stats.add("minas_geradas")
 	_player.position = SPAWN
 	_world.focus(_view_center())
 	var camera: Camera2D = _player.get_node("Camera")
@@ -73,7 +81,12 @@ func _ready() -> void:
 	inventory.held = _carry_over
 	_carry_over = &""
 	_mining.crystal_collected.connect(_on_crystal_collected)
+	_mining.item_collected.connect(func(id: StringName, amount: int) -> void:
+		_hud.notify("+%d de %s" % [amount, ItemCatalog.label(id)]))
 	_mining.dynamite_struck.connect(_light_fuse)
+	_mining.block_mined.connect(func(id: StringName) -> void: stats.add("blocos." + id))
+	_mining.item_collected.connect(func(id: StringName, amount: int) -> void: stats.add("coletado." + id, amount))
+	_mining.cargo_refused.connect(_count_refusal)
 	add_child(_mining)
 	_player.landed.connect(_on_landed)
 	var highlight: TargetHighlight = TargetHighlight.new()
@@ -99,6 +112,7 @@ func _ready() -> void:
 	_shop.setup(progress)
 	_shop.purchased.connect(_on_purchased)
 	_shop.crystal_requested.connect(_take_crystal)
+	_hud.export_requested.connect(_export_stats)
 	if _saves.message != "":
 		_hud.notify(_saves.message)
 	if show_help and not _help_shown:
@@ -110,6 +124,15 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_buffs.tick(delta)  # pausa junto com o jogo
 	_tick_explosives(delta)
+	stats.tick(delta, _depth(), _region(), _at_base())
+	_stats_timer += delta
+	_fps_timer += delta
+	if _fps_timer >= 1.0:
+		_fps_timer = 0.0
+		_sample_fps()
+	if _stats_timer >= 15.0:
+		_stats_timer = 0.0
+		stats.save(_stats_path())
 	_player.speed_factor = _buffs.speed()
 	_player.jump_factor = _buffs.jump()
 	_mining.damage_per_second = progress.damage_per_second() * _buffs.mining()
@@ -150,6 +173,7 @@ func _view_center() -> Vector2:
 
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
+	stats.save(_stats_path())
 	if _at_base():
 		_store_crystal()  # fechar o jogo na base não perde o cristal
 	_saves.save_progress(progress)
@@ -185,6 +209,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_purchased(upgrade: UpgradeDefinition) -> void:
+	stats.bought(upgrade.id, progress.level(upgrade.id))
+	stats.save(_stats_path())
 	_mining.damage_per_second = progress.damage_per_second()
 	_mining.tool_level = progress.pickaxe_level
 	inventory.capacity = progress.capacity()
@@ -197,6 +223,10 @@ func _on_purchased(upgrade: UpgradeDefinition) -> void:
 
 func reset_progress() -> void:
 	progress = _saves.reset()
+	if FileAccess.file_exists(_stats_path()):
+		DirAccess.copy_absolute(_stats_path(), _stats_path() + ".before-reset")
+	stats = GameStats.new()
+	stats.save(_stats_path())
 	_saved_depth = 0
 	inventory = Inventory.new()
 
@@ -207,12 +237,58 @@ func _on_reset_confirmed() -> void:
 	get_tree().reload_current_scene()
 
 
+func _stats_path() -> String:
+	return save_path.get_basename() + "_stats.json"
+
+
+func _depth() -> int:
+	return maxi(floori((_player.position.y + 11.0) / TILE) - WorldGenerator.SURFACE, 0)
+
+
+func _region() -> String:
+	var cell: Vector2i = Vector2i((_player.position / TILE).floor())
+	if _at_base():
+		return "base"
+	if WorldGenerator.crystal_area(seed_value).has_point(cell):
+		return "cavernas"
+	return "complexo" if WorldGenerator.complex_area(seed_value).has_point(cell) else "mina"
+
+
+func _sample_fps() -> void:
+	var fps: int = roundi(Engine.get_frames_per_second())
+	if fps <= 0:
+		return
+	stats.add("fps.soma", fps)
+	stats.add("fps.amostras")
+	if stats.count("fps.minimo") == 0 or fps < stats.count("fps.minimo"):
+		stats.counters["fps.minimo"] = fps
+
+
+# O golpe recusado se repete a cada quadro: conta uma vez por tentativa.
+func _count_refusal() -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _refused_at > 1000:
+		stats.add("mochila_cheia")
+	_refused_at = now
+
+
+func _export_stats() -> void:
+	var text: String = stats.report(str(ProjectSettings.get_setting("application/config/version")))
+	DisplayServer.clipboard_set(text)
+	var path: String = "user://estatisticas.txt"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(text)
+	_hud.show_exported(ProjectSettings.globalize_path(path))
+
+
 func _apply_zoom() -> void:
 	(_player.get_node("Camera") as Camera2D).zoom = Vector2.ONE * progress.stat(&"visor")
 
 
 func _light_fuse(cell: Vector2i, fuse: float) -> void:
 	if _explosives.ignite(cell, fuse):
+		stats.add("dinamites_acesas")
 		_hud.notify("Pavio aceso! Afaste-se!")
 
 
@@ -234,12 +310,14 @@ func _explode(center: Vector2i) -> void:
 		if definition.fuse_time > 0.0:
 			_explosives.ignite(cell, Explosives.CHAIN_FUSE)
 		elif not definition.blast_proof:
+			stats.add("blocos_explodidos")
 			_world.remove_block(cell)
 	_fog.invalidate()
 	var middle: Vector2 = Vector2(center * TILE) + Vector2.ONE * TILE / 2.0
 	_flash(middle)
 	var damage: int = roundi(Explosives.damage_at(_player.position.distance_to(middle) / TILE) * progress.stat(&"helmet"))
 	if damage > 0:
+		stats.add("dano.explosao", damage)
 		health -= damage
 		_hud.notify("Explosão: -%d de vida" % damage)
 		if health <= 0:
@@ -267,6 +345,7 @@ func use_crystal() -> void:
 
 
 func _activate(crystal: ConsumableDefinition) -> void:
+	stats.add("cristais_usados." + crystal.id)
 	_buffs.activate(crystal)
 	_hud.notify(crystal.display_name + " ativado!")
 
@@ -293,6 +372,10 @@ func _store_crystal() -> void:
 
 
 func return_to_base() -> void:
+	stats.end_trip("retorno", inventory.current_weight(), inventory.capacity)
+	for item_id: StringName in ItemCatalog.ids():
+		if inventory.count(item_id) > 0:
+			stats.add("depositado." + item_id, inventory.count(item_id))
 	_store_crystal()
 	progress.deposit(inventory)
 	health = MAX_HEALTH
@@ -301,7 +384,13 @@ func return_to_base() -> void:
 
 
 func defeat(reason: String) -> void:
+	stats.add("mortes." + reason)
+	stats.end_trip("derrota", inventory.current_weight(), inventory.capacity)
 	var lost: Dictionary[StringName, int] = progress.apply_defeat(inventory)
+	for item_id: StringName in lost:
+		if lost[item_id] > 0:
+			stats.add("perdido." + item_id, lost[item_id])
+	stats.save(_stats_path())
 	inventory.held = &""
 	_buffs.clear()
 	health = MAX_HEALTH
@@ -320,6 +409,7 @@ func _on_landed(speed: float) -> void:
 	var damage: int = progress.fall_damage(speed)
 	if damage <= 0:
 		return
+	stats.add("dano.queda", damage)
 	health -= damage
 	_hud.notify("Queda: -%d de vida" % damage)
 	if health <= 0:
