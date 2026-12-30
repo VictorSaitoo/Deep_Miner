@@ -3,6 +3,10 @@ extends CanvasLayer
 ## Loja da base. Um item novo é um UpgradeDefinition a mais na lista.
 
 signal purchased(upgrade: UpgradeDefinition)
+signal crystal_requested(id: StringName)
+
+var held: StringName = &""
+var _crystals: Array[Button] = []
 
 var _progress: Progress
 var _balance: Label
@@ -32,9 +36,17 @@ func setup(progress: Progress) -> void:
 		var button: Button = _button()
 		button.pressed.connect(buy.bind(upgrade))
 		_buttons.append(button)
+	for crystal: ConsumableDefinition in ConsumableCatalog.ALL:
+		var take: Button = _button()
+		take.pressed.connect(func() -> void: crystal_requested.emit(crystal.id))
+		_crystals.append(take)
 	var close_button: Button = _button()
 	close_button.text = "Fechar (Esc)"
 	close_button.pressed.connect(close)
+
+
+func refresh() -> void:
+	_refresh()
 
 
 func open() -> void:
@@ -69,6 +81,16 @@ func _refresh() -> void:
 		var maxed: bool = current >= upgrade.max_level()
 		_buttons[i].text = "Já comprado" if maxed else "Comprar: " + ItemCatalog.describe(upgrade.costs[current])
 		_buttons[i].disabled = not _progress.can_buy(upgrade)
+
+
+	for i: int in ConsumableCatalog.ALL.size():
+		var crystal: ConsumableDefinition = ConsumableCatalog.ALL[i]
+		var stock: int = _progress.stored(crystal.id)
+		_crystals[i].visible = _progress.level(&"gloves") > 0
+		_crystals[i].text = "Levar %s (%d na base)" % [crystal.display_name, stock]
+		if held == crystal.id:
+			_crystals[i].text = "Levando %s" % crystal.display_name
+		_crystals[i].disabled = held != &"" or stock <= 0
 
 
 func _text(content: String) -> Label:

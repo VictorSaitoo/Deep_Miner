@@ -2,7 +2,7 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 4
+const VERSION: int = 5
 const WIDTH: int = 120
 const HEIGHT: int = 68
 const SURFACE: int = 8       # primeira linha de terreno
@@ -14,6 +14,7 @@ const IRON_VEINS: int = 60
 const COAL_VEINS: int = 130
 const CRYSTAL_SIZE: Vector2i = Vector2i(40, 34)
 const CRYSTAL_TOP: int = 24
+const CRYSTALS_EACH: int = 10
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
@@ -52,7 +53,15 @@ static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
 			if cells.get(at) in [&"dirt", &"stone"]:
 				cells[at] = &"coal_ore"
 			at += STEPS[rng.randi_range(0, 3)]
-	_add_crystal_cavern(cells, rng, crystal_area(seed_value))
+	var area: Rect2i = crystal_area(seed_value)
+	_add_crystal_cavern(cells, rng, area)
+	for id: StringName in [&"impulse_crystal", &"mining_crystal"]:
+		var placed: int = 0
+		while placed < CRYSTALS_EACH:
+			var at: Vector2i = area.position + Vector2i(rng.randi_range(0, area.size.x - 1), rng.randi_range(0, area.size.y - 1))
+			if cells.get(at) in [&"dirt", &"stone"]:
+				cells[at] = id
+				placed += 1
 	return cells
 
 

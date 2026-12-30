@@ -27,3 +27,6 @@ A 1.2.0 adicionará uma área subterrânea cristalina e itens especiais que ince
 - O espaço portátil é separado do estoque protegido da base. Ativar manualmente consome o cristal portátil e inicia o buff.
 - Na morte, cristais guardados na base permanecem protegidos; o cristal carregado na expedição é perdido; qualquer buff ativo termina imediatamente. Para uma nova expedição, o jogador escolhe novamente um cristal na base.
 - O cristal levado tem peso normal (decisão 010, revista).
+
+## Implementação (1.2.0-alpha.6)
+Reusar o mesmo cristal reinicia o tempo (regra provisória, a validar). Luvas custam 20 de quartzo. O cristal escolhido na base segue para a mina nova; fechar o jogo na base o devolve ao estoque, e fora dela ele se perde com a expedição.

@@ -5,6 +5,7 @@ extends Node
 signal tool_rejected
 signal cargo_refused
 signal block_destroyed
+signal crystal_collected(crystal: ConsumableDefinition)
 
 var world: WorldView
 var player: Node2D
@@ -30,7 +31,11 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 		world.remove_block(cell)
 		block_destroyed.emit()
 		for item_id: StringName in block.drops:
-			inventory.add(item_id, block.drops[item_id])
+			var crystal: ConsumableDefinition = ConsumableCatalog.find(item_id)
+			if crystal != null:
+				crystal_collected.emit(crystal)
+			else:
+				inventory.add(item_id, block.drops[item_id])
 	elif result == MiningRules.Result.CARGO_REFUSED:
 		cargo_refused.emit()
 	elif result == MiningRules.Result.INSUFFICIENT_TOOL:

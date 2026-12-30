@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BlockDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("2")
+item_id = &"crystal_mining"
+
+[resource]
+script = ExtResource("1")
+id = &"mining_crystal"
+display_name = "Cristal de Mineração"
+max_health = 4.0
+drops = Array[ExtResource("2")]([SubResource("drop")])
+color = Color(0.62, 0.14, 0.25, 1)
+speck_color = Color(1.0, 0.75, 0.85, 1)

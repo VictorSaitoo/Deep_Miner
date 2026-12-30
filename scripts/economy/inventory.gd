@@ -5,11 +5,20 @@ extends RefCounted
 signal changed(item_id: StringName, amount: int)
 
 var capacity: int = 100
+var held: StringName = &""  # cristal no espaço portátil
 var _items: Dictionary[StringName, int] = {}
 
 
+## Um cristal por vez, se couber no peso.
+func hold(consumable: ConsumableDefinition) -> bool:
+	if held != &"" or current_weight() + consumable.weight > capacity:
+		return false
+	held = consumable.id
+	return true
+
+
 func current_weight() -> int:
-	var total: int = 0
+	var total: int = ConsumableCatalog.find(held).weight if held != &"" else 0
 	for item_id: StringName in _items:
 		total += _items[item_id] * ItemCatalog.weight_of(item_id)
 	return total
@@ -41,6 +50,8 @@ func remove(item_id: StringName, amount: int) -> int:
 func can_accept(drops: Dictionary[StringName, int]) -> bool:
 	var extra: int = 0
 	for item_id: StringName in drops:
+		if ConsumableCatalog.find(item_id) != null:
+			continue  # cristal nunca é recusado: se não couber, ativa na hora
 		var weight: int = ItemCatalog.weight_of(item_id)
 		if weight <= 0 or drops[item_id] <= 0:
 			return false

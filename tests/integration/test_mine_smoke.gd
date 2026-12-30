@@ -97,6 +97,30 @@ func _run() -> void:
 	var hidden: bool = not fog.is_explored(Vector2i(100, 40)) and fog.is_explored(Vector2i(60, 8))
 	print("névoa: %s" % ("ok" if hidden else "FALHOU"))
 	ok = ok and hidden
+	# Cristal: sem luvas ativa na hora; com luvas fica guardado, volta ao estoque na base.
+	paused = false
+	var crystal: ConsumableDefinition = ConsumableCatalog.find(&"crystal_impulse")
+	var carried: Inventory = mine.get("inventory")
+	var state: Progress = mine.get("progress")
+	mine.call("_on_crystal_collected", crystal)
+	var crystal_ok: bool = carried.held == &""
+	for i: int in 3:
+		await physics_frame
+	crystal_ok = crystal_ok and float(player.get("speed_factor")) > 1.0
+	state.upgrades[&"gloves"] = 1
+	mine.call("_on_crystal_collected", crystal)
+	crystal_ok = crystal_ok and carried.held == crystal.id
+	mine.call("return_to_base")
+	crystal_ok = crystal_ok and carried.held == &"" and state.stored(crystal.id) == 1
+	mine.call("_take_crystal", crystal.id)
+	crystal_ok = crystal_ok and carried.held == crystal.id and state.stored(crystal.id) == 0
+	mine.call("defeat", "Teste")
+	paused = false
+	for i: int in 3:
+		await physics_frame
+	crystal_ok = crystal_ok and carried.held == &"" and float(player.get("speed_factor")) == 1.0
+	print("cristais: %s" % ("ok" if crystal_ok else "FALHOU"))
+	ok = ok and crystal_ok
 	mine.call("reset_progress")
 	var saved: Progress = SaveService.new("user://smoke_save.json").load_progress()
 	ok = ok and saved.bank == 0 and saved.pickaxe_level == 0 and saved.max_depth == 0

@@ -2,6 +2,16 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.6] — 2026-12-29
+
+### Adicionado
+- Cristais de Impulso e de Mineração, luvas (F usa o cristal) e escolha do cristal na loja.
+- Gerador v5: 10 cristais de cada tipo nas Cavernas Cristalinas.
+
+### Provisório
+- Efeitos de 30 s; impulso: velocidade ×1,3 e pulo ×1,35; mineração ×1,6; peso 3; luvas por 20 de quartzo.
+- Reusar o mesmo cristal reinicia o tempo; tipos diferentes funcionam juntos.
+
 ## [1.2.0-alpha.5] — 2026-12-29
 
 ### Adicionado

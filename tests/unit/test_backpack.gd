@@ -31,6 +31,8 @@ func _init() -> void:
 		var definition: BlockDefinition = load("res://resources/blocks/" + file.trim_suffix(".remap"))
 		var heaviest: int = 0
 		for entry: DropEntry in definition.drops:
+			if ConsumableCatalog.find(entry.item_id) != null:
+				continue
 			_check(ItemCatalog.weight_of(entry.item_id) > 0, "peso de " + String(entry.item_id))
 			heaviest += ItemCatalog.weight_of(entry.item_id) * entry.max_amount
 		_check(heaviest <= initial, "drop cabe: " + file)

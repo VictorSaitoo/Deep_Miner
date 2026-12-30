@@ -12,6 +12,7 @@ const SPAWN: Vector2 = Vector2(WorldGenerator.WIDTH * TILE / 2.0, WorldGenerator
 const MAX_HEALTH: int = 100
 const CAMERA_ZOOM: float = 1.5  # um upgrade futuro pode afastar
 static var _help_shown: bool = false
+static var _carry_over: StringName = &""  # cristal escolhido que segue para a mina nova
 
 var health: int = MAX_HEALTH
 var progress: Progress
@@ -22,6 +23,7 @@ var _saves: SaveService
 var _world: WorldView = WorldView.new()
 var _stats: Label = Label.new()
 var _fog: FogOfWar = FogOfWar.new()
+var _buffs: CrystalBuffs = CrystalBuffs.new()
 var _shop: ShopPanel = ShopPanel.new()
 var _saved_depth: int = 0
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
@@ -41,7 +43,7 @@ func _ready() -> void:
 	world.occluders = true
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore"]:
+	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore", "impulse_crystal", "mining_crystal"]:
 		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
 	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
 	for cell: Vector2i in cells:
@@ -68,6 +70,9 @@ func _ready() -> void:
 	inventory.capacity = progress.capacity()
 	_mining.cargo_refused.connect(func() -> void: _hud.notify("Mochila cheia: não cabe. Volte à base."))
 	_mining.damage_per_second = progress.damage_per_second()
+	inventory.held = _carry_over
+	_carry_over = &""
+	_mining.crystal_collected.connect(_on_crystal_collected)
 	add_child(_mining)
 	_player.landed.connect(_on_landed)
 	var highlight: TargetHighlight = TargetHighlight.new()
@@ -92,6 +97,7 @@ func _ready() -> void:
 	add_child(_shop)
 	_shop.setup(progress)
 	_shop.purchased.connect(_on_purchased)
+	_shop.crystal_requested.connect(_take_crystal)
 	if _saves.message != "":
 		_hud.notify(_saves.message)
 	if show_help and not _help_shown:
@@ -100,7 +106,11 @@ func _ready() -> void:
 
 
 # Entrar é pisar na base vindo de fora. Roda depois do dano de queda do quadro anterior.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_buffs.tick(delta)  # pausa junto com o jogo
+	_player.speed_factor = _buffs.speed()
+	_player.jump_factor = _buffs.jump()
+	_mining.damage_per_second = progress.damage_per_second() * _buffs.mining()
 	_world.focus(_view_center())  # antes de o jogador se mover
 	_fog.follow(_world.grid, _player.position)
 	if not _at_base():
@@ -121,7 +131,12 @@ func _process(_delta: float) -> void:
 	if _at_base():
 		hint = "E: loja  N: nova mina"
 	_stats.text = "FPS %d\nchunks %d" % [Engine.get_frames_per_second(), _world.loaded_chunks()]
-	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda")
+	var crystals: PackedStringArray = []
+	if inventory.held != &"":
+		crystals.append("F: " + ConsumableCatalog.find(inventory.held).display_name)
+	if _buffs.describe() != "":
+		crystals.append("Ativo: " + _buffs.describe())
+	_hud.refresh(health, progress, depth, seed_value, hint + "    Esc: ajuda", "  ".join(crystals))
 
 
 # Centro da câmera, que para nas bordas do mapa.
@@ -133,6 +148,8 @@ func _view_center() -> Vector2:
 
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
+	if _at_base():
+		_store_crystal()  # fechar o jogo na base não perde o cristal
 	_saves.save_progress(progress)
 
 
@@ -141,6 +158,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == KEY_F:
+		use_crystal()
 		return
 	if key.physical_keycode == KEY_L:
 		_fog.reduced = not _fog.reduced
@@ -153,8 +173,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif not _at_base():
 		return
 	elif key.physical_keycode == KEY_E:
+		_shop.held = inventory.held
 		_shop.open()
 	elif key.physical_keycode == KEY_N:
+		_carry_over = inventory.held
+		inventory.held = &""
 		return_to_base()
 		get_tree().reload_current_scene()
 
@@ -181,7 +204,41 @@ func _on_reset_confirmed() -> void:
 	get_tree().reload_current_scene()
 
 
+func use_crystal() -> void:
+	if inventory.held == &"":
+		return
+	_activate(ConsumableCatalog.find(inventory.held))
+	inventory.held = &""
+
+
+func _activate(crystal: ConsumableDefinition) -> void:
+	_buffs.activate(crystal)
+	_hud.notify(crystal.display_name + " ativado!")
+
+
+func _on_crystal_collected(crystal: ConsumableDefinition) -> void:
+	if progress.level(&"gloves") > 0 and inventory.hold(crystal):
+		_hud.notify(crystal.display_name + " guardado. F: usar")
+	else:
+		_activate(crystal)
+
+
+func _take_crystal(id: StringName) -> void:
+	if progress.level(&"gloves") > 0 and progress.stored(id) > 0 and inventory.hold(ConsumableCatalog.find(id)):
+		progress.storage[id] = progress.stored(id) - 1
+		_saves.save_progress(progress)
+	_shop.held = inventory.held
+	_shop.refresh()
+
+
+func _store_crystal() -> void:
+	if inventory.held != &"":
+		progress.storage[inventory.held] = progress.stored(inventory.held) + 1
+		inventory.held = &""
+
+
 func return_to_base() -> void:
+	_store_crystal()
 	progress.deposit(inventory)
 	health = MAX_HEALTH
 	_hud.notify("Minérios protegidos na base.")
@@ -190,6 +247,8 @@ func return_to_base() -> void:
 
 func defeat(reason: String) -> void:
 	var lost: Dictionary[StringName, int] = progress.apply_defeat(inventory)
+	inventory.held = &""
+	_buffs.clear()
 	health = MAX_HEALTH
 	_player.position = SPAWN
 	_player.velocity = Vector2.ZERO

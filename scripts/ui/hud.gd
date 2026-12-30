@@ -10,7 +10,7 @@ Quedas altas machucam. Morrer custa metade do cobre carregado.
 A/D: andar    Espaço: pular    S + Espaço: descer plataforma
 Mouse: mirar    Botão esquerdo: minerar
 Entrar na base deposita e cura. E: loja, N: nova mina
-A mochila tem limite de peso.
+A mochila tem limite de peso. F: usar cristal (com luvas)
 O ferro fica no fundo e exige a picareta de cobre.
 R: resgate (perde metade dos minérios)    F3: desempenho    L: clarear
 
@@ -36,7 +36,7 @@ func setup(inventory: Inventory) -> void:
 	_inventory = inventory
 	var panel: ColorRect = ColorRect.new()
 	panel.position = Vector2(20, 4)
-	panel.size = Vector2(330, 54)
+	panel.size = Vector2(330, 66)
 	panel.color = Color(0, 0, 0, 0.55)
 	add_child(panel)
 	_health.position = Vector2(24, 8)
@@ -45,7 +45,7 @@ func setup(inventory: Inventory) -> void:
 	add_child(_health)
 	_info = _label(Vector2(24, 15))
 	_hint = _label(Vector2(20, 252))
-	_notice = _label(Vector2(20, 66))
+	_notice = _label(Vector2(20, 74))
 	_overlay.size = Vector2(480, 270)
 	_overlay.color = Color(0.05, 0.04, 0.06, 0.92)
 	_overlay.visible = false
@@ -85,7 +85,7 @@ func _set_buttons(reset: bool, confirm: bool) -> void:
 	_cancel.visible = confirm
 
 
-func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String) -> void:
+func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String, crystals: String = "") -> void:
 	_health.size.x = health
 	var carried: Dictionary[StringName, int] = {}
 	for item_id: StringName in ItemCatalog.ids():
@@ -94,6 +94,8 @@ func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint:
 		_inventory.current_weight(), progress.capacity(), ItemCatalog.describe(carried),
 		ItemCatalog.describe(progress.storage), progress.pickaxe_level + 1, "sim" if progress.has_boots else "não",
 		progress.level(&"lantern") + 1, depth, progress.max_depth, seed_value]
+	if crystals != "":
+		_info.text += "\n" + crystals
 	_hint.text = hint
 
 

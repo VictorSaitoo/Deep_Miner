@@ -5,6 +5,8 @@ signal landed(speed: float)
 const PLATFORM_LAYER: int = 2
 const DROP_TIME: float = 0.2
 
+var speed_factor: float = 1.0
+var jump_factor: float = 1.0
 var _coyote: float = 0.0
 var _buffer: float = 0.0
 var _drop: float = 0.0
@@ -17,14 +19,14 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump"):
 		_buffer = PlayerMovement.JUMP_BUFFER_TIME
 
-	velocity.x = PlayerMovement.horizontal(velocity.x, Input.get_axis("move_left", "move_right"), delta)
+	velocity.x = PlayerMovement.horizontal(velocity.x, Input.get_axis("move_left", "move_right"), delta, speed_factor)
 	velocity.y = PlayerMovement.fall(velocity.y, delta)
 
 	if _buffer > 0.0 and _coyote > 0.0:
 		if Input.is_action_pressed("move_down") and _is_on_platform():
 			_drop = DROP_TIME
 		else:
-			velocity.y = PlayerMovement.jump_velocity()
+			velocity.y = PlayerMovement.jump_velocity(jump_factor)
 		_buffer = 0.0
 		_coyote = 0.0
 	# Soltar o botão cedo encurta o pulo.

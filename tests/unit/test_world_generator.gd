@@ -25,8 +25,10 @@ func _init() -> void:
 				failures += 1
 		var crystal: Rect2i = WorldGenerator.crystal_area(seed_value)
 		for cell: Vector2i in cells:
-			if cells[cell] == &"quartz_ore" and not crystal.has_point(cell):
+			if cells[cell] in [&"quartz_ore", &"impulse_crystal", &"mining_crystal"] and not crystal.has_point(cell):
 				failures += 1
+		if cells.values().count(&"impulse_crystal") != 10 or cells.values().count(&"mining_crystal") != 10:
+			failures += 1
 		if not cells.values().has(&"coal_ore") or not cells.values().has(&"quartz_ore"):
 			failures += 1
 		if not cells.values().has(&"iron_ore") or not _reaches_bottom(cells):

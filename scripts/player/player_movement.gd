@@ -12,14 +12,14 @@ const COYOTE_TIME: float = 0.1
 const JUMP_BUFFER_TIME: float = 0.1
 
 
-static func horizontal(current: float, direction: float, delta: float) -> float:
+static func horizontal(current: float, direction: float, delta: float, factor: float = 1.0) -> float:
 	var rate: float = FRICTION if is_zero_approx(direction) else ACCELERATION
-	return move_toward(current, direction * MAX_SPEED, rate * delta)
+	return move_toward(current, direction * MAX_SPEED * factor, rate * delta)
 
 
 static func fall(current: float, delta: float) -> float:
 	return minf(current + GRAVITY * delta, MAX_FALL_SPEED)
 
 
-static func jump_velocity() -> float:
-	return -sqrt(2.0 * GRAVITY * JUMP_HEIGHT)
+static func jump_velocity(height_factor: float = 1.0) -> float:
+	return -sqrt(2.0 * GRAVITY * JUMP_HEIGHT * height_factor)
