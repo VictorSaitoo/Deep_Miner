@@ -67,7 +67,7 @@ func _refresh() -> void:
 		var upgrade: UpgradeDefinition = UpgradeCatalog.ALL[i]
 		var current: int = _progress.level(upgrade.id)
 		var maxed: bool = current >= upgrade.max_level()
-		_buttons[i].text = "Já comprado" if maxed else "Comprar: %d de %s" % [upgrade.costs[current], ItemCatalog.label(upgrade.cost_item)]
+		_buttons[i].text = "Já comprado" if maxed else "Comprar: " + ItemCatalog.describe(upgrade.costs[current])
 		_buttons[i].disabled = not _progress.can_buy(upgrade)
 
 

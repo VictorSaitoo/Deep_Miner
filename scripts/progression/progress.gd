@@ -50,18 +50,19 @@ func apply_defeat(inventory: Inventory) -> Dictionary[StringName, int]:
 
 
 func can_buy(upgrade: UpgradeDefinition) -> bool:
-	if not upgrade.is_valid() or UpgradeCatalog.find(upgrade.id) == null:
+	if not upgrade.is_valid() or UpgradeCatalog.find(upgrade.id) == null or level(upgrade.id) >= upgrade.max_level():
 		return false
-	var current: int = level(upgrade.id)
-	return current < upgrade.max_level() and stored(upgrade.cost_item) >= upgrade.costs[current]
+	var cost: Dictionary = upgrade.costs[level(upgrade.id)]
+	return cost.keys().all(func(item_id: StringName) -> bool: return stored(item_id) >= cost[item_id])
 
 
 func buy(upgrade: UpgradeDefinition) -> bool:
 	if not can_buy(upgrade):
 		return false
-	var current: int = level(upgrade.id)
-	storage[upgrade.cost_item] = stored(upgrade.cost_item) - upgrade.costs[current]
-	upgrades[upgrade.id] = current + 1
+	var cost: Dictionary = upgrade.costs[level(upgrade.id)]
+	for item_id: StringName in cost:
+		storage[item_id] = stored(item_id) - cost[item_id]
+	upgrades[upgrade.id] = level(upgrade.id) + 1
 	return true
 
 

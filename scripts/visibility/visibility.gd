@@ -15,6 +15,21 @@ static func compute(grid: WorldGrid, eye: Vector2, radius: float) -> Dictionary[
 			var cell: Vector2i = origin + Vector2i(x, y)
 			if Vector2(x, y).length() <= radius and _can_see(grid, eye, cell):
 				seen[cell] = true
+	# Contorno: todo bloco encostado em ar visível, inclusive na diagonal.
+	for cell: Vector2i in seen.keys():
+		if grid.get_block(cell) != null:
+			continue
+		for y: int in range(-1, 2):
+			for x: int in range(-1, 2):
+				if grid.get_block(cell + Vector2i(x, y)) != null:
+					seen[cell + Vector2i(x, y)] = true
+	# O que pode ser minerado nunca fica escondido.
+	for y: int in range(-3, 4):
+		for x: int in range(-3, 4):
+			var near: Vector2i = origin + Vector2i(x, y)
+			var aim: Vector2 = Vector2(near * TILE) + Vector2.ONE * TILE / 2.0
+			if BlockTargeting.evaluate(grid, eye, aim) == BlockTargeting.Result.IN_RANGE:
+				seen[near] = true
 	return seen
 
 

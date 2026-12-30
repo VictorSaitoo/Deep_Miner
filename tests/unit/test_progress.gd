@@ -29,6 +29,14 @@ func _init() -> void:
 	progress.deposit(inventory)
 	if not progress.buy(boots) or progress.bank_iron != 1 or progress.buy(boots) or progress.fall_damage(500.0) != 90:
 		failures += 1
+	var lantern: UpgradeDefinition = load("res://resources/upgrades/lantern.tres")
+	var miner: Progress = Progress.new()
+	miner.storage[&"copper"] = 20
+	if miner.can_buy(lantern):
+		failures += 1
+	miner.storage[&"coal"] = 10
+	if not miner.buy(lantern) or miner.stored(&"copper") != 0 or miner.stored(&"coal") != 0 or miner.stat(&"lantern") != 7.0:
+		failures += 1
 	if FallDamage.for_speed(306.0) != 0 or FallDamage.for_speed(500.0) != 120:
 		failures += 1
 	print("progress: %d falha(s)" % failures)

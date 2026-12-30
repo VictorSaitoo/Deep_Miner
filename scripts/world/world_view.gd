@@ -136,6 +136,13 @@ func _spawn(cell: Vector2i, parent: Node2D) -> void:
 	visual.size = Vector2.ONE * (TILE - 1)  # 1 px de fresta separa os blocos
 	visual.color = definition.color
 	body.add_child(visual)
+	if definition.speck_color.a > 0.0:
+		for spot: Vector2 in [Vector2(2, 3), Vector2(8, 2), Vector2(5, 9), Vector2(10, 8)]:
+			var speck: ColorRect = ColorRect.new()
+			speck.position = spot
+			speck.size = Vector2(3, 3)
+			speck.color = definition.speck_color
+			visual.add_child(speck)
 	if occluders:
 		body.add_child(_new_occluder())
 		body.move_child(visual, -1)

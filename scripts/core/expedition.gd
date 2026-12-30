@@ -41,7 +41,7 @@ func _ready() -> void:
 	world.occluders = true
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore", "iron_ore"]:
+	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore"]:
 		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
 	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
 	for cell: Vector2i in cells:
@@ -219,6 +219,16 @@ func _add_cave_wall() -> void:
 	wall.size = Vector2(WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.SURFACE) * TILE
 	wall.color = Color("2e2019")
 	wall.z_index = -10
+	var crystal: Rect2i = WorldGenerator.crystal_area(seed_value)
+	var tint: ColorRect = ColorRect.new()  # ambiente das Cavernas Cristalinas
+	tint.position = Vector2(crystal.position * TILE)
+	tint.size = Vector2(crystal.size * TILE)
+	tint.color = Color("2a2450")
+	tint.z_index = -9
+	tint.light_mask = 3
+	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tint)
+	wall.light_mask = 3  # recebe luz e sombra
 	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wall)
 

@@ -54,3 +54,7 @@ A 1.2.0 não exige mundo infinito. O mapa será ampliado e carregado por chunks 
 ## Gerador v3 (1.2.0-alpha.3)
 
 120×68 tiles; 32 cavernas, 110 veios de cobre e até 60 de ferro, a mesma densidade da v2. Carregamento por chunks conforme a decisão 011.
+
+## Gerador v4
+
+Carvão: 130 veios em terra e pedra. Cavernas Cristalinas: área de 40×34 a partir da linha 24, do lado esquerdo ou direito conforme a seed, com salões e veios de quartzo.

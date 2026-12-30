@@ -7,6 +7,5 @@ script = ExtResource("1")
 id = &"lantern"
 display_name = "Lampião melhor"
 description = "Enxerga mais longe"
-cost_item = &"copper"
-costs = Array[int]([25, 50])
+costs = Array[Dictionary]([{&"copper": 20, &"coal": 10}, {&"iron": 12, &"coal": 20}])
 values = Array[float]([5.0, 7.0, 9.0])

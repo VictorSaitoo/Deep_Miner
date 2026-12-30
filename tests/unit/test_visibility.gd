@@ -20,6 +20,11 @@ func _init() -> void:
 	_check(not seen.has(Vector2i(-8, 0)), "respeita o raio")
 	_check(Visibility.compute(grid, eye, 9.0).has(Vector2i(-8, 0)), "lampião melhor enxerga mais")
 	_check(not seen.has(Vector2i(0, 2)), "não vê sob o chão")
+	var shaft: WorldGrid = WorldGrid.new()
+	for cell: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+		shaft.place(stone, cell)
+	var around: Dictionary[Vector2i, bool] = Visibility.compute(shaft, Vector2(8, 5), 5.0)
+	_check(around.has(Vector2i(-1, 1)) and around.has(Vector2i(1, 1)), "vê os blocos na diagonal")
 	print("visibility: %d falha(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
 

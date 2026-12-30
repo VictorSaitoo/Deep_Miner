@@ -7,6 +7,5 @@ script = ExtResource("1")
 id = &"copper_pickaxe"
 display_name = "Picareta de cobre"
 description = "Minera mais rápido e quebra ferro"
-cost_item = &"copper"
-costs = Array[int]([15])
+costs = Array[Dictionary]([{&"copper": 15}])
 values = Array[float]([4.0, 7.0])

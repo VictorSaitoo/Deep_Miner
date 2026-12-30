@@ -10,7 +10,7 @@ func _init() -> void:
 
 func _run() -> void:
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore", "iron_ore"]:
+	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore"]:
 		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
 	var started: int = Time.get_ticks_usec()
 	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(7)

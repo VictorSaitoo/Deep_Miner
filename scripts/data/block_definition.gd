@@ -9,6 +9,7 @@ extends Resource
 @export var drops: Array[DropEntry] = []
 @export var collision_enabled: bool = true
 @export var color: Color = Color.WHITE  # visual provisório
+@export var speck_color: Color = Color(0, 0, 0, 0)  # pintas do minério
 
 
 ## Lista de problemas; vazia quando a definição é válida.

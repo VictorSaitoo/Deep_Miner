@@ -49,6 +49,7 @@
 - Cristal de Foco e Cristal de Impulso.
 - Upgrade de luvas para transporte/ativação manual de um cristal; sem upgrades de peso.
 - Critério: peso, coleta, armazenamento, morte e buffs validados em conjunto.
+- Estado: parte 1 (região e minério) implementada; faltam consumíveis e luvas.
 
 ### Fase 16 — Complexo Abandonado
 - Região artificial/industrial conectada fisicamente às Cavernas Cristalinas no mesmo mundo.

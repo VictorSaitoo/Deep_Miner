@@ -9,7 +9,7 @@ var _accept: bool = true
 func _init() -> void:
 	for file: String in DirAccess.get_files_at("res://resources/blocks"):
 		var block: BlockDefinition = load("res://resources/blocks/" + file.trim_suffix(".remap"))
-		_check(block.validate([&"copper", &"iron"]).is_empty(), "definição " + file)
+		_check(block.validate(ItemCatalog.ids()).is_empty(), "definição " + file)
 	_definition = (load("res://resources/blocks/dirt.tres") as BlockDefinition).duplicate()
 	var grid: WorldGrid = WorldGrid.new()
 	grid.place(_definition, Vector2i(2, 0))

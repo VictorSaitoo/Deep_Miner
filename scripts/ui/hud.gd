@@ -36,7 +36,7 @@ func setup(inventory: Inventory) -> void:
 	_inventory = inventory
 	var panel: ColorRect = ColorRect.new()
 	panel.position = Vector2(20, 4)
-	panel.size = Vector2(270, 58)
+	panel.size = Vector2(330, 54)
 	panel.color = Color(0, 0, 0, 0.55)
 	add_child(panel)
 	_health.position = Vector2(24, 8)
@@ -87,10 +87,13 @@ func _set_buttons(reset: bool, confirm: bool) -> void:
 
 func refresh(health: int, progress: Progress, depth: int, seed_value: int, hint: String) -> void:
 	_health.size.x = health
-	_info.text = "Mochila: %d/%d   Cobre: %d  Ferro: %d\nBase: %d cobre, %d ferro   Picareta: %d  Botas: %s\nProf.: %d  Recorde: %d  Seed: %d" % [
-		_inventory.current_weight(), progress.capacity(), _inventory.count(&"copper"), _inventory.count(&"iron"),
-		progress.bank, progress.bank_iron, progress.pickaxe_level + 1, "sim" if progress.has_boots else "não",
-		depth, progress.max_depth, seed_value]
+	var carried: Dictionary[StringName, int] = {}
+	for item_id: StringName in ItemCatalog.ids():
+		carried[item_id] = _inventory.count(item_id)
+	_info.text = "Mochila %d/%d: %s\nBase: %s\nPicareta %d  Botas %s  Lampião %d  Prof. %d/%d  Seed %d" % [
+		_inventory.current_weight(), progress.capacity(), ItemCatalog.describe(carried),
+		ItemCatalog.describe(progress.storage), progress.pickaxe_level + 1, "sim" if progress.has_boots else "não",
+		progress.level(&"lantern") + 1, depth, progress.max_depth, seed_value]
 	_hint.text = hint
 
 
@@ -132,6 +135,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _label(at: Vector2, parent: Node = self) -> Label:
 	var label: Label = Label.new()
 	label.position = at
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 9)
 	parent.add_child(label)
 	return label

@@ -63,3 +63,7 @@ Capacidade inicial, níveis de mochila, pesos individuais, duração e intensida
 ## 7. Mochila (1.2.0-alpha.2, valores provisórios)
 
 Cobre pesa 4 e ferro 7. Capacidade 100, ampliável para 150, 225 e 325 por 20, 40 e 80 de cobre da base. Valores nos `.tres` de itens e melhorias.
+
+## 8. Carvão e quartzo (1.2.0-alpha.5, provisório)
+
+Lampião nível 2: 20 cobre e 10 carvão. Nível 3: 12 ferro e 20 carvão. O quartzo das Cavernas Cristalinas ainda não tem uso definido.

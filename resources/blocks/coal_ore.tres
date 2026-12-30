@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BlockDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("2")
+item_id = &"coal"
+min_amount = 1
+max_amount = 2
+
+[resource]
+script = ExtResource("1")
+id = &"coal_ore"
+display_name = "Carvão"
+max_health = 3.0
+drops = Array[ExtResource("2")]([SubResource("drop")])
+color = Color(0.42, 0.42, 0.45, 1)
+speck_color = Color(0.06, 0.06, 0.07, 1)

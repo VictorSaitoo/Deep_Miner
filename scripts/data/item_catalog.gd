@@ -5,6 +5,8 @@ extends RefCounted
 const ALL: Array[ItemDefinition] = [
 	preload("res://resources/items/copper.tres"),
 	preload("res://resources/items/iron.tres"),
+	preload("res://resources/items/coal.tres"),
+	preload("res://resources/items/quartz.tres"),
 ]
 
 
@@ -31,8 +33,9 @@ static func label(item_id: StringName) -> String:
 	return String(item_id)
 
 
-static func describe(amounts: Dictionary[StringName, int]) -> String:
+static func describe(amounts: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for item_id: StringName in ids():
-		parts.append("%d de %s" % [amounts.get(item_id, 0), label(item_id)])
-	return " e ".join(parts)
+		if amounts.get(item_id, 0) > 0:
+			parts.append("%d de %s" % [amounts[item_id], label(item_id)])
+	return "nada" if parts.is_empty() else ", ".join(parts)

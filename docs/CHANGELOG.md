@@ -2,6 +2,20 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.5] — 2026-12-29
+
+### Adicionado
+- Carvão e quartzo; Cavernas Cristalinas (região e minério, ainda sem consumíveis).
+- Custos com vários itens.
+
+### Corrigido
+- Céu escurecia depois de explorado; blocos na diagonal ficavam ocultos.
+- Blocos mais claros e minérios com pintas.
+
+### Provisório
+- Gerador v4. Carvão e quartzo pesam 2. Lampião: 20 cobre + 10 carvão; 12 ferro + 20 carvão.
+- O quartzo ainda não tem uso.
+
 ## [1.2.0-alpha.4] — 2026-12-29
 
 ### Adicionado
