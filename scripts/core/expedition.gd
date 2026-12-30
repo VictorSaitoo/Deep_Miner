@@ -99,6 +99,7 @@ func _ready() -> void:
 	add_child(_fog)
 	_fog.setup(Vector2i(WorldGenerator.WIDTH, WorldGenerator.HEIGHT), WorldGenerator.SURFACE)
 	_fog.radius = progress.stat(&"lantern")
+	_fog.depth = mini(progress.level(&"lantern"), 1)
 	_mining.block_destroyed.connect(_fog.invalidate)
 	_fog.follow(world.grid, _player.position)
 	add_child(_hud)
@@ -152,7 +153,7 @@ func _process(_delta: float) -> void:
 	if progress.max_depth > _saved_depth and _player.is_on_floor():
 		_saved_depth = progress.max_depth
 		_saves.save_progress(progress)
-	var hint: String = "R: resgate (perde metade)"
+	var hint: String = "R: resgate (perde %d%% da carga)" % roundi(progress.stat(&"amulet") * 100.0)
 	if _at_base():
 		hint = "E: loja  N: nova mina"
 	_stats.text = "FPS %d\nchunks %d" % [Engine.get_frames_per_second(), _world.loaded_chunks()]
@@ -215,6 +216,7 @@ func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_mining.tool_level = progress.pickaxe_level
 	inventory.capacity = progress.capacity()
 	_fog.radius = progress.stat(&"lantern")
+	_fog.depth = mini(progress.level(&"lantern"), 1)
 	_fog.invalidate()
 	_apply_zoom()
 	_hud.notify("%s: comprado!" % upgrade.display_name)

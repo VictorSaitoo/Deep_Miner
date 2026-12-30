@@ -10,8 +10,16 @@ func _init() -> void:
 	inventory.capacity = 1000
 	var progress: Progress = Progress.new()
 	inventory.add(&"copper", 31)
-	if progress.apply_defeat(inventory)[&"copper"] != 16 or inventory.count(&"copper") != 15:
+	if progress.apply_defeat(inventory)[&"copper"] != 31 or inventory.count(&"copper") != 0:
 		failures += 1
+	for case: Array in [[1, 24], [2, 16]]:
+		var warded: Progress = Progress.new()
+		warded.upgrades[&"amulet"] = case[0]
+		inventory.add(&"copper", 31)
+		if warded.apply_defeat(inventory)[&"copper"] != case[1]:
+			failures += 1
+		inventory.remove(&"copper", 999)
+	inventory.add(&"copper", 15)
 	progress.deposit(inventory)
 	if not progress.buy(pickaxe) or progress.bank != 0 or progress.damage_per_second() != 7.0:
 		failures += 1

@@ -6,6 +6,7 @@ extends Node2D
 const TILE: int = 16
 
 var radius: float = 5.0  # percepção, em tiles
+var depth: int = 0  # blocos enxergados para dentro das paredes
 var reduced: bool = false  # acessibilidade: escurece menos
 var _size: Vector2i
 var _surface: int
@@ -60,7 +61,7 @@ func follow(grid: WorldGrid, eye: Vector2) -> void:
 		return
 	_last_cell = cell
 	_dirty = false
-	_visible = Visibility.compute(grid, eye, radius)
+	_visible = Visibility.compute(grid, eye, radius, depth)
 	_explored.merge(_visible)
 	_repaint()
 

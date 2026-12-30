@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"amulet"
+display_name = "Amuleto de quartzo"
+description = "Perde menos ao morrer (75%, depois 50%)"
+costs = Array[Dictionary]([{&"quartz": 30}, {&"quartz": 60}])
+values = Array[float]([1.0, 0.75, 0.5])

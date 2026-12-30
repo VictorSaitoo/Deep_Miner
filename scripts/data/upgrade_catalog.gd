@@ -7,6 +7,7 @@ const ALL: Array[UpgradeDefinition] = [
 	preload("res://resources/upgrades/backpack.tres"),
 	preload("res://resources/upgrades/lantern.tres"),
 	preload("res://resources/upgrades/gloves.tres"),
+	preload("res://resources/upgrades/amulet.tres"),
 	preload("res://resources/upgrades/helmet.tres"),
 	preload("res://resources/upgrades/visor.tres"),
 ]

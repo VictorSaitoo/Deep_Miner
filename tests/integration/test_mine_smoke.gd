@@ -37,7 +37,7 @@ func _run() -> void:
 	ok = ok and progress.bank == 5 and progress.pickaxe_level == 1 and not paused
 	inventory.add(&"copper", 4)
 	mine.call("defeat", "Teste")
-	ok = ok and inventory.count(&"copper") == 2 and progress.bank == 5
+	ok = ok and inventory.count(&"copper") == 0 and progress.bank == 5
 	# Sem blocos sob a base, a plataforma segura o jogador.
 	var world: WorldView = mine.get_node("World")
 	for x: int in range(54, 66):

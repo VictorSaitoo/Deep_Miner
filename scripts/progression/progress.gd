@@ -41,11 +41,11 @@ func deposit(inventory: Inventory) -> void:
 		storage[item_id] = stored(item_id) + inventory.remove(item_id, inventory.count(item_id))
 
 
-## Derrota: perde metade de cada item carregado (arredonda contra o jogador).
+## Derrota: perde tudo o que carrega, ou menos com o amuleto (arredonda contra o jogador).
 func apply_defeat(inventory: Inventory) -> Dictionary[StringName, int]:
 	var lost: Dictionary[StringName, int] = {}
 	for item_id: StringName in ItemCatalog.ids():
-		lost[item_id] = inventory.remove(item_id, ceili(inventory.count(item_id) / 2.0))
+		lost[item_id] = inventory.remove(item_id, ceili(inventory.count(item_id) * stat(&"amulet")))
 	return lost
 
 

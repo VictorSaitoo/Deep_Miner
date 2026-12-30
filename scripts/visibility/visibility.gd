@@ -6,7 +6,7 @@ const TILE: int = 16
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 
-static func compute(grid: WorldGrid, eye: Vector2, radius: float) -> Dictionary[Vector2i, bool]:
+static func compute(grid: WorldGrid, eye: Vector2, radius: float, depth: int = 0) -> Dictionary[Vector2i, bool]:
 	var seen: Dictionary[Vector2i, bool] = {}
 	var origin: Vector2i = Vector2i((eye / TILE).floor())
 	var reach: int = ceili(radius)
@@ -23,6 +23,14 @@ static func compute(grid: WorldGrid, eye: Vector2, radius: float) -> Dictionary[
 			for x: int in range(-1, 2):
 				if grid.get_block(cell + Vector2i(x, y)) != null:
 					seen[cell + Vector2i(x, y)] = true
+	# Lampião melhorado: enxerga blocos atrás dos que aparecem (nunca o ar do outro lado).
+	for layer: int in depth:
+		for cell: Vector2i in seen.keys():
+			if grid.get_block(cell) == null:
+				continue
+			for side: Vector2i in SIDES:
+				if grid.get_block(cell + side) != null:
+					seen[cell + side] = true
 	# O que pode ser minerado nunca fica escondido.
 	for y: int in range(-3, 4):
 		for x: int in range(-3, 4):

@@ -5,14 +5,14 @@ extends CanvasLayer
 const HELP: String = """DEEP MINER
 
 Desça, colete cobre e volte à base para protegê-lo.
-Quedas altas machucam. Morrer custa metade do cobre carregado.
+Quedas altas machucam. Morrer custa tudo o que você carrega.
 
 A/D: andar    Espaço: pular    S + Espaço: descer plataforma
 Mouse: mirar    Botão esquerdo: minerar
 Entrar na base deposita e cura. E: loja, N: nova mina
 A mochila tem limite de peso. F: usar cristal (com luvas)\nDinamite: bata para acender e corra.
 O ferro fica no fundo e exige a picareta de cobre.
-R: resgate (perde metade dos minérios)    F3: desempenho    L: clarear
+R: resgate (conta como morte)    F3: desempenho    L: clarear
 
 Esc: continuar / pausar"""
 

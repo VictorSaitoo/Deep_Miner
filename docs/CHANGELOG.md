@@ -2,6 +2,12 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.2.0-alpha.11] — 2026-12-29
+
+### Alterado
+- Morte e resgate perdem 100% da carga; o amuleto de quartzo reduz para 75% e 50% (30 e 60 de quartzo).
+- Lampião melhorado enxerga um bloco para dentro das paredes.
+
 ## [1.2.0-alpha.10] — 2026-12-29
 
 ### Balanceamento (a partir do relatório do autor: 79 de cobre e 3 de ferro em 6:38)
