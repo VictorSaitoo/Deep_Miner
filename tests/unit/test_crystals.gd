@@ -8,6 +8,7 @@ func _init() -> void:
 	var impulse: ConsumableDefinition = ConsumableCatalog.find(&"crystal_impulse")
 	var buffs: CrystalBuffs = CrystalBuffs.new()
 	buffs.activate(impulse)
+	_check(buffs.fall() == 0.5, "amortece a queda sem zerar")
 	buffs.tick(20.0)
 	buffs.activate(impulse)
 	_check(buffs.speed() == impulse.speed_factor and buffs.mining() == 1.0, "não acumula")

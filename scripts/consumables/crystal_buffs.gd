@@ -32,6 +32,10 @@ func mining() -> float:
 	return _product(&"mining_factor")
 
 
+func fall() -> float:
+	return _product(&"fall_factor")
+
+
 func describe() -> String:
 	var parts: PackedStringArray = []
 	for id: StringName in _remaining:

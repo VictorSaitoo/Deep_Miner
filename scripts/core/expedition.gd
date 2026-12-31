@@ -408,7 +408,7 @@ func _at_base() -> bool:
 
 
 func _on_landed(speed: float) -> void:
-	var damage: int = progress.fall_damage(speed)
+	var damage: int = roundi(progress.fall_damage(speed) * _buffs.fall())
 	if damage <= 0:
 		return
 	stats.add("dano.queda", damage)

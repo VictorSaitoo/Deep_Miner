@@ -9,3 +9,4 @@ display_name = "Cristal de Impulso"
 speed_factor = 1.3
 jump_factor = 1.35
 mining_factor = 1.0
+fall_factor = 0.5

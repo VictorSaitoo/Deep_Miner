@@ -126,6 +126,10 @@ func _run() -> void:
 	for x: int in range(10, 17):
 		for y: int in range(40, 45):
 			world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(x, y))
+	# Abre espaço para o jogador, qualquer que seja o terreno da seed.
+	for x: int in range(10, 17):
+		for y: int in range(36, 40):
+			world.remove_block(Vector2i(x, y))
 	world.add_block(load("res://resources/blocks/dynamite.tres"), Vector2i(13, 42))
 	world.add_block(load("res://resources/blocks/copper_ore.tres"), Vector2i(14, 42))
 	player.position = Vector2(216, 40 * 16 - 11)
