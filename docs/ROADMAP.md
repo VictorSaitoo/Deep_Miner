@@ -1,7 +1,8 @@
 # Roadmap — Deep Miner
 
 **Baseline:** 1.1.0 concluída conforme declaração do responsável.
-**Próxima release:** 1.2.0 em planejamento.
+**Linha em validação:** 1.2.0 (documentada até alpha.11; ainda não declarada concluída).
+**Próxima release planejada:** 1.3.0 — Golden, produção na base e perigos ambientais.
 
 ## Concluído
 
@@ -63,6 +64,44 @@
 - Testes de regressão e sessões manuais.
 - Atualização do changelog e documentação.
 - Critério: build e todos os testes aprovados; saves migrados; riscos documentados.
+
+
+## 1.3.0 — Golden, produção e sobrevivência
+
+**Estado:** planejamento aprovado; implementação pendente. Ver `RELEASE_1.3.0_PLAN.md` e decisão 013.
+
+### Fase 1 — Fundação de itens
+- Expandir e validar o `ItemCatalog` existente, com IDs estáveis e categorias.
+- Definir ouro, lingotes, aço e itens necessários às receitas.
+- Validar compatibilidade com saves existentes.
+
+### Fase 2 — Base e produção
+- Armazenamento central como fonte única para as estações.
+- Uma forja inicial e até duas adicionais desbloqueadas por melhorias.
+- Processos temporizados, combustível opcional e estado persistente.
+- Cada forja executa uma receita por vez; sem fila automática.
+
+### Fase 3 — Expansão vertical e Golden
+- Expandir a profundidade máxima e posicionar Golden como região mais profunda.
+- Introduzir ouro e baixa frequência de cristais de buff/dinamites.
+- Preservar determinismo, chunks e acessibilidade.
+
+### Fase 4 — Estruturas e recompensas
+- Estruturas muito raras, com elegibilidade regional.
+- Recompensa principal garantida e extras variáveis.
+- Persistência do saque e validação de acessibilidade.
+
+### Fase 5 — Perigos ambientais
+- Desmoronamentos e terreno instável com telegraph visual/sonoro.
+- Armadilhas adicionais somente se os sistemas prioritários estiverem estáveis.
+
+### Fase 6 — Interface e integração
+- Inventário categorizado, HUD contextual e telas de depósito/forja.
+- Evitar exibir permanentemente todos os recursos no HUD.
+
+### Fase 7 — Balanceamento, auditoria e release
+- Testes de regressão, saves, geração, produção, perigos e desempenho.
+- Build validada e changelog restrito ao que foi entregue.
 
 ## Possíveis expansões futuras (não comprometidas)
 

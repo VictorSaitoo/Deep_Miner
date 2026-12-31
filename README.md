@@ -1,19 +1,19 @@
 # Deep Miner
 
-**Documentação do projeto — baseline 1.1.0; planejamento da 1.2.0**
+**Documentação do projeto — linha 1.2.0 em validação; planejamento aprovado da 1.3.0**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- **Baseline atual:** versão 1.1.0, declarada concluída pelo responsável.
-- **Próxima entrega:** versão 1.2.0 — expansão equilibrada em planejamento.
-- **Foco da 1.2.0:** exploração, progressão, equipamentos e evolução da base.
+- **Linha atual em validação:** versão 1.2.0, documentada até `1.2.0-alpha.11`; ainda não declarada concluída.
+- **Próxima release planejada:** versão 1.3.0 — Golden, produção na base e perigos ambientais.
+- **Foco da 1.3.0:** expansão vertical, ouro para fabricação, até três forjas, estruturas raras e sobrevivência ambiental anunciada.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
 
-A 1.2.0 planeja duas novas áreas subterrâneas com progressão independente entre si, uma mochila limitada por peso, armazenamento automático ao retornar à base, sistema de iluminação por alcance de visão, novos itens de mineração e cristais com efeitos temporários.
+A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático, chunks, iluminação, Cavernas Cristalinas, Complexo Abandonado, cristais e dinamite. A validação final da 1.2.0 continua pendente. A 1.3.0 está planejada para expandir a mina até Golden e introduzir produção temporizada na base, estruturas raras e perigos ambientais anunciados.
 
 ## Como rodar
 
@@ -52,10 +52,11 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 | [ROADMAP.md](docs/ROADMAP.md) | Fases e critérios de conclusão |
 | [PRE_EXPANSION_AUDIT.md](docs/PRE_EXPANSION_AUDIT.md) | Auditoria técnica anterior à expansão |
 | [RELEASE_1.1.0_PLAN.md](docs/RELEASE_1.1.0_PLAN.md) | Histórico do planejamento da 1.1.0 |
-| [RELEASE_1.2.0_PLAN.md](docs/RELEASE_1.2.0_PLAN.md) | Plano atual da expansão 1.2.0 |
+| [RELEASE_1.2.0_PLAN.md](docs/RELEASE_1.2.0_PLAN.md) | Plano histórico da expansão 1.2.0 |
+| [RELEASE_1.3.0_PLAN.md](docs/RELEASE_1.3.0_PLAN.md) | Plano aprovado da próxima release |
 | [PRE_RELEASE_AUDIT_1.2.0.md](docs/PRE_RELEASE_AUDIT_1.2.0.md) | Verificações técnicas antes da 1.2.0 |
 | [CHANGELOG.md](docs/CHANGELOG.md) | Histórico de versões |
-| [decisions/](docs/decisions/) | Decisões de projeto e ADRs |
+| [decisions/](docs/decisions/) | Decisões de projeto e ADRs, incluindo a direção da 1.3.0 |
 
 ## Princípios de desenvolvimento
 
@@ -73,5 +74,6 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 - `1.0.0`: baseline/MVP integrado, conforme declaração do responsável.
 - `1.0.1`: estabilização.
 - `1.1.0`: ferro, ferramentas, botas, loja e estabilização do save, conforme documentação da release.
-- `1.2.0`: expansão planejada; **não implementada nem concluída**.
+- `1.2.0`: linha de alphas em validação; não declarada concluída.
+- `1.3.0`: planejamento aprovado; implementação pendente.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR para mudanças incompatíveis relevantes.
