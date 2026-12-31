@@ -13,6 +13,13 @@ func _init() -> void:
 	stats.end_trip("retorno", 40, 100)
 	stats.end_trip("retorno", 40, 100)
 	_check(stats.trips.size() == 1 and stats.trips[0]["prof"] == 10 and stats.trips[0]["volta"] == 3, "expedição")
+	stats.tick(1.0, 0, "mina", false)
+	stats.end_trip("retorno", 0, 100)
+	_check(stats.trips.size() == 1, "passeio não conta")
+	stats.tick(1.0, 0, "mina", false)
+	stats.end_trip("retorno", 12, 100)
+	_check(stats.trips.pop_back()["carga"] == 12, "montanha com carga conta")
+	stats.play_time -= 2.0
 	stats.add("mortes.Queda fatal")
 	stats.bought(&"boots", 1)
 	_check(stats.upgrades[0]["tempo"] == 9 and stats.upgrades[0]["mortes"] == 1, "melhoria")

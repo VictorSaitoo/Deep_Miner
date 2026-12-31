@@ -2,6 +2,20 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.3.0-alpha.2] — 2026-12-31
+
+### Adicionado
+- Registro do caminho de cada expedição: por onde passou e quando, o que cavou, danos, onde terminou e o terreno na saída. Fica em `save_caminhos.jsonl` (últimas 200), só no computador, e é zerado com "Apagar progresso" (sobra uma cópia `.before-reset`).
+- **Esc → Ver caminhos** abre uma página no navegador, sem internet: mapa dos lugares mais usados, comparação de duas expedições e tabela. Dá para juntar o arquivo de outra pessoa.
+- O relatório copiado ganhou uma linha por caminho: distância, lateral, % repetido, % da volta pelo mesmo caminho e tempo parado.
+
+### Corrigido
+- A profundidade (inventário, F3, recorde e estatísticas) mostrava um bloco a menos com o jogador parado no chão.
+- Voltar das montanhas com carga passa a contar como expedição; antes a profundidade 0 a descartava.
+
+### Atenção
+- Ao exportar o jogo, inclua `*.html` nos recursos: a página usa `assets/reports/caminhos.html`.
+
 ## [1.3.0-alpha.1] — 2026-12-30
 
 ### Adicionado

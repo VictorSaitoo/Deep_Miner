@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal reset_confirmed
 signal export_requested
+signal paths_requested
 
 const KEYS: Array[Array] = [
 	["A / D", "andar"], ["Espaço", "pular"], ["S + Espaço", "descer da plataforma"],
@@ -125,6 +126,17 @@ func show_exported(path: String) -> void:
 	body.add_child(_buttons([["Continuar (Esc)", toggle_help]]))
 
 
+func show_paths(path: String, trips: int) -> void:
+	var body: VBoxContainer = _open_screen("CAMINHOS", UiStyle.ACCENT)
+	body.add_child(_paragraph("O mapa de %d expedições foi aberto no navegador.\n\nTambém salvo em:" % trips if trips > 0
+		else "Nenhuma expedição registrada ainda. Saia da base, explore e volte!", 320))
+	if trips > 0:
+		var file: Label = _paragraph(path, 320)
+		file.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		body.add_child(file)
+	body.add_child(_buttons([["Continuar (Esc)", toggle_help]]))
+
+
 func _show_help() -> void:
 	var body: VBoxContainer = _open_screen("DEEP MINER", UiStyle.ACCENT)
 	var columns: HBoxContainer = HBoxContainer.new()
@@ -147,13 +159,13 @@ func _show_help() -> void:
 	side.add_child(_slider("Efeitos", _settings.effects_volume, _settings.set_effects_volume))
 	side.add_child(_slider("Ambiente", _settings.ambient_volume, _settings.set_ambient_volume))
 	columns.add_child(side)
-	body.add_child(_buttons([["Continuar", toggle_help], ["Copiar estatísticas", export_requested.emit], ["Apagar progresso", _ask_reset]]))
+	body.add_child(_buttons([["Continuar", toggle_help], ["Copiar estatísticas", export_requested.emit], ["Ver caminhos", paths_requested.emit], ["Apagar progresso", _ask_reset]]))
 
 
 # Apagar exige um segundo clique.
 func _ask_reset() -> void:
 	var body: VBoxContainer = _open_screen("APAGAR TUDO?", UiStyle.BAD)
-	body.add_child(_paragraph("Itens da base, melhorias, estatísticas e recorde serão zerados.", 280))
+	body.add_child(_paragraph("Itens da base, melhorias, estatísticas, caminhos e recorde serão zerados.", 280))
 	body.add_child(_buttons([["Cancelar", _show_help], ["Sim, apagar tudo", reset_confirmed.emit]]))
 
 

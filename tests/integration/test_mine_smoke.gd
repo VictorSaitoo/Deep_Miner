@@ -54,6 +54,16 @@ func _run() -> void:
 	for i: int in 30:
 		await physics_frame
 	ok = ok and player.is_on_floor() and player.position.y < 120.0
+	# Em pé, 12 blocos abaixo da superfície, a profundidade é 12.
+	var depth_ok: bool = int(mine.call("_depth")) == 0
+	player.position = Vector2(960, 20 * 16 - 12)
+	world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(59, 20))
+	world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(60, 20))
+	for i: int in 30:
+		await physics_frame
+	depth_ok = depth_ok and player.is_on_floor() and int(mine.call("_depth")) == 12
+	print("profundidade: %s" % ("ok" if depth_ok else "FALHOU"))
+	ok = ok and depth_ok
 	# Queda de 10 tiles mata com vida cheia.
 	inventory.add(&"copper", 6)
 	player.position = Vector2(960, -43)
@@ -166,7 +176,8 @@ func _run() -> void:
 	var extras: bool = green and not world.grass.has(tuft) and muted and GameSettings.new("user://smoke_save_settings.cfg").effects_volume == 0.0
 	print("grama e volume: %s" % ("ok" if extras else "FALHOU"))
 	ok = ok and extras
-	for suffix: String in ["_stats.json", "_stats.json.before-reset", "_settings.cfg"]:
+	mine.free()  # ao sair, a cena ainda grava estatísticas
+	for suffix: String in ["_stats.json", "_stats.json.before-reset", "_caminhos.jsonl", "_caminhos.jsonl.before-reset", "_settings.cfg"]:
 		DirAccess.remove_absolute("user://smoke_save" + suffix)
 	for suffix: String in ["", ".bak", ".before-reset"]:
 		DirAccess.remove_absolute("user://smoke_save.json" + suffix)

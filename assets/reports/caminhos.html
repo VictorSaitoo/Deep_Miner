@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Miner: caminhos</title>
+<style>
+:root { color-scheme: light; --page:#f6f6f6; --surface:#fff; --rock:#dcdcdc; --sky:#fff; --line:#d8d8d8; --text:#191919; --muted:#666;
+  --a:#257de0; --b:#f47230; --bad:#c62828; --h1:#9dc8f7; --h2:#6aabf1; --h3:#338ced; --h4:#1b64be; --h5:#0e3d7e; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#111; --surface:#191919; --rock:#333; --sky:#191919; --line:#3a3a3a; --text:#efefef; --muted:#a5a5a5;
+  --a:#338ced; --b:#e76624; --bad:#ff7b7b; --h1:#0f4a96; --h2:#1b64be; --h3:#338ced; --h4:#84b9f3; --h5:#cce3fd; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
+main { max-width:1240px; margin:auto; padding:20px 16px 48px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:17px; margin:0 0 2px; }
+p { margin:0 0 10px; color:var(--muted); }
+.filters { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:14px 0; }
+label { display:grid; gap:3px; font-size:13px; color:var(--muted); }
+select, input { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:5px 8px; max-width:100%; }
+section { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:16px; min-width:0; }
+canvas { display:block; width:100%; height:auto; }
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; }
+.pair select { width:100%; }
+.key { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; color:var(--muted); margin-top:8px; }
+.key i { display:inline-block; width:14px; height:10px; margin-right:5px; border-radius:2px; }
+.key svg { width:26px; height:10px; margin-right:5px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+th, td { padding:5px 9px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { color:var(--muted); font-weight:500; } th:first-child, td:first-child, .l { text-align:left; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+#tip { position:fixed; pointer-events:none; background:var(--text); color:var(--surface); font-size:13px; padding:5px 8px; border-radius:6px; display:none; max-width:260px; z-index:2; white-space:pre-line; }
+</style>
+</head>
+<body>
+<main>
+<h1>Caminhos na mina</h1>
+<p id="count"></p>
+<div class="filters">
+  <label>Jogador<select id="fPlayer"></select></label>
+  <label>Versão<select id="fVersion"></select></label>
+  <label>Resultado<select id="fEnd"></select></label>
+  <label>Juntar o arquivo de outra pessoa (save_caminhos.jsonl)<input id="file" type="file" accept=".jsonl,.json,.txt" multiple></label>
+</div>
+<section>
+  <h2>Por onde se passa mais</h2>
+  <p>Todas as expedições do filtro, uma sobre a outra. Cada mina é diferente: vale para a posição em relação à base, não para um túnel específico.</p>
+  <canvas id="heat"></canvas>
+  <div class="key" id="heatKey"></div>
+</section>
+<section>
+  <h2>Comparar duas expedições</h2>
+  <p>Linha cheia é a ida até o ponto mais fundo (ou o mais distante, se não desceu); tracejada é a volta.</p>
+  <div class="pair">
+    <div><label><span><span class="dot" style="background:var(--a)"></span>Expedição A</span><select id="selA"></select></label><canvas id="mapA"></canvas></div>
+    <div><label><span><span class="dot" style="background:var(--b)"></span>Expedição B</span><select id="selB"></select></label><canvas id="mapB"></canvas></div>
+  </div>
+  <div class="key"><span><i style="background:var(--rock)"></i>Terreno na saída</span><span><i style="border:1px solid var(--muted)"></i>Já aberto</span>
+    <span><i style="background:var(--a);opacity:.4"></i><i style="background:var(--b);opacity:.4"></i>Cavado nesta expedição</span>
+    <span><b style="color:var(--bad)">✕</b> Fim por derrota</span><span><b style="color:var(--bad)">▼</b> Dano</span><span><b>■</b> Base</span></div>
+  <div class="scroll" style="margin-top:12px"><table id="diff"></table></div>
+</section>
+<section>
+  <h2>Todas as expedições do filtro</h2>
+  <div class="scroll"><table id="all"></table></div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+"use strict";
+let trips = /*DADOS*/[];
+trips.forEach(t => t.jogador = "Este computador");
+const $ = id => document.getElementById(id), TOP = 8; // linhas de céu desenhadas acima do mapa
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const time = s => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+const ENDS = {retorno: "Voltou", derrota: "Morreu ou pediu resgate", interrompida: "Jogo fechado"};
+const ROWS = [
+  ["Duração", t => time(t.resumo.duracao)], ["Profundidade", t => t.resumo.prof],
+  ["Distância (blocos)", t => t.resumo.distancia],
+  ["Lado mais distante", t => t.resumo.lateral === 0 ? "0" : `${Math.abs(t.resumo.lateral)} ${t.resumo.lateral < 0 ? "à esquerda" : "à direita"}`],
+  ["Caminho repetido", t => t.resumo.repetido + "%"], ["Volta pelo mesmo caminho", t => t.resumo.mesma_volta + "%"],
+  ["Parado", t => time(t.resumo.parado)], ["Blocos cavados", t => t.resumo.cavados],
+  ["Carga", t => `${t.carga}/${t.capacidade}`], ["Fim", t => t.causa || ENDS[t.fim] || t.fim]];
+
+const name = t => `${t.quando.slice(8, 10)}/${t.quando.slice(5, 7)} ${t.quando.slice(11, 16)}, prof. ${t.resumo.prof}, ${ENDS[t.fim] || t.fim}, seed ${t.seed}` + (t.jogador === "Este computador" ? "" : `, ${t.jogador}`);
+function options(select, items, keep) {
+  select.replaceChildren(...items.map(([value, text]) => new Option(text, value)));
+  if (items.some(i => String(i[0]) === keep)) select.value = keep;
+}
+function filtered() {
+  return trips.filter(t => (!$("fPlayer").value || t.jogador === $("fPlayer").value) && (!$("fVersion").value || t.versao === $("fVersion").value) && (!$("fEnd").value || t.fim === $("fEnd").value));
+}
+function setup(canvas, w, h) {
+  const scale = Math.max(4, Math.round(canvas.clientWidth * devicePixelRatio / w));
+  canvas.width = w * scale; canvas.height = (h + TOP) * scale;
+  const c = canvas.getContext("2d");
+  c.setTransform(scale, 0, 0, scale, 0, TOP * scale);
+  c.fillStyle = css("--sky"); c.fillRect(0, -TOP, w, h + TOP);
+  return c;
+}
+function ruler(c, w, h, surface) {
+  c.fillStyle = css("--muted"); c.strokeStyle = css("--line"); c.lineWidth = .1;
+  const size = Math.max(1.6, 11 * w / c.canvas.clientWidth); c.font = `${size}px system-ui`; c.textBaseline = "bottom";
+  for (let d = 0; surface + d <= h; d += 20) {
+    c.beginPath(); c.moveTo(0, surface + d); c.lineTo(w, surface + d); c.stroke();
+    c.fillText(d === 0 ? "superfície" : `${d} de profundidade`, .5, surface + d - .1);
+  }
+}
+function base(c, t) { c.fillStyle = css("--text"); c.fillRect(t.base - 1, t.superficie - 1.6, 2, 1.6); }
+
+function drawHeat(list) {
+  const canvas = $("heat"), w = list[0]?.largura || 120, h = list[0]?.altura || 68, c = setup(canvas, w, h);
+  const cells = new Map();
+  for (const t of list) {
+    const seen = new Set(), p = t.passos;
+    for (let i = 0; i < p.length; i += 3) {
+      const key = p[i] + "," + p[i + 1], cell = cells.get(key) || {trips: 0, time: 0};
+      cell.time += ((i + 5 < p.length ? p[i + 5] : t.resumo.duracao * 10) - p[i + 2]) / 10;
+      if (!seen.has(key)) { cell.trips++; seen.add(key); }
+      cells.set(key, cell);
+    }
+  }
+  const max = Math.max(1, ...[...cells.values()].map(v => v.trips)), steps = Math.min(5, max);
+  const level = n => Math.min(steps, Math.ceil(n / max * steps));
+  const color = l => css("--h" + (steps === 1 ? 3 : Math.round(1 + (l - 1) * 4 / (steps - 1))));
+  const colors = Array.from({length: steps}, (_, i) => color(i + 1));
+  for (const [key, v] of cells) { const [x, y] = key.split(",").map(Number); c.fillStyle = colors[level(v.trips) - 1]; c.fillRect(x, y, 1, 1); }
+  if (list[0]) { ruler(c, w, h, list[0].superficie); base(c, list[0]); }
+  $("heatKey").replaceChildren(...colors.map((col, i) => {
+    const span = document.createElement("span"), box = document.createElement("i"); box.style.background = col;
+    const from = Math.floor(i * max / steps) + 1, to = Math.floor((i + 1) * max / steps);
+    span.append(box, from >= to ? `${to} ${to === 1 ? "expedição" : "expedições"}` : `${from} a ${to} expedições`); return span; }));
+  hover(canvas, w, h, (x, y) => { const v = cells.get(x + "," + y);
+    return v && `${place(list[0], x, y)}\n${v.trips} de ${list.length} expedições\n${v.time.toFixed(1)} s no total`; });
+}
+const place = (t, x, y) => { const d = y - t.superficie + 1, s = x - t.base;
+  return `${d > 0 ? "Profundidade " + d : d === 0 ? "Superfície" : -d + " acima do chão"}, ${s === 0 ? "sob a base" : Math.abs(s) + (s < 0 ? " à esquerda" : " à direita")}`; };
+
+function drawTrip(canvas, t, color) {
+  if (!t) { setup(canvas, 120, 68); canvas.onmousemove = null; return; }
+  const w = t.largura, h = t.altura, c = setup(canvas, w, h), p = t.passos, ink = css(color);
+  const bits = Uint8Array.from(atob(t.terreno), ch => ch.charCodeAt(0));
+  c.fillStyle = css("--rock");
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (bits[i >> 3] >> (i & 7) & 1) c.fillRect(x, y, 1.03, 1.03); }
+  for (const [x, y] of t.cavados) { c.fillStyle = css("--sky"); c.fillRect(x, y, 1, 1); c.globalAlpha = .4; c.fillStyle = ink; c.fillRect(x, y, 1, 1); c.globalAlpha = 1; }
+  ruler(c, w, h, t.superficie); base(c, t);
+  const line = (from, to, dash) => { c.beginPath(); c.setLineDash(dash); c.lineWidth = .45; c.strokeStyle = ink; c.lineJoin = "round";
+    for (let i = from; i <= to; i++) c[i === from ? "moveTo" : "lineTo"](p[i * 3] + .5, p[i * 3 + 1] + .5); c.stroke(); c.setLineDash([]); };
+  const last = p.length / 3 - 1;
+  line(0, t.resumo.fundo, []); line(t.resumo.fundo, last, [1, .7]);
+  c.fillStyle = c.strokeStyle = css("--bad");
+  for (const [x, y, , kind] of t.eventos) if (kind !== "cheia") { c.beginPath(); c.moveTo(x - .6, y - .4); c.lineTo(x + 1.6, y - .4); c.lineTo(x + .5, y + 1.3); c.fill(); }
+  if (t.fim === "derrota") { const x = p[last * 3] + .5, y = p[last * 3 + 1] + .5; c.lineWidth = .6; c.beginPath(); c.moveTo(x - 1.6, y - 1.6); c.lineTo(x + 1.6, y + 1.6); c.moveTo(x + 1.6, y - 1.6); c.lineTo(x - 1.6, y + 1.6); c.stroke(); }
+  hover(canvas, w, h, (x, y) => {
+    const out = [place(t, x, y)], times = [];
+    for (let i = 0; i < p.length; i += 3) if (p[i] === x && p[i + 1] === y) times.push(time(p[i + 2] / 10));
+    if (times.length) out.push(`Passou ${times.length}x, em ${times.slice(0, 4).join(", ")}${times.length > 4 ? "…" : ""}`);
+    for (const d of t.cavados) if (d[0] === x && d[1] === y) out.push(`${d[3] === "explosao" ? "Explodiu" : "Cavou"} em ${time(d[2] / 10)}`);
+    for (const e of t.eventos) if (Math.abs(e[0] - x) < 2 && Math.abs(e[1] - y) < 2) out.push(e[3] === "cheia" ? `Mochila cheia em ${time(e[2] / 10)}` : `Dano de ${e[3] === "queda" ? "queda" : "explosão"}: ${e[4]}`);
+    return out.length > 1 && out.join("\n"); });
+}
+function hover(canvas, w, h, describe) {
+  canvas.onmousemove = e => { const r = canvas.getBoundingClientRect(), tip = $("tip");
+    const text = describe(Math.floor((e.clientX - r.left) / r.width * w), Math.floor((e.clientY - r.top) / r.height * (h + TOP)) - TOP);
+    tip.style.display = text ? "block" : "none"; if (!text) return;
+    tip.textContent = text; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px"; };
+  canvas.onmouseleave = () => $("tip").style.display = "none";
+}
+function row(tag, values) { const tr = document.createElement("tr"); for (const v of values) { const td = document.createElement(tag); td.textContent = v; tr.append(td); } return tr; }
+
+function draw() {
+  const list = filtered(), a = trips[$("selA").value], b = trips[$("selB").value];
+  $("count").textContent = `${list.length} de ${trips.length} expedições. Passe o mouse nos mapas para ver os detalhes.`;
+  drawHeat(list); drawTrip($("mapA"), a, "--a"); drawTrip($("mapB"), b, "--b");
+  $("diff").replaceChildren(row("th", ["", "A", "B"]), ...ROWS.map(([n, f]) => row("td", [n, a ? f(a) : "", b ? f(b) : ""])));
+  $("all").replaceChildren(row("th", ["Expedição", "Versão", ...ROWS.map(r => r[0])]), ...[...list].reverse().map(t => row("td", [name(t), t.versao, ...ROWS.map(r => r[1](t))])));
+}
+function refresh() {
+  const unique = key => [...new Set(trips.map(t => t[key]))];
+  options($("fPlayer"), [["", "Todos"], ...unique("jogador").map(v => [v, v])], $("fPlayer").value);
+  options($("fVersion"), [["", "Todas"], ...unique("versao").map(v => [v, v])], $("fVersion").value);
+  options($("fEnd"), [["", "Todos"], ...unique("fim").map(v => [v, ENDS[v] || v])], $("fEnd").value);
+  pick();
+}
+function pick() {
+  const items = filtered().map(t => [trips.indexOf(t), name(t)]).reverse(), a = $("selA").value, b = $("selB").value;
+  options($("selA"), items, a); options($("selB"), items, b);
+  if (items.length > 1 && $("selA").value === $("selB").value) $("selB").value = items.find(i => String(i[0]) !== $("selA").value)[0];
+  draw();
+}
+for (const id of ["fPlayer", "fVersion", "fEnd"]) $(id).onchange = pick;
+for (const id of ["selA", "selB"]) $(id).onchange = draw;
+$("file").onchange = async e => {
+  for (const file of e.target.files) for (const line of (await file.text()).split("\n")) {
+    try { const t = JSON.parse(line); if (Array.isArray(t.passos) && t.resumo) trips.push({...t, jogador: file.name}); } catch { /* linha vazia ou estragada */ }
+  }
+  e.target.value = ""; refresh();
+};
+let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+refresh();
+</script>
+</body>
+</html>

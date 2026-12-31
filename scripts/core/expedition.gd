@@ -30,6 +30,7 @@ var _fog: FogOfWar = FogOfWar.new()
 var _buffs: CrystalBuffs = CrystalBuffs.new()
 var _explosives: Explosives = Explosives.new()
 var stats: GameStats
+var paths: PathLog
 var _stats_timer: float = 0.0
 var _fps_timer: float = -3.0  # ignora o carregamento
 var _refused_at: int = -10000
@@ -76,6 +77,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_view)
 	_apply_view()
 	stats = GameStats.load_from(_stats_path())
+	paths = PathLog.new(_paths_path())
 	if stats.play_time == 0.0 and not progress.upgrades.is_empty():
 		stats.partial = true
 	stats.add("minas_geradas")
@@ -103,7 +105,9 @@ func _ready() -> void:
 	_mining.item_collected.connect(func(id: StringName, amount: int) -> void:
 		_hud.notify("+%d de %s" % [amount, ItemCatalog.label(id)]))
 	_mining.dynamite_struck.connect(_light_fuse)
-	_mining.block_mined.connect(func(id: StringName) -> void: stats.add("blocos." + id))
+	_mining.block_mined.connect(func(id: StringName, cell: Vector2i) -> void:
+		stats.add("blocos." + id)
+		paths.dig(cell, id))
 	_mining.item_collected.connect(func(id: StringName, amount: int) -> void: stats.add("coletado." + id, amount))
 	_mining.cargo_refused.connect(_count_refusal)
 	add_child(_mining)
@@ -131,6 +135,7 @@ func _ready() -> void:
 	_panel.purchased.connect(_on_purchased)
 	_panel.crystal_requested.connect(_take_crystal)
 	_hud.export_requested.connect(_export_stats)
+	_hud.paths_requested.connect(_open_paths)
 	if _saves.message != "":
 		_hud.notify(_saves.message)
 	if show_help and not _help_shown:
@@ -143,6 +148,9 @@ func _physics_process(delta: float) -> void:
 	_buffs.tick(delta)  # pausa junto com o jogo
 	_tick_explosives(delta)
 	stats.tick(delta, _depth(), _region(), _at_base())
+	if not paths.active() and not _at_base():
+		paths.start(_path_context())
+	paths.tick(delta, _player_cell(), _player.velocity.length_squared() < 1.0 and not Input.is_action_pressed("mine"))
 	_stats_timer += delta
 	_fps_timer += delta
 	if _fps_timer >= 1.0:
@@ -164,7 +172,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	var depth: int = maxi(floori((_player.position.y + 11.0) / TILE) - WorldGenerator.SURFACE, 0)
+	var depth: int = _depth()
 	progress.max_depth = maxi(progress.max_depth, depth)
 	# Grava o recorde em terra firme, para não perdê-lo num fechamento abrupto.
 	if progress.max_depth > _saved_depth and _player.is_on_floor():
@@ -184,6 +192,7 @@ func _view_center() -> Vector2:
 
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
+	paths.finish("interrompida", "Jogo fechado", inventory.current_weight(), inventory.capacity)
 	stats.save(_stats_path())
 	if _at_base():
 		_store_crystal()  # fechar o jogo na base não perde o cristal
@@ -240,6 +249,7 @@ func reset_progress() -> void:
 	if FileAccess.file_exists(_stats_path()):
 		DirAccess.copy_absolute(_stats_path(), _stats_path() + ".before-reset")
 	stats = GameStats.new()
+	paths.reset()
 	stats.save(_stats_path())
 	_saved_depth = 0
 	inventory = Inventory.new()
@@ -255,8 +265,46 @@ func _stats_path() -> String:
 	return save_path.get_basename() + "_stats.json"
 
 
+func _paths_path() -> String:
+	return save_path.get_basename() + "_caminhos.jsonl"
+
+
+func _player_cell() -> Vector2i:
+	return Vector2i((_player.position / TILE).floor())
+
+
+# Retrato da mina na saída: o terreno (1 bit por célula) já inclui os túneis das saídas anteriores.
+func _path_context() -> Dictionary:
+	var solid: PackedByteArray = PackedByteArray()
+	solid.resize(WorldGenerator.WIDTH * WorldGenerator.HEIGHT / 8)
+	for y: int in WorldGenerator.HEIGHT:
+		for x: int in WorldGenerator.WIDTH:
+			if _world.grid.get_block(Vector2i(x, y)) != null:
+				var bit: int = y * WorldGenerator.WIDTH + x
+				solid[bit / 8] |= 1 << (bit % 8)
+	var levels: Dictionary = {}
+	for id: StringName in progress.upgrades:
+		levels[String(id)] = progress.upgrades[id]
+	var areas: Dictionary = {}
+	for entry: Array in [["cavernas", WorldGenerator.crystal_area(seed_value)], ["complexo", WorldGenerator.complex_area(seed_value)]]:
+		var area: Rect2i = entry[1]
+		areas[entry[0]] = [area.position.x, area.position.y, area.size.x, area.size.y]
+	return {"versao": str(ProjectSettings.get_setting("application/config/version")), "gerador": WorldGenerator.VERSION,
+		"seed": seed_value, "largura": WorldGenerator.WIDTH, "altura": WorldGenerator.HEIGHT, "superficie": WorldGenerator.SURFACE,
+		"base": int(SPAWN.x) / TILE, "terreno": Marshalls.raw_to_base64(solid), "areas": areas, "melhorias": levels}
+
+
+func _open_paths() -> void:
+	var path: String = "user://caminhos.html"
+	var count: int = paths.trips.size() if paths.write_page(path) else 0
+	_hud.show_paths(ProjectSettings.globalize_path(path), count)
+	if count > 0 and DisplayServer.get_name() != "headless":
+		OS.shell_open(ProjectSettings.globalize_path(path))
+
+
+# Pela célula do corpo: os pés ficam uma fração acima do chão e contariam um bloco a menos.
 func _depth() -> int:
-	return maxi(floori((_player.position.y + 11.0) / TILE) - WorldGenerator.SURFACE, 0)
+	return maxi(_player_cell().y - WorldGenerator.SURFACE + 1, 0)
 
 
 func _region() -> String:
@@ -283,11 +331,12 @@ func _count_refusal() -> void:
 	var now: int = Time.get_ticks_msec()
 	if now - _refused_at > 1000:
 		stats.add("mochila_cheia")
+		paths.event("cheia")
 	_refused_at = now
 
 
 func _export_stats() -> void:
-	var text: String = stats.report(str(ProjectSettings.get_setting("application/config/version")))
+	var text: String = stats.report(str(ProjectSettings.get_setting("application/config/version"))) + "\n" + paths.report()
 	DisplayServer.clipboard_set(text)
 	var path: String = "user://estatisticas.txt"
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
@@ -352,6 +401,7 @@ func _explode(center: Vector2i) -> void:
 			_explosives.ignite(cell, Explosives.CHAIN_FUSE)
 		elif not definition.blast_proof:
 			stats.add("blocos_explodidos")
+			paths.dig(cell, &"explosao")
 			_world.remove_block(cell)
 	_fog.invalidate()
 	var middle: Vector2 = Vector2(center * TILE) + Vector2.ONE * TILE / 2.0
@@ -359,6 +409,7 @@ func _explode(center: Vector2i) -> void:
 	var damage: int = roundi(Explosives.damage_at(_player.position.distance_to(middle) / TILE) * progress.stat(&"helmet"))
 	if damage > 0:
 		stats.add("dano.explosao", damage)
+		paths.event("explosao", damage)
 		health -= damage
 		_hud.notify("Explosão: -%d de vida" % damage)
 		if health <= 0:
@@ -414,6 +465,7 @@ func return_to_base() -> void:
 	if inventory.current_weight() > 0:
 		_audio.play(&"deposit")
 	stats.end_trip("retorno", inventory.current_weight(), inventory.capacity)
+	paths.finish("retorno", "", inventory.current_weight(), inventory.capacity)
 	for item_id: StringName in ItemCatalog.ids():
 		if inventory.count(item_id) > 0:
 			stats.add("depositado." + item_id, inventory.count(item_id))
@@ -428,6 +480,7 @@ func defeat(reason: String) -> void:
 	_audio.play(&"death")
 	stats.add("mortes." + reason)
 	stats.end_trip("derrota", inventory.current_weight(), inventory.capacity)
+	paths.finish("derrota", reason, inventory.current_weight(), inventory.capacity)
 	var lost: Dictionary[StringName, int] = progress.apply_defeat(inventory)
 	for item_id: StringName in lost:
 		if lost[item_id] > 0:
@@ -455,6 +508,7 @@ func _on_landed(speed: float) -> void:
 		return
 	_audio.play(&"hurt")
 	stats.add("dano.queda", damage)
+	paths.event("queda", damage)
 	health -= damage
 	_hud.notify("Queda: -%d de vida" % damage)
 	if health <= 0:

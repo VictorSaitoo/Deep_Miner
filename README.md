@@ -6,7 +6,7 @@ Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. 
 
 ## Estado do projeto
 
-- **Linha atual em validação:** 1.3.0 (`1.3.0-alpha.1`) — HUD, arte e som.
+- **Linha atual em validação:** 1.3.0 (`1.3.0-alpha.2`) — HUD, arte e som.
 - **Última concluída:** 1.2.0.
 - **Depois:** 1.4.0 — Golden, ouro para fabricação, até três forjas, estruturas raras e perigos anunciados.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
@@ -38,6 +38,7 @@ godot --headless --script res://tests/unit/test_visibility.gd
 godot --headless --script res://tests/unit/test_crystals.gd
 godot --headless --script res://tests/unit/test_explosives.gd
 godot --headless --script res://tests/unit/test_stats.gd
+godot --headless --script res://tests/unit/test_path_log.gd
 godot --headless --script res://tests/unit/test_presentation.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
