@@ -50,16 +50,11 @@ Regras:
 - Não podem atrapalhar a base nem bloquear a descida.
 - Hoje tudo acima da superfície é tratado como céu e fica sempre visível. O interior das montanhas precisa de regra própria.
 
-Pendente:
+Aprovado:
 
-| Tema | Opções | Consequência |
-|---|---|---|
-| Altura | Até 6 blocos | Cabe nas 8 linhas atuais acima da superfície; menor mudança |
-| | Mais alta | Exige blocos acima da linha 0 ou deslocar a geração; também aumenta o céu necessário |
-| Interior | Oculto como o subsolo | Mantém o mistério; precisa mudar a regra do céu |
-| | Sempre visível | Simples, mas mostra o que há dentro |
-| Conteúdo | Só terra e pedra | Cenário, sem mexer no balanceamento |
-| | Com minérios | Vira fonte fácil de recursos perto da base |
+- Altura de até 6 blocos.
+- Interior oculto, como o subsolo; o contorno externo aparece contra o céu.
+- Terra e pedra, com um pouco de carvão. Quantidade a definir em teste, sem virar fonte fácil ao lado da base.
 
 ## 3. Fora do escopo
 Forjas, Golden, estruturas, perigos ambientais, elevador, itens novos e mudanças de balanceamento. Correções de bugs continuam permitidas.
@@ -72,7 +67,7 @@ Forjas, Golden, estruturas, perigos ambientais, elevador, itens novos e mudança
 - A névoa e a mira continuam sem revelar o que não está visível.
 
 ## 5. Etapas
-1. Fechar câmera e montanhas (seção 7).
+1. Definições fechadas (seção 7).
 2. Câmera para várias resoluções.
 3. HUD, inventário e loja.
 4. Grama e montanhas (gerador e testes).
@@ -85,6 +80,7 @@ Forjas, Golden, estruturas, perigos ambientais, elevador, itens novos e mudança
 - Textos legíveis, sem sobreposição e pixels uniformes em 1280×720, 1366×768, 1440×810, 1920×1080 e 2560×1440, em janela e tela cheia, e em uma tela 21:9.
 - Cada bloco é reconhecível sem depender só da cor, inclusive com o lampião no nível inicial.
 - Pixels uniformes, sem tremor, com a câmera parada e em movimento, com e sem o visor.
+- Montanhas: altura máxima de 6, interior oculto e só terra, pedra e carvão.
 - Montanhas: em muitas seeds, há caminho de subida e descida e a base fica livre.
 - O limite do céu nunca aparece, testado no ponto mais alto, com visor, em 21:9 e na maior área visível.
 - A luz em pixels não revela blocos ocultos e é medida no FPS.
@@ -115,4 +111,4 @@ Aprovadas: estilo misterioso e colorido; arte pelo assistente; sons do projeto o
 - O carregamento de chunks passa a usar a área visível real; com o visor em 1440p ela ultrapassa os 480 pixels atuais.
 - A HUD escala separadamente da câmera.
 
-**Montanhas (ainda pendentes):** altura, interior e conteúdo (seção 2.1).
+**Montanhas (aprovadas):** ver seção 2.1.
