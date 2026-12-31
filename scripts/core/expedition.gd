@@ -55,6 +55,7 @@ func _ready() -> void:
 	var world: WorldView = _world
 	world.name = "World"
 	world.chunked = true
+	world.loot_seed = seed_value
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
 	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore", "impulse_crystal", "mining_crystal", "metal_wall", "scrap_pile", "dynamite"]:
@@ -354,13 +355,26 @@ func _apply_view() -> void:
 
 
 func _connect_sounds() -> void:
-	_sprite.stepped.connect(func() -> void: _audio.play(&"step"))
+	_sprite.stepped.connect(func() -> void: _audio.step(_ground()))
 	_player.connect("jumped", func() -> void: _audio.play(&"jump"))
 	_mining.block_struck.connect(func() -> void: _audio.play(&"pick", 0.27))
 	_mining.block_destroyed.connect(func() -> void: _audio.play(&"break"))
 	_mining.item_collected.connect(func(_id: StringName, _amount: int) -> void: _audio.play(&"collect"))
 	_mining.cargo_refused.connect(func() -> void: _audio.play(&"deny", 0.8))
 	_mining.tool_rejected.connect(func() -> void: _audio.play(&"deny", 0.8))
+
+
+# Material sob os pés: tábuas da base, grama ou o bloco pisado (também na beirada).
+func _ground() -> StringName:
+	var feet: Vector2 = _player.position + Vector2(0, 12)
+	if floori(feet.y / TILE) == WorldGenerator.SURFACE and absf(feet.x - SPAWN.x) <= PLATFORM_TILES * TILE / 2.0:
+		return &"wood"
+	for side: int in [0, -5, 5]:
+		var cell: Vector2i = Vector2i(((feet + Vector2(side, 0)) / TILE).floor())
+		var block: BlockState = _world.grid.get_block(cell)
+		if block != null:
+			return &"grass" if _world.grass.has(cell) else _world.definition_of(block).footstep
+	return &"dirt"
 
 
 func _ambient() -> StringName:

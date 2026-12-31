@@ -8,6 +8,8 @@
 script = ExtResource("2")
 item_id = &"scrap"
 max_amount = 2
+rich_chance = 0.08
+rich_amount = 3
 
 [resource]
 script = ExtResource("1")
@@ -16,4 +18,5 @@ display_name = "Sucata"
 max_health = 4.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
 blast_proof = true
+footstep = &"metal"
 texture = ExtResource("100")

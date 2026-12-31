@@ -2,7 +2,7 @@
 
 **Baseline:** 1.1.0 concluída conforme declaração do responsável.
 **Concluída:** 1.2.0.
-**Linha em validação:** 1.3.0 (`1.3.0-alpha.2`) — HUD, arte e som. Depois: 1.4.0 — Golden, produção e perigos.
+**Linha em validação:** 1.3.0 (`1.3.0-alpha.3`) — HUD, arte e som. Depois: 1.4.0 — Golden, produção e perigos.
 
 ## Concluído
 

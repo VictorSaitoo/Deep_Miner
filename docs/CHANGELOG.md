@@ -2,6 +2,26 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.3.0-alpha.3] — 2026-12-31
+
+### Adicionado
+- O minério mostra no bloco quantas unidades vai soltar, com 8 desenhos para cada quantidade. Para isso, o sorteio passou a acontecer quando a mina é criada; mesma seed e célula, mesma quantidade.
+- Blocos ricos: carvão, cobre, ferro e sucata têm 8% de chance de soltar 3 (provisório). O quartzo continua de 2 a 4.
+- Som de passo por material: terra, grama, madeira, pedra, minério, carvão, metal e cristal.
+
+### Alterado
+- Superfície sem vento: só aves e grilos espaçados.
+- Minerador com pernas mais curtas, mais detalhe e sombra, e animações mais suaves; agora as pernas andam enquanto ele minera.
+- A picareta inicial tem aparência de madeira. O nome não mudou.
+- Caverna sem ruído contínuo: quase silêncio, gotas e pedrinhas com eco leve. O complexo das sucatas soa como uma oficina antiga: zumbido suave e, de vez em quando, uma engrenagem; antes o som era grave demais para ouvir.
+- Cristal de Impulso com a mesma linguagem do Cristal de Mineração, em forma de seta para cima.
+- Ferro e cobre com aparência de minério bruto, no bloco e no ícone.
+- Loja: a descrição usa a fonte e a escala do jogo, e os textos foram reescritos.
+- Ver caminhos: a comparação aceita a rota total de uma mina, versão ou jogador, com médias e ritmo por minuto.
+
+### Corrigido
+- Carvão e cobre não nascem mais na camada da grama (gerador v8; o resto do mapa de cada seed não muda).
+
 ## [1.3.0-alpha.2] — 2026-12-31
 
 ### Adicionado

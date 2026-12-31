@@ -49,14 +49,14 @@ th { color:var(--muted); font-weight:500; } th:first-child, td:first-child, .l {
   <div class="key" id="heatKey"></div>
 </section>
 <section>
-  <h2>Comparar duas expedições</h2>
-  <p>Linha cheia é a ida até o ponto mais fundo (ou o mais distante, se não desceu); tracejada é a volta.</p>
+  <h2>Comparar rotas</h2>
+  <p>Escolha uma <b>rota total</b> (todas as expedições somadas, por mina, versão ou jogador) ou uma expedição só. Linha cheia é a ida até o ponto mais fundo (ou o mais distante, se não desceu); tracejada é a volta. Os filtros acima também valem aqui.</p>
   <div class="pair">
-    <div><label><span><span class="dot" style="background:var(--a)"></span>Expedição A</span><select id="selA"></select></label><canvas id="mapA"></canvas></div>
-    <div><label><span><span class="dot" style="background:var(--b)"></span>Expedição B</span><select id="selB"></select></label><canvas id="mapB"></canvas></div>
+    <div><label><span><span class="dot" style="background:var(--a)"></span>Rota A</span><select id="selA"></select></label><canvas id="mapA"></canvas></div>
+    <div><label><span><span class="dot" style="background:var(--b)"></span>Rota B</span><select id="selB"></select></label><canvas id="mapB"></canvas></div>
   </div>
-  <div class="key"><span><i style="background:var(--rock)"></i>Terreno na saída</span><span><i style="border:1px solid var(--muted)"></i>Já aberto</span>
-    <span><i style="background:var(--a);opacity:.4"></i><i style="background:var(--b);opacity:.4"></i>Cavado nesta expedição</span>
+  <div class="key"><span><i style="background:var(--rock)"></i>Terreno na primeira saída (só quando a rota é de uma mina)</span><span><i style="border:1px solid var(--muted)"></i>Já aberto</span>
+    <span><i style="background:var(--a);opacity:.4"></i><i style="background:var(--b);opacity:.4"></i>Cavado na rota</span>
     <span><b style="color:var(--bad)">✕</b> Fim por derrota</span><span><b style="color:var(--bad)">▼</b> Dano</span><span><b>■</b> Base</span></div>
   <div class="scroll" style="margin-top:12px"><table id="diff"></table></div>
 </section>
@@ -74,13 +74,36 @@ const $ = id => document.getElementById(id), TOP = 8; // linhas de céu desenhad
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const time = s => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 const ENDS = {retorno: "Voltou", derrota: "Morreu ou pediu resgate", interrompida: "Jogo fechado"};
+const sum = (list, f) => list.reduce((n, t) => n + f(t), 0), count = n => Math.round(n).toLocaleString("pt-BR");
+const mineOf = t => `${t.jogador}|${t.seed}|${t.gerador}`;
+const sideText = n => n === 0 ? "0" : `${Math.abs(n)} ${n < 0 ? "à esquerda" : "à direita"}`;
+function reach(list) { // até onde a rota foi, para cada lado da base
+  let left = 0, right = 0;
+  for (const t of list) for (let i = 0; i < t.passos.length; i += 3) { const s = t.passos[i] - t.base; left = Math.min(left, s); right = Math.max(right, s); }
+  return list.length === 1 ? sideText(list[0].resumo.lateral) : `${-left} à esquerda, ${right} à direita`;
+}
+function explored(list) { // blocos diferentes; em minas diferentes, a mesma posição conta de novo
+  const seen = new Set(); let entries = 0;
+  for (const t of list) for (let i = 0; i < t.passos.length; i += 3) { seen.add(`${mineOf(t)}|${t.passos[i]},${t.passos[i + 1]}`); entries++; }
+  return {cells: seen.size, repeated: entries ? 1 - seen.size / entries : 0};
+}
+function ending(list) {
+  if (list.length === 1) return list[0].causa || ENDS[list[0].fim] || list[0].fim;
+  const n = end => list.filter(t => t.fim === end).length;
+  return [[n("retorno"), "volta", "voltas"], [n("derrota"), "derrota", "derrotas"], [n("interrompida"), "interrompida", "interrompidas"]].filter(e => e[0]).map(e => `${e[0]} ${e[0] === 1 ? e[1] : e[2]}`).join(", ");
+}
+// Cada linha recebe uma lista: uma expedição só ou a rota total.
 const ROWS = [
-  ["Duração", t => time(t.resumo.duracao)], ["Profundidade", t => t.resumo.prof],
-  ["Distância (blocos)", t => t.resumo.distancia],
-  ["Lado mais distante", t => t.resumo.lateral === 0 ? "0" : `${Math.abs(t.resumo.lateral)} ${t.resumo.lateral < 0 ? "à esquerda" : "à direita"}`],
-  ["Caminho repetido", t => t.resumo.repetido + "%"], ["Volta pelo mesmo caminho", t => t.resumo.mesma_volta + "%"],
-  ["Parado", t => time(t.resumo.parado)], ["Blocos cavados", t => t.resumo.cavados],
-  ["Carga", t => `${t.carga}/${t.capacidade}`], ["Fim", t => t.causa || ENDS[t.fim] || t.fim]];
+  ["Duração", l => time(sum(l, t => t.resumo.duracao))], ["Profundidade máxima", l => Math.max(...l.map(t => t.resumo.prof))],
+  ["Distância (blocos)", l => count(sum(l, t => t.resumo.distancia))], ["Blocos diferentes visitados", l => count(explored(l).cells)],
+  ["Lado mais distante", reach], ["Caminho repetido", l => Math.round(explored(l).repeated * 100) + "%"],
+  ["Volta pelo mesmo caminho", l => Math.round(sum(l, t => t.resumo.mesma_volta) / l.length) + "%"],
+  ["Parado", l => time(sum(l, t => t.resumo.parado))], ["Blocos cavados", l => count(sum(l, t => t.resumo.cavados))],
+  ["Carga no fim", l => l.length === 1 ? `${l[0].carga}/${l[0].capacidade}` : count(sum(l, t => t.carga))], ["Fim", ending]];
+// Só fazem sentido na comparação: deixam justas rotas com números diferentes de expedições.
+const RATES = [["Expedições", l => l.length], ["Duração média", l => time(sum(l, t => t.resumo.duracao) / l.length)],
+  ["Distância por minuto", l => count(sum(l, t => t.resumo.distancia) / Math.max(sum(l, t => t.resumo.duracao), 1) * 60)],
+  ["Blocos cavados por minuto", l => count(sum(l, t => t.resumo.cavados) / Math.max(sum(l, t => t.resumo.duracao), 1) * 60)]];
 
 const name = t => `${t.quando.slice(8, 10)}/${t.quando.slice(5, 7)} ${t.quando.slice(11, 16)}, prof. ${t.resumo.prof}, ${ENDS[t.fim] || t.fim}, seed ${t.seed}` + (t.jogador === "Este computador" ? "" : `, ${t.jogador}`);
 function options(select, items, keep) {
@@ -136,28 +159,41 @@ function drawHeat(list) {
 const place = (t, x, y) => { const d = y - t.superficie + 1, s = x - t.base;
   return `${d > 0 ? "Profundidade " + d : d === 0 ? "Superfície" : -d + " acima do chão"}, ${s === 0 ? "sob a base" : Math.abs(s) + (s < 0 ? " à esquerda" : " à direita")}`; };
 
-function drawTrip(canvas, t, color) {
-  if (!t) { setup(canvas, 120, 68); canvas.onmousemove = null; return; }
-  const w = t.largura, h = t.altura, c = setup(canvas, w, h), p = t.passos, ink = css(color);
-  const bits = Uint8Array.from(atob(t.terreno), ch => ch.charCodeAt(0));
-  c.fillStyle = css("--rock");
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (bits[i >> 3] >> (i & 7) & 1) c.fillRect(x, y, 1.03, 1.03); }
-  for (const [x, y] of t.cavados) { c.fillStyle = css("--sky"); c.fillRect(x, y, 1, 1); c.globalAlpha = .4; c.fillStyle = ink; c.fillRect(x, y, 1, 1); c.globalAlpha = 1; }
+function drawRoute(canvas, list, color) {
+  if (!list.length) { setup(canvas, 120, 68); canvas.onmousemove = null; return; }
+  const t = list[0], w = t.largura, h = t.altura, c = setup(canvas, w, h), ink = css(color), many = list.length > 1;
+  if (list.every(o => mineOf(o) === mineOf(t))) { // minas diferentes não têm um terreno em comum
+    const bits = Uint8Array.from(atob(t.terreno), ch => ch.charCodeAt(0));
+    c.fillStyle = css("--rock");
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (bits[i >> 3] >> (i & 7) & 1) c.fillRect(x, y, 1.03, 1.03); }
+  }
+  const dug = new Set(list.flatMap(o => o.cavados.map(d => d[0] + "," + d[1])));
+  for (const key of dug) { const [x, y] = key.split(",").map(Number); c.fillStyle = css("--sky"); c.fillRect(x, y, 1, 1); c.globalAlpha = .4; c.fillStyle = ink; c.fillRect(x, y, 1, 1); c.globalAlpha = 1; }
   ruler(c, w, h, t.superficie); base(c, t);
-  const line = (from, to, dash) => { c.beginPath(); c.setLineDash(dash); c.lineWidth = .45; c.strokeStyle = ink; c.lineJoin = "round";
-    for (let i = from; i <= to; i++) c[i === from ? "moveTo" : "lineTo"](p[i * 3] + .5, p[i * 3 + 1] + .5); c.stroke(); c.setLineDash([]); };
-  const last = p.length / 3 - 1;
-  line(0, t.resumo.fundo, []); line(t.resumo.fundo, last, [1, .7]);
+  for (const o of list) {
+    const p = o.passos, last = p.length / 3 - 1;
+    const line = (from, to, dash) => { c.beginPath(); c.setLineDash(dash); c.lineWidth = many ? .3 : .45; c.strokeStyle = ink; c.lineJoin = "round"; c.globalAlpha = many ? .7 : 1;
+      for (let i = from; i <= to; i++) c[i === from ? "moveTo" : "lineTo"](p[i * 3] + .5, p[i * 3 + 1] + .5); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; };
+    line(0, o.resumo.fundo, []); line(o.resumo.fundo, last, [1, .7]);
+  }
   c.fillStyle = c.strokeStyle = css("--bad");
-  for (const [x, y, , kind] of t.eventos) if (kind !== "cheia") { c.beginPath(); c.moveTo(x - .6, y - .4); c.lineTo(x + 1.6, y - .4); c.lineTo(x + .5, y + 1.3); c.fill(); }
-  if (t.fim === "derrota") { const x = p[last * 3] + .5, y = p[last * 3 + 1] + .5; c.lineWidth = .6; c.beginPath(); c.moveTo(x - 1.6, y - 1.6); c.lineTo(x + 1.6, y + 1.6); c.moveTo(x + 1.6, y - 1.6); c.lineTo(x - 1.6, y + 1.6); c.stroke(); }
+  for (const o of list) {
+    const p = o.passos, last = p.length / 3 - 1;
+    for (const [x, y, , kind] of o.eventos) if (kind !== "cheia") { c.beginPath(); c.moveTo(x - .6, y - .4); c.lineTo(x + 1.6, y - .4); c.lineTo(x + .5, y + 1.3); c.fill(); }
+    if (o.fim === "derrota") { const x = p[last * 3] + .5, y = p[last * 3 + 1] + .5; c.lineWidth = .6; c.beginPath(); c.moveTo(x - 1.6, y - 1.6); c.lineTo(x + 1.6, y + 1.6); c.moveTo(x + 1.6, y - 1.6); c.lineTo(x - 1.6, y + 1.6); c.stroke(); }
+  }
   hover(canvas, w, h, (x, y) => {
-    const out = [place(t, x, y)], times = [];
-    for (let i = 0; i < p.length; i += 3) if (p[i] === x && p[i + 1] === y) times.push(time(p[i + 2] / 10));
-    if (times.length) out.push(`Passou ${times.length}x, em ${times.slice(0, 4).join(", ")}${times.length > 4 ? "…" : ""}`);
-    for (const d of t.cavados) if (d[0] === x && d[1] === y) out.push(`${d[3] === "explosao" ? "Explodiu" : "Cavou"} em ${time(d[2] / 10)}`);
-    for (const e of t.eventos) if (Math.abs(e[0] - x) < 2 && Math.abs(e[1] - y) < 2) out.push(e[3] === "cheia" ? `Mochila cheia em ${time(e[2] / 10)}` : `Dano de ${e[3] === "queda" ? "queda" : "explosão"}: ${e[4]}`);
-    return out.length > 1 && out.join("\n"); });
+    const out = [], times = []; let visits = 0, trips = 0, digs = 0;
+    for (const o of list) {
+      const p = o.passos, before = visits;
+      for (let i = 0; i < p.length; i += 3) if (p[i] === x && p[i + 1] === y) { visits++; times.push(time(p[i + 2] / 10)); }
+      trips += visits > before;
+      for (const d of o.cavados) if (d[0] === x && d[1] === y) { digs++; if (!many) out.push(`${d[3] === "explosao" ? "Explodiu" : "Cavou"} em ${time(d[2] / 10)}`); }
+      for (const e of o.eventos) if (Math.abs(e[0] - x) < 2 && Math.abs(e[1] - y) < 2) out.push(e[3] === "cheia" ? `Mochila cheia em ${time(e[2] / 10)}` : `Dano de ${e[3] === "queda" ? "queda" : "explosão"}: ${e[4]}`);
+    }
+    if (many && digs) out.unshift(`Cavado em ${digs} ${digs === 1 ? "expedição" : "expedições"}`);
+    if (visits) out.unshift(many ? `Passou ${visits}x, em ${trips} de ${list.length} expedições` : `Passou ${visits}x, em ${times.slice(0, 4).join(", ")}${times.length > 4 ? "…" : ""}`);
+    return out.length && [place(t, x, y), ...out.slice(0, 7)].join("\n"); });
 }
 function hover(canvas, w, h, describe) {
   canvas.onmousemove = e => { const r = canvas.getBoundingClientRect(), tip = $("tip");
@@ -168,12 +204,22 @@ function hover(canvas, w, h, describe) {
 }
 function row(tag, values) { const tr = document.createElement("tr"); for (const v of values) { const td = document.createElement(tag); td.textContent = v; tr.append(td); } return tr; }
 
+function groups(list) { // rotas totais possíveis dentro do filtro
+  const by = (key, label) => { const map = new Map(); for (const t of list) map.set(key(t), [...(map.get(key(t)) || []), t]);
+    return [...map].map(([k, trips]) => ({id: "g:" + label(trips[0]), text: `${label(trips[0])} (${trips.length} ${trips.length === 1 ? "expedição" : "expedições"})`, trips})); };
+  const who = t => t.jogador === "Este computador" ? "" : `, ${t.jogador}`;
+  const mines = by(mineOf, t => `Mina seed ${t.seed}${who(t)}`).filter(g => g.trips.length > 1).reverse();
+  const versions = by(t => t.versao, t => `Versão ${t.versao}`), players = by(t => t.jogador, t => `Jogador: ${t.jogador}`);
+  return [...mines, ...(versions.length > 1 ? versions : []), ...(players.length > 1 ? players : []), ...by(() => "", () => "Tudo o que está no filtro")];
+}
+const routes = value => value.startsWith("g:") ? groups(filtered()).find(g => g.id === value)?.trips || [] : value === "" ? [] : [trips[value]];
+
 function draw() {
-  const list = filtered(), a = trips[$("selA").value], b = trips[$("selB").value];
+  const list = filtered(), a = routes($("selA").value), b = routes($("selB").value);
   $("count").textContent = `${list.length} de ${trips.length} expedições. Passe o mouse nos mapas para ver os detalhes.`;
-  drawHeat(list); drawTrip($("mapA"), a, "--a"); drawTrip($("mapB"), b, "--b");
-  $("diff").replaceChildren(row("th", ["", "A", "B"]), ...ROWS.map(([n, f]) => row("td", [n, a ? f(a) : "", b ? f(b) : ""])));
-  $("all").replaceChildren(row("th", ["Expedição", "Versão", ...ROWS.map(r => r[0])]), ...[...list].reverse().map(t => row("td", [name(t), t.versao, ...ROWS.map(r => r[1](t))])));
+  drawHeat(list); drawRoute($("mapA"), a, "--a"); drawRoute($("mapB"), b, "--b");
+  $("diff").replaceChildren(row("th", ["", "A", "B"]), ...[...RATES.slice(0, 1), ...ROWS, ...RATES.slice(1)].map(([n, f]) => row("td", [n, a.length ? f(a) : "", b.length ? f(b) : ""])));
+  $("all").replaceChildren(row("th", ["Expedição", "Versão", ...ROWS.map(r => r[0])]), ...[...list].reverse().map(t => row("td", [name(t), t.versao, ...ROWS.map(r => r[1]([t]))])));
 }
 function refresh() {
   const unique = key => [...new Set(trips.map(t => t[key]))];
@@ -183,9 +229,12 @@ function refresh() {
   pick();
 }
 function pick() {
-  const items = filtered().map(t => [trips.indexOf(t), name(t)]).reverse(), a = $("selA").value, b = $("selB").value;
-  options($("selA"), items, a); options($("selB"), items, b);
-  if (items.length > 1 && $("selA").value === $("selB").value) $("selB").value = items.find(i => String(i[0]) !== $("selA").value)[0];
+  const list = filtered(), totals = groups(list).map(g => [g.id, g.text]), single = list.map(t => [String(trips.indexOf(t)), name(t)]).reverse();
+  const values = list.length ? [...totals, ...single].map(i => i[0]) : [], old = [$("selA").value, $("selB").value];
+  for (const id of ["selA", "selB"]) $(id).replaceChildren(...(list.length ? [["Rota total", totals], ["Uma expedição", single]] : []).map(([label, items]) => {
+    const group = document.createElement("optgroup"); group.label = label; group.append(...items.map(([v, text]) => new Option(text, v))); return group; }));
+  $("selA").value = values.includes(old[0]) ? old[0] : values[0] ?? "";
+  $("selB").value = values.includes(old[1]) && old[1] !== $("selA").value ? old[1] : values.find(v => v !== $("selA").value) ?? "";
   draw();
 }
 for (const id of ["fPlayer", "fVersion", "fEnd"]) $(id).onchange = pick;

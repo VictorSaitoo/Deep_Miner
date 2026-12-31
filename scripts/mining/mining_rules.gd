@@ -58,5 +58,5 @@ static func roll_drops(definition: BlockDefinition, rng: RandomNumberGenerator) 
 			push_error("Drop inválido no bloco '%s'" % definition.id)
 			continue
 		if rng.randf() <= entry.chance:
-			result[entry.item_id] = result.get(entry.item_id, 0) + rng.randi_range(entry.min_amount, entry.max_amount)
+			result[entry.item_id] = result.get(entry.item_id, 0) + entry.roll(rng)
 	return result

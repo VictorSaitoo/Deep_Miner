@@ -15,6 +15,8 @@ var chunked: bool = false
 var view: Vector2 = Vector2(480, 270)  # área visível, em pixels de arte
 var grass: Dictionary[Vector2i, bool] = {}  # só visual; some com o bloco
 var grid: WorldGrid = WorldGrid.new()
+var loot_seed: int = 0  # mesma seed e célula = mesma quantidade no bloco
+var _loot: RandomNumberGenerator = RandomNumberGenerator.new()
 var _definitions: Dictionary[StringName, BlockDefinition] = {}
 var _bodies: Dictionary[Vector2i, StaticBody2D] = {}
 var _chunks: Dictionary[Vector2i, Node2D] = {}
@@ -24,11 +26,23 @@ func add_block(definition: BlockDefinition, cell: Vector2i) -> void:
 	remove_block(cell)
 	_definitions[definition.id] = definition
 	grid.place(definition, cell)
+	if not definition.drops.is_empty():
+		_roll_drops(definition, cell)
 	var chunk: Vector2i = chunk_of(cell)
 	if not chunked:
 		_spawn(cell, _chunk_node(chunk))
 	elif _chunks.has(chunk):
 		_spawn(cell, _chunks[chunk])
+
+
+# O sorteio vem antes de desenhar: o bloco mostra exatamente o que vai soltar.
+func _roll_drops(definition: BlockDefinition, cell: Vector2i) -> void:
+	var state: BlockState = grid.get_block(cell)
+	if state.drops_rolled:
+		return
+	_loot.seed = hash([loot_seed, cell])
+	state.drops = MiningRules.roll_drops(definition, _loot)
+	state.drops_rolled = true
 
 
 ## Carrega os chunks ao redor do centro da tela e descarrega os distantes.
@@ -138,6 +152,9 @@ func _spawn(cell: Vector2i, parent: Node2D) -> void:
 	var visual: Sprite2D = _sprite(definition.texture, body)
 	visual.name = "Visual"
 	visual.frame = _variant(cell, visual.hframes)
+	if visual.vframes > 1:
+		var drop: DropEntry = definition.drops[0]
+		visual.frame_coords.y = drop.row(grid.get_block(cell).drops.get(drop.item_id, 0), visual.vframes)
 	if grass.has(cell):
 		var tuft: Sprite2D = _sprite(GRASS, body)
 		tuft.position.y -= GRASS_ABOVE
@@ -147,11 +164,12 @@ func _spawn(cell: Vector2i, parent: Node2D) -> void:
 	refresh_block(cell)  # reaplica o dano já sofrido
 
 
-# Quadros de um bloco de largura, lado a lado.
+# Variantes lado a lado; nos minérios, uma linha por quantidade.
 static func _sprite(texture: Texture2D, body: Node2D) -> Sprite2D:
 	var sprite: Sprite2D = Sprite2D.new()
 	sprite.texture = texture
 	sprite.hframes = texture.get_width() / TILE
+	sprite.vframes = texture.get_height() / TILE  # a grama tem 20 de altura: uma linha
 	sprite.centered = false
 	sprite.position = -Vector2.ONE * TILE / 2.0
 	body.add_child(sprite)

@@ -2,7 +2,7 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 7
+const VERSION: int = 8
 const WIDTH: int = 120
 const HEIGHT: int = 68
 const SURFACE: int = 8       # primeira linha de terreno
@@ -72,6 +72,10 @@ static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
 				placed += 1
 	_add_complex(cells, rng, complex_area(seed_value))
 	_add_mountains(cells, seed_value)
+	# A camada da grama é só terra: os veios podem subir até ela.
+	var rows: PackedInt32Array = surface_rows(seed_value)
+	for x: int in WIDTH:
+		cells[Vector2i(x, rows[x])] = &"dirt"
 	return cells
 
 

@@ -37,6 +37,20 @@ func _run() -> void:
 	shop.close()
 	shop.open(true)
 	shop.buy(UpgradeCatalog.ALL[0])
+	shop._show_tab(true)
+	for i: int in 3:
+		await process_frame
+	var described: int = 0
+	for row: Control in shop._rows.get_children():
+		if row.has_meta(&"upgrade"):
+			shop._scroll.ensure_control_visible(row)
+			await process_frame
+			shop.point_at(shop._area(row).get_center())
+			var inside: bool = Rect2(Vector2.ZERO, shop._root.size).encloses(Rect2(shop._hint.position, shop._hint.size))
+			described += int(shop._hint.visible and inside and shop._hint_text.text == (row.get_meta(&"upgrade") as UpgradeDefinition).description)
+	shop.point_at(Vector2.ZERO)
+	print("descrições da loja: %d" % described)
+	ok = ok and described == UpgradeCatalog.ALL.size() and not shop._hint.visible
 	shop.close()
 	ok = ok and progress.bank == 5 and progress.pickaxe_level == 1 and not paused
 	inventory.add(&"copper", 4)

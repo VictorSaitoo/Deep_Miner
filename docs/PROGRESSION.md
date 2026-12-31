@@ -71,3 +71,7 @@ Lampião nível 2: 20 cobre e 10 carvão. Nível 3: 12 ferro e 20 carvão. O qua
 ## 9. Ajuste 1.2.0-alpha.10 (provisório)
 
 Picareta: 15 de cobre, depois 18 de ferro. Mochila: 20 de cobre, depois 12 e 24 de ferro. Ferro solta 1 ou 2 por bloco. Substitui os custos de mochila citados acima.
+
+## 10. Blocos ricos (1.3.0-alpha.3, provisório)
+
+Carvão, cobre, ferro e sucata: 8% dos blocos soltam 3. A média por bloco sobe de 1,5 para 1,62 (+8%).

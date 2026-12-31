@@ -9,6 +9,8 @@ script = ExtResource("2")
 item_id = &"iron"
 min_amount = 1
 max_amount = 2
+rich_chance = 0.08
+rich_amount = 3
 
 [resource]
 script = ExtResource("1")
@@ -19,4 +21,5 @@ required_tool_id = &"pickaxe"
 minimum_tool_level = 1
 drops = Array[ExtResource("2")]([SubResource("drop")])
 blast_proof = true
+footstep = &"ore"
 texture = ExtResource("100")

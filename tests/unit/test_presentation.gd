@@ -31,7 +31,8 @@ func _init() -> void:
 		_check(upgrade.icon_at(0) != null and upgrade.effect_label != "", "apresentação de %s" % upgrade.id)
 	for file: String in DirAccess.get_files_at("res://resources/blocks"):
 		var block: BlockDefinition = load("res://resources/blocks/" + file)
-		_check(block.texture != null and block.texture.get_height() == 16 and block.texture.get_width() % 16 == 0, "textura de %s" % block.id)
+		_check(block.texture != null and block.texture.get_height() % 16 == 0 and block.texture.get_width() % 16 == 0, "textura de %s" % block.id)
+	_test_ores()
 	# Interior da montanha oculto; contorno e céu claros.
 	var rows: PackedInt32Array = WorldGenerator.surface_rows(7)
 	var fog: FogOfWar = FogOfWar.new()
@@ -48,6 +49,37 @@ func _init() -> void:
 	_test_settings()
 	print("presentation: %d falha(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+# O desenho do minério mostra quantas unidades ele vai soltar; cada bloco pisado tem som.
+func _test_ores() -> void:
+	var world: WorldView = WorldView.new()
+	world.loot_seed = 7
+	var rich: int = 0
+	for file: String in DirAccess.get_files_at("res://resources/blocks"):
+		var block: BlockDefinition = load("res://resources/blocks/" + file)
+		for i: int in 4:
+			_check(ResourceLoader.exists("res://assets/audio/step_%s_%d.wav" % [block.footstep, i]), "passo em %s" % block.id)
+		if block.drops.is_empty() or block.texture.get_height() == 16:
+			continue
+		var drop: DropEntry = block.drops[0]
+		var rows: int = block.texture.get_height() / 16
+		_check(rows == maxi(drop.max_amount, drop.rich_amount) - drop.min_amount + 1, "uma linha por quantidade em %s" % block.id)
+		var seen: Dictionary[int, bool] = {}
+		for i: int in 400:
+			var cell: Vector2i = Vector2i(i, block.id.length())
+			world.add_block(block, cell)
+			var amount: int = world.grid.get_block(cell).drops[drop.item_id]
+			var visual: Sprite2D = world._bodies[cell].get_node("Visual")
+			seen[amount] = true
+			rich += int(drop.rich_amount > 0 and amount == drop.rich_amount)
+			if visual.frame_coords.y != amount - drop.min_amount:
+				_check(false, "desenho de %s mostra %d" % [block.id, amount])
+			world.add_block(block, cell)
+			_check(world.grid.get_block(cell).drops[drop.item_id] == amount, "mesma quantidade ao recriar")
+		_check(seen.size() == rows, "todas as quantidades de %s aparecem" % block.id)
+	_check(rich > 60 and rich < 200, "blocos ricos são raros (%d de 1600)" % rich)
+	world.free()
 
 
 func _test_settings() -> void:

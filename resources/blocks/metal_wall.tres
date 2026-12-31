@@ -8,4 +8,5 @@ script = ExtResource("1")
 id = &"metal_wall"
 display_name = "Parede antiga"
 max_health = 7.0
+footstep = &"metal"
 texture = ExtResource("100")
