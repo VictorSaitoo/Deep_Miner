@@ -78,3 +78,7 @@ Golden passa a 50 veios de ouro (eram 30) e ganha 16 de ferro (`golden_iron_ore`
 ## Gerador v11 (1.4.0-alpha.2)
 
 As Cavernas Cristalinas e o Complexo passam de 40 para 42 colunas e encostam na parede do mundo. Isso muda o sorteio dentro deles, e o mapa de cada seed é outro nessas áreas.
+
+## Gerador v12 (1.4.0-alpha.2)
+
+Golden ganha quatro salões, um por quarto da largura: 19 a 27 blocos de largura e até 8 de altura, com pontas no teto e uma coluna. Eles nunca tocam a sala do elevador. Os veios sobem para 57 de ouro e 18 de ferro, para compensar a rocha aberta. Acima de Golden nada muda.

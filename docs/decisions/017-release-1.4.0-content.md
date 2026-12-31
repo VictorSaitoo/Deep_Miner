@@ -15,7 +15,7 @@
 
 ## Golden
 - Profundidade 60 a 90, abaixo do antigo fundo. Qualquer picareta quebra a rocha; o minério de ouro pede a de ferro.
-- Cerca de 113 blocos de ouro e 36 de ferro por mina. Comprar tudo uma vez pede 36 lingotes de ouro (72 minérios), sem contar bússolas; a mina dá perto de 180.
+- Cerca de 113 blocos de ouro e 36 de ferro por mina. Comprar tudo uma vez pede 46 lingotes de ouro (92 minérios), sem contar bússolas; a mina dá perto de 180.
 - Resistência: rocha 18, minério de ferro 20,25 e de ouro 22,5 (25% abaixo da primeira versão, após teste).
 - Picareta de aço: 10 aços, 16 de dano por segundo.
 - Ouro também paga o amuleto nível 3 (salva 75% da carga), as luvas nível 2 (dois cristais), as botas nível 2 (-50% de dano de queda), a mochila nível 4 (carrega 450, por 12 lingotes) e a bússola, que quebra depois de usada.
@@ -31,6 +31,8 @@
 - **Cofre** (um quarto das minas, 40 a 90): paredes que nada quebra. A chave está em uma pedra que brilha, de 5 a 10 blocos dali. Quem morre com a chave a perde: ela volta ao lugar. Contém de 3 a 5 lingotes de ouro e, às vezes, aço ou um cristal.
 - O que não cabe na mochila fica no baú.
 - Cada peça do acampamento cai quando perde qualquer bloco do chão em que se apoia; o que estava no baú se perde. O cofre e a sala do elevador têm chão que não quebra.
+- Itens, receitas e melhorias só aparecem quando o jogador já pegou todos os materiais (o lingote conta quando o minério é conhecido). Vale também para o próximo nível de uma melhoria comprada. O que foi descoberto não se perde ao morrer. O elevador entra na loja depois da primeira interação lá embaixo.
+- Visor: nível 1 por 5 lingotes de cobre, 10 de ferro e 25 sucatas; nível 2 por 5 aços, 10 lingotes de ouro e 50 sucatas. A altura mínima vista passa de 225 para 300 pixels, o que dá um passo inteiro a mais nas janelas aprovadas (decisão 015).
 - O aviso da forja só chega a quem está em cima, na base. O Rádio de cristal (15 quartzos e 10 sucatas) leva o aviso à mina toda.
 
 ## Riscos

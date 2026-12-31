@@ -1,6 +1,7 @@
 class_name InventoryPanel
 extends CanvasLayer
-## Tela do E: carga e saldo da base em qualquer lugar; na base, também a loja e a forja.
+## Tela do E: carga e saldo da base em qualquer lugar; na casa, também a loja e a forja; na frente de uma forja, a forja.
+## Só aparece o que o jogador já conhece (ver Progress.knows).
 ## Um item ou melhoria nova entra sozinho, pelos catálogos.
 
 signal purchased(upgrade: UpgradeDefinition)
@@ -16,6 +17,7 @@ const HINT_WIDTH: float = 230.0
 var _progress: Progress
 var _inventory: Inventory
 var _at_base: bool = false
+var _at_forge: bool = false
 var _tab: StringName = &"bag"
 var _amounts: Dictionary[StringName, int] = {}  # receita -> quantas fazer
 var _use_coal: bool = false
@@ -80,12 +82,23 @@ func setup(progress: Progress, inventory: Inventory) -> void:
 
 func open(at_base: bool, info: String = "") -> void:
 	_at_base = at_base
+	_at_forge = at_base
 	_tab = &"bag"
 	_footer.text = info
 	visible = true
 	get_tree().paused = true
 	_scroll.scroll_vertical = 0
 	refresh()
+
+
+func open_forge(info: String = "") -> void:
+	open(false, info)
+	_at_forge = true
+	show_tab(&"forge")
+
+
+func _allows(tab: StringName) -> bool:
+	return _at_base or tab == &"bag" or (_at_forge and tab == &"forge")
 
 
 func close() -> void:
@@ -107,7 +120,7 @@ func craft(recipe: RecipeDefinition) -> void:
 
 
 func forge(recipe: RecipeDefinition) -> void:
-	if _at_base and Forge.start(_progress, recipe, _amount(recipe), _use_coal):
+	if _at_forge and Forge.start(_progress, recipe, _amount(recipe), _use_coal):
 		forging_started.emit()
 
 
@@ -118,7 +131,7 @@ func refresh() -> void:
 		_rows.remove_child(child)
 		child.queue_free()
 	for id: StringName in _tabs:
-		_tabs[id].visible = _at_base or id == &"bag"
+		_tabs[id].visible = _allows(id)
 		_tabs[id].set_pressed_no_signal(id == _tab)
 	_weight.text = "Peso %d/%s" % [_inventory.current_weight(), "sem limite" if DevMode.has(&"bag") else str(_progress.capacity())]
 	match _tab:
@@ -134,7 +147,7 @@ func stock_changed() -> void:
 
 
 func show_tab(id: StringName) -> void:
-	_tab = id if _at_base else &"bag"
+	_tab = id if _allows(id) else &"bag"
 	_scroll.scroll_vertical = 0
 	refresh()
 
@@ -144,14 +157,19 @@ func _fill_bag() -> void:
 	titles.add_child(_cell("", 150, false))
 	for title: String in ["Mochila", "Peso", "Na base"]:
 		titles.add_child(_cell(title, 56, true, UiStyle.MUTED))
-	for category: String in _categories(ItemCatalog.ALL):
+	var items: Array[ItemDefinition] = ItemCatalog.ALL.filter(func(item: ItemDefinition) -> bool: return _inventory.count(item.id) > 0 or _progress.knows(item.id))
+	if items.is_empty():
+		_rows.add_child(UiStyle.label("Nada ainda. Os minérios aparecem aqui quando você pega o primeiro.", UiStyle.MUTED))
+	for category: String in _categories(items):
 		_heading(category)
-		for item: ItemDefinition in ItemCatalog.ALL:
+		for item: ItemDefinition in items:
 			if item.category == category:
 				var carried: int = _inventory.count(item.id)
 				_item_row(item.icon, item.display_name, carried, carried * item.weight_per_unit, _progress.stored(item.id))
-	_heading("Cristais")
-	for crystal: ConsumableDefinition in ConsumableCatalog.ALL:
+	var crystals: Array[ConsumableDefinition] = ConsumableCatalog.ALL.filter(func(crystal: ConsumableDefinition) -> bool: return _inventory.held.has(crystal.id) or _progress.knows(crystal.id))
+	if not crystals.is_empty():
+		_heading("Cristais")
+	for crystal: ConsumableDefinition in crystals:
 		var held: int = _inventory.held.count(crystal.id)
 		var stock: int = _progress.stored(crystal.id)
 		var row: HBoxContainer = _item_row(crystal.icon, crystal.display_name, held, crystal.weight * held, stock)
@@ -159,8 +177,9 @@ func _fill_bag() -> void:
 			var take: Button = UiStyle.button("Levando" if held > 0 and _inventory.held.size() >= _inventory.slots else "Levar", crystal_requested.emit.bind(crystal.id))
 			take.disabled = _inventory.held.size() >= _inventory.slots or stock <= 0
 			row.add_child(take)
-	_heading("Ferramentas")
-	_item_row(RecipeCatalog.COMPASS.icon, RecipeCatalog.COMPASS.display_name, 0, 0, _progress.stored(&"compass"))
+	if _progress.knows(&"compass") or _progress.knows_all(RecipeCatalog.COMPASS.inputs):
+		_heading("Ferramentas")
+		_item_row(RecipeCatalog.COMPASS.icon, RecipeCatalog.COMPASS.display_name, 0, 0, _progress.stored(&"compass"))
 
 
 func _item_row(icon: Texture2D, title: String, carried: int, weight: int, stored: int) -> HBoxContainer:
@@ -175,23 +194,30 @@ func _item_row(icon: Texture2D, title: String, carried: int, weight: int, stored
 
 func _fill_shop() -> void:
 	_balance()
-	for category: String in _categories(UpgradeCatalog.ALL):
+	var offered: Array[UpgradeDefinition] = UpgradeCatalog.ALL.filter(_progress.is_offered)
+	for category: String in _categories(offered):
 		_heading(category)
-		for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
-			if upgrade.category == category and _progress.is_offered(upgrade):
+		for upgrade: UpgradeDefinition in offered:
+			if upgrade.category == category:
 				_upgrade_row(upgrade)
-	_heading("Uso único")
-	_craft_row(RecipeCatalog.COMPASS)
+	var compass: bool = _progress.knows_all(RecipeCatalog.COMPASS.inputs)
+	if compass:
+		_heading("Uso único")
+		_craft_row(RecipeCatalog.COMPASS)
+	if not compass or UpgradeCatalog.ALL.any(func(upgrade: UpgradeDefinition) -> bool: return upgrade.id != &"elevator" and not (_progress.is_offered(upgrade) and _progress.is_next_known(upgrade))):
+		_rows.add_child(UiStyle.label("Cada material novo que você pega libera mais coisas aqui.", UiStyle.MUTED))
 
 
 func _balance() -> void:
 	for ingots: bool in [false, true]:
+		var items: Array[ItemDefinition] = ItemCatalog.ALL.filter(func(item: ItemDefinition) -> bool: return (item.category == "Lingotes") == ingots and _progress.knows(item.id))
+		if items.is_empty():
+			continue
 		var row: HBoxContainer = _row()
 		row.add_child(_cell("Lingotes:" if ingots else "Na base:", 52, false, UiStyle.MUTED))
-		for item: ItemDefinition in ItemCatalog.ALL:
-			if (item.category == "Lingotes") == ingots:
-				var amount: Label = _item_tag(row, item)
-				_live.append(func() -> void: amount.text = str(_progress.stored(item.id)))
+		for item: ItemDefinition in items:
+			var amount: Label = _item_tag(row, item)
+			_live.append(func() -> void: amount.text = str(_progress.stored(item.id)))
 	_tick_live()
 
 
@@ -244,18 +270,25 @@ func _amount(recipe: RecipeDefinition) -> int:
 func _fill_forge() -> void:
 	_balance()
 	_heading("Forjas")
-	for slot: int in int(UpgradeCatalog.find(&"forge").values[-1]):
+	var extra: UpgradeDefinition = UpgradeCatalog.find(&"forge")
+	for slot: int in int(extra.values[-1]) if _progress.is_offered(extra) else Forge.slots(_progress):
 		_forge_row(slot)
+	var recipes: Array[RecipeDefinition] = RecipeCatalog.FORGE.filter(func(recipe: RecipeDefinition) -> bool: return _progress.knows_all(recipe.inputs))
+	if recipes.is_empty():
+		_rows.add_child(UiStyle.label("As receitas aparecem quando você pega o primeiro minério que derrete.", UiStyle.MUTED))
+		_tick_live()
+		return
 	var head: HBoxContainer = _row()
 	var heading: Label = _cell("RECEITAS", 80, false, UiStyle.ACCENT)
 	head.add_child(heading)
 	var coal: Button = UiStyle.button("", func() -> void: _use_coal = not _use_coal)
 	coal.toggle_mode = true
 	coal.set_pressed_no_signal(_use_coal)
+	coal.visible = _progress.knows(Forge.COAL)
 	head.add_child(coal)
 	_hints.append([coal, "Carvão", "Gasta 1 carvão por unidade e deixa a forja um terço mais rápida. É opcional."])
 	_live.append(func() -> void: coal.text = "Usar carvão: %s" % ("sim" if _use_coal else "não"))
-	for recipe: RecipeDefinition in RecipeCatalog.FORGE:
+	for recipe: RecipeDefinition in recipes:
 		_recipe_row(recipe)
 	_tick_live()
 
@@ -291,7 +324,7 @@ func _forge_row(slot: int) -> void:
 		var work: Dictionary = Forge.job(_progress, slot)
 		var busy: bool = not work.is_empty()
 		for part: Control in [frame, coal, stop]:
-			part.visible = busy
+			part.visible = busy and (part != coal or _progress.knows(Forge.COAL))
 		if not busy:
 			title.text = "Forja %d: %s" % [slot + 1, "livre" if slot < Forge.slots(_progress) else "compre na loja"]
 			return
@@ -313,7 +346,7 @@ func _forge_row(slot: int) -> void:
 
 
 func _change_forge(action: Callable, slot: int) -> void:
-	if _at_base and action.call(_progress, slot):
+	if _at_forge and action.call(_progress, slot):
 		forge_changed.emit()
 
 
@@ -392,16 +425,20 @@ func _tick_live() -> void:
 func _upgrade_row(upgrade: UpgradeDefinition) -> void:
 	var level: int = _progress.level(upgrade.id)
 	var maxed: bool = level >= upgrade.max_level()
+	var shown: bool = _progress.is_next_known(upgrade)
 	var row: HBoxContainer = _row()
-	row.add_child(UiStyle.icon(upgrade.icon_at(level + 1)))
+	row.add_child(UiStyle.icon(upgrade.icon_at(level + 1 if shown else level)))
 	var effect: String = "%s: %s" % [upgrade.effect_label, upgrade.value_text(level)]
-	if not maxed:
+	if not maxed and shown:
 		effect += " → " + upgrade.value_text(level + 1)
-	row.add_child(_two_lines("%s  (nível %d/%d)" % [upgrade.name_at(mini(level + 1, upgrade.max_level())), level, upgrade.max_level()], effect))
+	row.add_child(_two_lines("%s  (nível %d/%d)" % [upgrade.name_at(mini(level + 1, upgrade.max_level()) if shown else level), level, upgrade.max_level()], effect))
 	row.set_meta(&"upgrade", upgrade)
 	_hints.append([row, upgrade.display_name, upgrade.description])
 	if maxed:
 		row.add_child(UiStyle.label("Máximo", UiStyle.ACCENT))
+		return
+	if not shown:
+		row.add_child(UiStyle.label("Falta achar um material", UiStyle.MUTED))
 		return
 	_cost(row, upgrade.costs[level])
 	var button: Button = UiStyle.button("Comprar", buy.bind(upgrade))

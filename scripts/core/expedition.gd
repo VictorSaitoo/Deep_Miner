@@ -111,6 +111,10 @@ func _ready() -> void:
 	_apply_view()
 	stats = GameStats.load_from(_stats_path())
 	paths = PathLog.new(_paths_path())
+	if progress.known_guessed:
+		for key: String in stats.counters:
+			if key.begins_with("coletado.") or key.begins_with("cristais_usados."):
+				progress.learn(StringName(key.get_slice(".", 1)))
 	if stats.play_time == 0.0 and not progress.upgrades.is_empty():
 		stats.partial = true
 	stats.add("minas_geradas")
@@ -167,7 +171,10 @@ func _ready() -> void:
 		paths.dig(cell, id)
 		if id == &"key_stone":
 			_take_key())
-	_mining.item_collected.connect(func(id: StringName, amount: int) -> void: stats.add("coletado." + id, amount))
+	_mining.item_collected.connect(func(id: StringName, amount: int) -> void:
+		stats.add("coletado." + id, amount)
+		if _learn(id):
+			_hud.notify("%s: novidades na base!" % ItemCatalog.find(id).display_name))
 	_mining.cargo_refused.connect(_count_refusal)
 	add_child(_mining)
 	_connect_sounds()
@@ -297,7 +304,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif key.physical_keycode == KEY_E:
 		_audio.play(&"menu")
-		_panel.open(_at_base(), "Profundidade %d (recorde %d)   Seed %d" % [_depth(), progress.max_depth, seed_value])
+		_panel.open(_at_base(), _panel_info())
 	elif not _at_base():
 		return
 	elif key.physical_keycode == KEY_N:
@@ -551,7 +558,23 @@ func _activate(crystal: ConsumableDefinition) -> void:
 	_hud.notify(crystal.display_name + " ativado!")
 
 
+func _panel_info() -> String:
+	return "Profundidade %d (recorde %d)   Seed %d" % [_depth(), progress.max_depth, seed_value]
+
+
+## Primeira vez que pega um item. Devolve true se isso liberou algo na loja ou na forja.
+func _learn(id: StringName) -> bool:
+	var before: int = _offers()
+	return progress.learn(id) and _offers() > before
+
+
+func _offers() -> int:
+	return UpgradeCatalog.ALL.filter(progress.is_offered).size() + UpgradeCatalog.ALL.filter(progress.is_next_known).size() \
+		+ (RecipeCatalog.FORGE + [RecipeCatalog.COMPASS]).filter(func(recipe: RecipeDefinition) -> bool: return progress.knows_all(recipe.inputs)).size()
+
+
 func _on_crystal_collected(crystal: ConsumableDefinition) -> void:
+	progress.learn(crystal.id)
 	if progress.level(&"gloves") > 0 and inventory.hold(crystal):
 		_audio.play(&"collect")
 		_hud.notify(crystal.display_name + " guardado. F: usar")
@@ -683,6 +706,8 @@ func _hint() -> String:
 	var at: Vector2 = _player.position
 	if _at_base():
 		return "E: inventário, loja e forja    N: nova mina"
+	if _forges.near(at):
+		return "E: usar a forja"
 	if _elevator.near_top(at):
 		return "E: descer para Golden" if _elevator.working else "E: ver o elevador quebrado"
 	if _elevator.near_bottom(at):
@@ -699,7 +724,10 @@ func _interact() -> bool:
 	var at: Vector2 = _player.position
 	if _at_base():
 		return false
-	if _elevator.near_top(at):
+	if _forges.near(at):
+		_audio.play(&"menu")
+		_panel.open_forge(_panel_info())
+	elif _elevator.near_top(at):
 		if _elevator.working:
 			_ride(_elevator.bottom_spot)
 		else:
@@ -711,6 +739,9 @@ func _interact() -> bool:
 			_ride(_elevator.top_spot)
 			return_to_base()
 		else:
+			if not progress.elevator_found:
+				progress.elevator_found = true
+				_save()
 			_hud.show_repair(UpgradeCatalog.find(&"elevator"), progress, _repair_elevator)
 	elif not _structures.chest_near(at).is_empty():
 		_loot(_structures.chest_near(at))
@@ -751,9 +782,6 @@ func _repair_elevator() -> void:
 func _tick_structures(delta: float) -> void:
 	_structures.follow(_player.position)
 	_on_camp_fallen(_structures.settle(_world.grid))
-	if not progress.elevator_found and _elevator.in_room(_player.position):
-		progress.elevator_found = true
-		_hud.notify("Você achou um elevador quebrado! Dá para consertar aqui ou na loja da base.")
 	if health < MAX_HEALTH and _structures.at_fire(_player.position):
 		_healing += FIRE_HEAL * delta
 		health = mini(health + int(_healing), MAX_HEALTH)
@@ -798,6 +826,7 @@ func use_compass() -> void:
 func _loot(structure: Dictionary) -> void:
 	var taken: PackedStringArray = []
 	var loot: Dictionary = structure["loot"]
+	var news: bool = false
 	for id: Variant in loot.keys():
 		var crystal: ConsumableDefinition = ConsumableCatalog.find(StringName(id))
 		while int(loot[id]) > 0 and crystal != null:
@@ -810,6 +839,7 @@ func _loot(structure: Dictionary) -> void:
 			amount += 1
 		if amount > 0:
 			stats.add("coletado." + String(id), amount)
+			news = _learn(StringName(id)) or news
 			taken.append("%d de %s" % [amount, ItemCatalog.label(StringName(id))])
 	_structures.refresh()
 	if taken.is_empty():
@@ -818,7 +848,7 @@ func _loot(structure: Dictionary) -> void:
 		return
 	_audio.play(&"chest")
 	stats.add("baus." + String(structure["kind"]))
-	_hud.notify("Baú: +%s%s" % [", ".join(taken), "" if StructureView.is_empty(structure) else ". O resto não coube."])
+	_hud.notify("Baú: +%s%s" % [", ".join(taken), "" if StructureView.is_empty(structure) else ". O resto não coube."] + (" Novidades na base!" if news else ""))
 	_save()
 
 
@@ -936,6 +966,7 @@ func _dev_level(upgrade: UpgradeDefinition, level: int) -> void:
 
 func _dev_item(id: StringName, amount: int) -> void:
 	progress.storage[id] = clampi(progress.stored(id) + amount, 0, SaveService.MAX_VALUE)
+	progress.learn(id)
 	_dev.refresh()
 	_save()
 

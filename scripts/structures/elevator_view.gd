@@ -46,10 +46,6 @@ func near_bottom(at: Vector2) -> bool:
 	return _close(at, bottom_spot)
 
 
-func in_room(at: Vector2) -> bool:
-	return Rect2(WorldGenerator.ELEVATOR_ROOM.position * TILE, WorldGenerator.ELEVATOR_ROOM.size * TILE).has_point(at)
-
-
 func lamps() -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	if working:

@@ -18,11 +18,13 @@ func _init() -> void:
 	for window: Vector2 in expected:
 		var scales: Vector2i = Vector2i(ViewScale.camera(window, visor.values[0]), ViewScale.camera(window, visor.values[1]))
 		_check(scales == expected[window], "escala em %s" % window)
+		_check(ViewScale.camera(window, visor.values[2]) < scales.y, "o visor 2 mostra mais em %s" % window)
 		var area: Vector2 = window / ViewScale.hud(window)
 		_check(area.x >= 480.0 and area.y >= 270.0, "interface cabe em %s" % window)
 	for height: int in range(360, 2200):
 		var half: float = height / float(ViewScale.camera(Vector2(height * 2, height), visor.values[1])) / 2.0
 		_check(highest - half > sky_top, "limite do céu aparece com altura %d" % height)
+		_check(highest - height / float(ViewScale.camera(Vector2(height * 2, height), visor.values[2])) / 2.0 > sky_top, "limite do céu com o visor 2 e altura %d" % height)
 	for item: ItemDefinition in ItemCatalog.ALL:
 		_check(item.icon != null, "ícone de %s" % item.id)
 	for crystal: ConsumableDefinition in ConsumableCatalog.ALL:

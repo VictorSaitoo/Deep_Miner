@@ -43,6 +43,8 @@ func _init() -> void:
 		if cells.values().count(&"impulse_crystal") > 10 + extra or cells.values().count(&"impulse_crystal") < 10 \
 				or cells.values().count(&"mining_crystal") > 10 + extra or cells.values().count(&"mining_crystal") < 10:
 			failures += 1
+		if _widest_hall(cells) < 12:
+			failures += 1  # sempre há um salão em Golden
 		var ruins: Rect2i = WorldGenerator.complex_area(seed_value)
 		for cell: Vector2i in cells:
 			if cells[cell] in [&"scrap_pile", &"dynamite", &"metal_wall"] and cell.y < WorldGenerator.GOLDEN_START and not ruins.grow(1).has_point(cell):
@@ -89,6 +91,19 @@ func _mountain_failures(cells: Dictionary[Vector2i, StringName], rows: PackedInt
 	if peaks.slice(0, 20).min() > 3 or peaks.slice(-20).min() > 3 or coal < 2 or coal > 8:
 		failures += 1
 	return failures
+
+
+## Maior trecho livre, na horizontal, com 4 blocos ou mais de altura.
+func _widest_hall(cells: Dictionary[Vector2i, StringName]) -> int:
+	var best: int = 0
+	for y: int in range(WorldGenerator.MINE_END + 3, WorldGenerator.HEIGHT - 4):
+		var run: int = 0
+		for x: int in WorldGenerator.WIDTH:
+			run = run + 1 if range(4).all(func(up: int) -> bool: return not cells.has(Vector2i(x, y - up))) else 0
+			best = maxi(best, run)
+			if best >= 12:
+				return best
+	return best
 
 
 ## O ferro não pode fechar o caminho de quem tem a picareta básica.
