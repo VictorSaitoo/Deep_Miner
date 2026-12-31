@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"gloves"
 display_name = "Luvas"
-description = "Leva um cristal e usa com F"
+description = "Permitem guardar um cristal para usar na hora certa, com a tecla F. Sem elas, o efeito começa assim que você o coleta."
 costs = Array[Dictionary]([{&"quartz": 20}])
 values = Array[float]([0.0, 1.0])
 icons = Array[Texture2D]([ExtResource("100")])

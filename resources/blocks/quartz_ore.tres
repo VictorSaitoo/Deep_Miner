@@ -17,4 +17,5 @@ display_name = "Quartzo"
 max_health = 4.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
 blast_proof = true
+footstep = &"crystal"
 texture = ExtResource("100")

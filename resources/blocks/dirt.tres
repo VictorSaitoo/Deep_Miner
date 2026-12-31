@@ -8,4 +8,5 @@ script = ExtResource("1")
 id = &"dirt"
 display_name = "Terra"
 max_health = 2.0
+footstep = &"dirt"
 texture = ExtResource("100")

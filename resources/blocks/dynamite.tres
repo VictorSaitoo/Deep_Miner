@@ -10,5 +10,6 @@ id = &"dynamite"
 display_name = "Dinamite"
 max_health = 1.0
 fuse_time = 2.5
+footstep = &"wood"
 texture = ExtResource("100")
 lit_texture = ExtResource("101")

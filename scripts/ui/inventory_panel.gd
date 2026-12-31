@@ -7,6 +7,7 @@ signal purchased(upgrade: UpgradeDefinition)
 signal crystal_requested(id: StringName)
 
 const ROW: Vector2 = Vector2(410, 18)
+const HINT_WIDTH: float = 230.0
 
 var _progress: Progress
 var _inventory: Inventory
@@ -19,6 +20,9 @@ var _bag_tab: Button
 var _shop_tab: Button
 var _weight: Label
 var _footer: Label
+var _hint: PanelContainer = PanelContainer.new()
+var _hint_title: Label = UiStyle.label("", UiStyle.ACCENT)
+var _hint_text: Label = UiStyle.label("")
 
 
 func setup(progress: Progress, inventory: Inventory) -> void:
@@ -62,6 +66,7 @@ func setup(progress: Progress, inventory: Inventory) -> void:
 	_footer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(_footer)
 	bottom.add_child(UiStyle.button("Fechar (E)", close))
+	_build_hint()
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -167,7 +172,7 @@ func _upgrade_row(upgrade: UpgradeDefinition) -> void:
 		effect += " → " + upgrade.value_text(level + 1)
 	text.add_child(UiStyle.label(effect, UiStyle.MUTED))
 	row.add_child(text)
-	row.tooltip_text = upgrade.description
+	row.set_meta(&"upgrade", upgrade)
 	if maxed:
 		row.add_child(UiStyle.label("Máximo", UiStyle.ACCENT))
 		return
@@ -180,6 +185,51 @@ func _upgrade_row(upgrade: UpgradeDefinition) -> void:
 	button.disabled = not _progress.can_buy(upgrade)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(button)
+
+
+# Descrição ao passar o mouse, com a fonte e a escala do jogo (a dica padrão do Godot não segue nenhuma das duas).
+func _build_hint() -> void:
+	var opaque: StyleBoxFlat = UiStyle.box(Color("1d1728"), UiStyle.ACCENT, 6)
+	_hint.add_theme_stylebox_override("panel", opaque)
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.visible = false
+	var body: VBoxContainer = VBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_child(body)
+	body.add_child(_hint_title)
+	_hint_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_text.custom_minimum_size.x = HINT_WIDTH
+	body.add_child(_hint_text)
+	_root.add_child(_hint)
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		point_at(_root.get_local_mouse_position())
+
+
+## Mostra a descrição da melhoria sob o ponto, sem sair da tela.
+func point_at(mouse: Vector2) -> void:
+	var target: UpgradeDefinition = null
+	if _shop_open and _area(_scroll).has_point(mouse):
+		for row: Control in _rows.get_children():
+			if row.has_meta(&"upgrade") and _area(row).has_point(mouse):
+				target = row.get_meta(&"upgrade")
+	_hint.visible = target != null
+	if target == null:
+		return
+	_hint_title.text = target.display_name
+	_hint_text.text = target.description
+	_hint.size = Vector2.ZERO  # encolhe até o texto
+	var spot: Vector2 = mouse + Vector2(10, 12)
+	if spot.y + _hint.size.y > _root.size.y:
+		spot.y = mouse.y - _hint.size.y - 6.0
+	_hint.position = spot.clamp(Vector2.ZERO, (_root.size - _hint.size).max(Vector2.ZERO)).round()
+
+
+# Retângulo do controle nas coordenadas da raiz.
+func _area(control: Control) -> Rect2:
+	return Rect2(control.global_position - _root.global_position, control.size)
 
 
 # Categorias na ordem em que aparecem no catálogo.

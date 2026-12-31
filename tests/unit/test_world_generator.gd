@@ -42,6 +42,8 @@ func _init() -> void:
 		if not cells.values().has(&"iron_ore") or not _reaches_bottom(cells):
 			failures += 1
 		for x: int in WorldGenerator.WIDTH:
+			if cells[Vector2i(x, rows[x])] != &"dirt":
+				failures += 1  # grama só sobre terra
 			for y: int in range(WorldGenerator.SURFACE, WorldGenerator.SURFACE + 5):
 				if not cells.has(Vector2i(x, y)):
 					failures += 1

@@ -18,7 +18,7 @@ shape = SubResource("shape")
 [node name="Body" type="Sprite2D" parent="."]
 texture = ExtResource("3")
 offset = Vector2(0, -1)
-hframes = 11
+hframes = 20
 script = ExtResource("2")
 
 [node name="Camera" type="Camera2D" parent="."]

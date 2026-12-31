@@ -9,7 +9,7 @@
 script = ExtResource("1")
 id = &"copper_pickaxe"
 display_name = "Picareta"
-description = "Cobre quebra ferro; a de ferro é ainda mais rápida"
+description = "Quebra os blocos mais rápido. A de cobre passa a minerar ferro; a de ferro é a mais rápida de todas."
 costs = Array[Dictionary]([{&"copper": 15}, {&"iron": 18}])
 values = Array[float]([4.0, 7.0, 11.0])
 icons = Array[Texture2D]([ExtResource("100"), ExtResource("101"), ExtResource("102")])

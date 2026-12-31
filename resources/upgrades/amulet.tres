@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"amulet"
 display_name = "Amuleto de quartzo"
-description = "Perde menos ao morrer (75%, depois 50%)"
+description = "Ao morrer, você perde o que está na mochila. O amuleto salva um quarto da carga; no nível 2, metade."
 costs = Array[Dictionary]([{&"quartz": 30}, {&"quartz": 60}])
 values = Array[float]([1.0, 0.75, 0.5])
 icons = Array[Texture2D]([ExtResource("100")])

@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"backpack"
 display_name = "Mochila maior"
-description = "Carrega mais peso"
+description = "Aumenta o peso que você consegue carregar antes de precisar voltar à base."
 costs = Array[Dictionary]([{&"copper": 20}, {&"iron": 12}, {&"iron": 24}])
 values = Array[float]([100.0, 150.0, 225.0, 325.0])
 icons = Array[Texture2D]([ExtResource("100")])

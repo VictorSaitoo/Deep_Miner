@@ -9,6 +9,8 @@ script = ExtResource("2")
 item_id = &"coal"
 min_amount = 1
 max_amount = 2
+rich_chance = 0.08
+rich_amount = 3
 
 [resource]
 script = ExtResource("1")
@@ -17,4 +19,5 @@ display_name = "Carvão"
 max_health = 3.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
 blast_proof = true
+footstep = &"coal"
 texture = ExtResource("100")

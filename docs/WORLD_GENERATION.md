@@ -62,3 +62,7 @@ Carvão: 130 veios em terra e pedra. Cavernas Cristalinas: área de 40×34 a par
 ## Gerador v7 (1.3.0-alpha.1)
 
 Montanhas nos dois cantos: 14 a 19 blocos de largura, até 6 de altura e degraus de até 2 (o pulo alcança 3). Terra por fora, pedra por dentro e de 2 a 4 blocos de carvão no interior de cada uma. `surface_rows` dá a primeira linha de terreno por coluna. O sorteio é separado: o subsolo é o mesmo da v6.
+
+## Gerador v8 (1.3.0-alpha.3)
+
+A primeira camada de terreno, onde nasce a grama, é sempre terra: antes, veios de carvão e cobre podiam subir até ela. O resto do mapa de cada seed é o mesmo da v7.

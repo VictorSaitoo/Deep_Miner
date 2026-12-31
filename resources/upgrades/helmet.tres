@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"helmet"
 display_name = "Capacete"
-description = "Metade do dano de explosão"
+description = "Reduz pela metade o dano das explosões de dinamite."
 costs = Array[Dictionary]([{&"scrap": 15}])
 values = Array[float]([1.0, 0.5])
 icons = Array[Texture2D]([ExtResource("100")])

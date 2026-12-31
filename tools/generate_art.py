@@ -89,36 +89,84 @@ def stone(rng):
     return img
 
 
-def ore(shapes, dark, mid, light):
-    """Minério: pedra com pepitas de forma própria (reconhecível sem a cor)."""
-    def make(rng):
+# Pedaços de minério por tamanho: grande (1 no bloco), médio (2) e pequeno (3 ou 4).
+PIECES = {
+    "coal": (["..####.|.######|#######|#######|.#####.|..###..", "###....|#####..|#######|.######|.######|...###.", "..###...|.######.|########|.#######|..####.."],
+             [".###.|#####|#####|.####|..##.", "####.|#####|.####|.###.", "..##.|.####|#####|####."],
+             [".##.|####|####|.##.", "###.|####|.###", ".###|####|##.."]),
+    # Cobre bruto: caroços arredondados. Ferro bruto: lascas de pedra, mais angulosas.
+    "copper": (["..##....|.#####..|#######.|########|.#######|..##.##.", "...##..|.#####.|#######|#######|.######|..###..", ".##.###.|########|########|.######.|..####.."],
+               [".##..|####.|#####|.####|..##.", ".###.|#####|####.|.##..", "..##|.###|####|####|.##."],
+               [".##.|####|.###", "##.|###|###|.#.", ".##|###|##."]),
+    "iron": (["...###..|.######.|########|########|.#######|..####..", ".####...|#######.|########|########|.######.|...###..", "....###.|..######|########|#######.|######..|.###...."],
+             ["..##.|#####|#####|####.|.##..", ".###.|#####|#####|..###", "###..|#####|#####|.###."],
+             [".##.|####|####|##..", "###.|####|.###", "..##|####|####|.##."]),
+    "quartz": (["...#..|..##..|..###.|.####.|.#####|######|######|.####.|..##..", "..#....|.##..#.|.###.##|####.##|#######|.######|..####."],
+               [".#..|.##.|####|####|####|.##.|.##.", "..#.|.##.|.###|####|###.|##..", ".#..|.##.|.###|####|.###|..##"],
+               [".#.|##.|###|###|.##", ".##|.##|###|##.|##.", ".#.|.##|###|###|.#."]),
+}
+
+
+def shaded(mask, dark, mid, light, sideways=False, spots=None, rng=None):
+    """Luz vem de cima; nos cristais, da esquerda, para parecerem facetas."""
+    rows = mask.split("|")
+    img = new(len(rows[0]), len(rows))
+    solid = lambda x, y: 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] == "#"
+    for y in range(len(rows)):
+        for x in range(len(rows[0])):
+            if solid(x, y):
+                lit, shade = (solid(x - 1, y), solid(x + 1, y)) if sideways else (solid(x, y - 1), solid(x, y + 1))
+                color = light if not lit else dark if not shade else mid
+                if spots and rng.random() < 0.34:
+                    color = rng.choice(spots)  # pintas do minério bruto
+                img.putpixel((x, y), rgba(color))
+    return img
+
+
+def scatter(rng, pieces):
+    """Espalha os pedaços com contorno, sem encostar um no outro, para dar para contar."""
+    while True:
+        taken, layer = set(), new(T, T)
+        for piece in pieces:
+            for _ in range(60):
+                x, y = rng.randint(1, T - 1 - piece.width), rng.randint(1, T - 1 - piece.height)
+                near = {(x + px + dx, y + py + dy) for px in range(piece.width) for py in range(piece.height) if piece.getpixel((px, py))[3]
+                        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))}
+                if not near & taken:
+                    taken |= near
+                    if len(pieces) < 4:  # sobra pedra entre os contornos
+                        taken |= {(a + dx, b + dy) for a, b in near for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+                    layer.alpha_composite(piece, (x, y))
+                    break
+            else:
+                break
+        else:
+            return outline(layer, "#2b2a3a")
+
+
+def ore(kind, dark, mid, light, spots=None):
+    def make(rng, amount):
         img = stone(rng)
-        layer = new(T, T)
-        draw = ImageDraw.Draw(layer)
-        flip = rng.random() < 0.5
-        for shape in shapes:
-            draw.polygon([(T - 1 - x if flip else x, y) for x, y in shape], fill=rgba(mid))
-        shaded = layer.copy()
-        for y in range(T):
-            for x in range(T):
-                if not layer.getpixel((x, y))[3]:
-                    continue
-                above = y > 0 and layer.getpixel((x, y - 1))[3]
-                below = y < T - 1 and layer.getpixel((x, y + 1))[3]
-                if not above:
-                    shaded.putpixel((x, y), rgba(light))
-                elif not below:
-                    shaded.putpixel((x, y), rgba(dark))
-        img.alpha_composite(outline(shaded, "#2b2a3a"))
+        size = min(amount, 3) - 1
+        pieces = []
+        for mask in rng.sample(PIECES[kind][size] * 2, amount):
+            piece = shaded(mask, dark, mid, light, kind == "quartz", spots, rng)
+            pieces.append(piece.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if rng.random() < 0.5 else piece)
+        img.alpha_composite(scatter(rng, pieces))
         return img
     return make
 
 
-ROUND = [[(3, 3), (5, 2), (7, 3), (7, 5), (5, 6), (3, 5)], [(10, 7), (12, 7), (13, 9), (12, 11), (10, 11), (9, 9)],
-         [(3, 11), (5, 10), (6, 12), (4, 13)]]
-BARS = [[(2, 3), (8, 3), (8, 5), (2, 5)], [(7, 8), (13, 8), (13, 10), (7, 10)], [(2, 12), (6, 12), (6, 13), (2, 13)]]
-LUMPS = [[(2, 2), (7, 2), (9, 5), (7, 8), (3, 7)], [(8, 9), (12, 8), (14, 11), (12, 13), (8, 13)]]
-SHARDS = [[(4, 1), (6, 5), (5, 9), (3, 9), (2, 5)], [(10, 5), (13, 9), (11, 14), (9, 13), (8, 9)]]
+def jump_crystal(draw, dark, mid, light):
+    """Irmão do cristal de mineração, com as pontas viradas para cima, como uma seta."""
+    for flip in (False, True):
+        side = lambda points: [(15 - x if flip else x, y) for x, y in points]
+        draw.polygon(side([(6, 5), (1, 10), (1, 13), (6, 10)]), fill=rgba(dark if flip else mid))
+        draw.line(side([(5, 5), (1, 9)]), fill=rgba(mid if flip else light))
+    draw.polygon([(7, 1), (8, 1), (11, 7), (8, 14), (7, 14), (4, 7)], fill=rgba(mid))
+    draw.line([(7, 1), (4, 7)], fill=rgba(light))
+    draw.line([(10, 8), (8, 14)], fill=rgba(dark))
+    draw.rectangle([7, 6, 8, 7], fill=rgba("#ffffff"))
 
 
 def crystal(facing_up, dark, mid, light):
@@ -130,9 +178,7 @@ def crystal(facing_up, dark, mid, light):
         layer = new(T, T)
         draw = ImageDraw.Draw(layer)
         if facing_up:
-            for top in (2, 8):
-                draw.polygon([(7, top), (8, top), (13, top + 5), (10, top + 5), (8, top + 3), (7, top + 3), (5, top + 5), (2, top + 5)], fill=rgba(mid))
-                draw.line([(7, top), (2, top + 5)], fill=rgba(light))
+            jump_crystal(draw, dark, mid, light)
         else:
             draw.polygon([(7, 1), (8, 1), (10, 7), (8, 14), (7, 14), (5, 7)], fill=rgba(mid))
             draw.polygon([(1, 7), (7, 5), (14, 7), (14, 8), (7, 10), (1, 8)], fill=rgba(mid))
@@ -161,19 +207,20 @@ def metal_wall(rng):
     return img
 
 
-def scrap(rng):
+GEAR = "..#..|.###.|##.##|.###.|..#.."
+SCRAPS = ((GEAR, "#a87a1e", "#e8b93c", "#ffe9a0"), ("####|####|####|.##.", "#6f7a7c", "#a9b4b4", "#e2eded"), ("..##|.###|###.|##..", "#8f5a22", "#c98f2c", "#eec27a"),
+          ("######|######", "#6f7a7c", "#a9b4b4", "#e2eded"), (GEAR, "#6b4a34", "#a8734a", "#d6a274"))
+
+BIG_SCRAPS = (("..##.##..|.#######.|###...###|##.....##|.#.....#.|##.....##|###...###|.#######.|..##.##..", "#a87a1e", "#e8b93c", "#ffe9a0"),
+              ("#######.|########|########|.######.|..####..", "#6f7a7c", "#a9b4b4", "#e2eded"),
+              ("......###|....####.|..####...|####.....|##.......", "#8f5a22", "#c98f2c", "#eec27a"),
+              ("###...###|#########|###...###", "#6b4a34", "#a8734a", "#d6a274"))
+
+
+def scrap(rng, amount):
     img = ground(rng, "#5a4a3c", "#46392f", "#6d5b49", "#342a24", 6)
-    layer = new(T, T)
-    draw = ImageDraw.Draw(layer)
-    # Engrenagem e viga em X.
-    draw.line([(2, 13), (13, 4)], fill=rgba("#c98f2c"), width=2)
-    draw.ellipse([3, 2, 9, 8], fill=rgba("#e8b93c"))
-    for x, y in ((6, 1), (6, 9), (2, 5), (10, 5)):
-        layer.putpixel((x, y), rgba("#e8b93c"))
-    draw.rectangle([5, 4, 7, 6], fill=rgba("#5a4a3c"))
-    draw.rectangle([10, 10, 13, 13], fill=rgba("#a9b4b4"))
-    draw.line([(10, 10), (13, 10)], fill=rgba("#e2eded"))
-    img.alpha_composite(outline(layer))
+    pieces = [shaded(*choice) for choice in ([rng.choice(BIG_SCRAPS)] if amount == 1 else rng.sample(SCRAPS, amount))]
+    img.alpha_composite(scatter(rng, pieces))
     return img
 
 
@@ -198,18 +245,33 @@ def dynamite(lit):
 
 BLOCKS = {
     "dirt": (dirt, 6), "stone": (stone, 6),
-    "copper_ore": (ore(ROUND, "#b04d1e", "#ec8232", "#ffc07a"), 4),
-    "iron_ore": (ore(BARS, "#a8836f", "#e6c9b4", "#fff4e6"), 4),
-    "coal_ore": (ore(LUMPS, "#0d0c12", "#1f1d29", "#5a5870"), 4),
-    "quartz_ore": (ore(SHARDS, "#5aa6d8", "#a5ecff", "#ffffff"), 4),
     "impulse_crystal": (crystal(True, "#1f9e62", "#4df08f", "#e4ffb8"), 1),
     "mining_crystal": (crystal(False, "#b02a6a", "#ff5f9e", "#ffd0e4"), 1),
-    "metal_wall": (metal_wall, 4), "scrap_pile": (scrap, 1),
+    "metal_wall": (metal_wall, 4),
     "dynamite": (dynamite(False), 1), "dynamite_lit": (dynamite(True), 1),
 }
 
+# Escuro, meio, claro e pintas: azinhavre no cobre, ferrugem no ferro.
+RAW_COPPER = ("#a3481f", "#dd7434", "#ffb273", ("#4d9c84", "#b9552a", "#f0935a"))
+RAW_IRON = ("#7a5344", "#b98f79", "#e9cdb9", ("#9c4f2e", "#9d7462", "#cfa891"))
+# Uma linha por quantidade que o bloco solta, na ordem dos .tres; oito desenhos em cada.
+ORES = {
+    "copper_ore": (ore("copper", *RAW_COPPER), (1, 2, 3)),
+    "iron_ore": (ore("iron", *RAW_IRON), (1, 2, 3)),
+    "coal_ore": (ore("coal", "#0d0c12", "#1f1d29", "#5a5870"), (1, 2, 3)),
+    "quartz_ore": (ore("quartz", "#5aa6d8", "#a5ecff", "#ffffff"), (2, 3, 4)),
+    "scrap_pile": (scrap, (1, 2, 3)),
+}
+ORE_VARIANTS = 8
+
 
 def blocks():
+    for name, (make, amounts) in ORES.items():
+        rng = random.Random(name)
+        sheet = new(T * ORE_VARIANTS, T * len(amounts))
+        for row, amount in enumerate(amounts):
+            sheet.paste(strip([make(rng, amount) for _ in range(ORE_VARIANTS)]), (0, row * T))
+        save(sheet, f"blocks/{name}.png")
     for name, (make, variants) in BLOCKS.items():
         rng = random.Random(name)
         save(strip([make(rng) for _ in range(variants)]), f"blocks/{name}.png")
@@ -250,63 +312,98 @@ def blocks():
 
 # --- Minerador --------------------------------------------------------------
 
+# Tronco e pernas são folhas separadas: dá para minerar andando.
 BODY = """
-...oooooo...
-..oyyyyyyo..
-.oyYYyyyylo.
-.oyyyyyyyLLo
-.oooooooooo.
-.ohssssksko.
-.ohssssssso.
-..obbssbbo..
-..obbbbbbo..
-.orrbbbbrro.
-.orruuuurro.
-.orruuuurro.
-.osruUUurso.
-..ouuuuuuo..
-..ouuuuuuo..
+....oooooo....
+..ooyyyyyyoo..
+.oyyYYyyyyylo.
+.oyYYyyyyylLLo
+oyyYyyyyyylLLo
+odddddddddddoo
+.oohhsssssso..
+.ohhsssskskso.
+.ohhsssskskSo.
+.ohbbssssssno.
+..obbbssbbbo..
+..obBbbbbbbo..
+.orrbBbbbbro..
+.orRrbbbbrroo.
+.orRrubburrro.
+.orrruuuuurro.
+..oeeeeGGeeo..
+..ouuuuuuuUo..
+..ovvuuuuuuo..
 """.strip().split("\n")
-COLORS = {"o": OUTLINE, "y": "#f2b632", "Y": "#ffe07a", "l": "#cfd6e6", "L": "#fffbd0", "h": "#6e4023", "s": "#f0b98d",
-          "k": "#2a1c2c", "b": "#8a4f2a", "r": "#3a9583", "u": "#565a86", "U": "#d9c7a0"}
+COLORS = {"o": OUTLINE, "y": "#f2b632", "Y": "#ffe07a", "d": "#b9791c", "l": "#cfd6e6", "L": "#fffbd0", "h": "#6e4023", "s": "#f0b98d",
+          "S": "#d99a70", "n": "#e09a78", "k": "#2a1c2c", "b": "#8a4f2a", "B": "#a86a3c", "r": "#3a9583", "R": "#2b7468", "u": "#565a86",
+          "U": "#6d72a3", "v": "#454870", "e": "#5a3a28", "G": "#f2c14e"}
 F = 32
 FEET = 27
+HIP = 20
+SHOULDER = (16, 17)
 
 
-def leg(draw, x, dx, dy):
-    draw.rectangle([x + dx, 19, x + 3 + dx, FEET - 3 - dy], fill=rgba("#454870"))
-    draw.rectangle([x + dx, FEET - 3 - dy, x + 3 + dx, FEET - 1 - dy], fill=rgba("#6b3f28"))
-    draw.point((x + 4 + dx, FEET - 1 - dy), fill=rgba("#6b3f28"))
-    draw.line([(x + dx, FEET - 1 - dy), (x + 4 + dx, FEET - 1 - dy)], fill=rgba("#402618"))
+def leg(foot, lift, far):
+    """Perna curta, do quadril ao pé; a de trás é mais escura."""
+    layer = new(F, F)
+    draw = ImageDraw.Draw(layer)
+    hip = 13 if far else 16
+    cloth, side, boot, sole = ("#393c60", "#30324f", "#53301f", "#33201a") if far else ("#565a86", "#454870", "#744629", "#402618")
+    bottom = FEET - lift
+    for y in range(HIP, bottom - 2):
+        x = hip + round(foot * (y - HIP + 1) / (FEET - 2 - HIP))
+        draw.line([(x, y), (x + 2, y)], fill=rgba(cloth))
+        draw.point((x, y), fill=rgba(side))
+    x = hip + foot
+    draw.rectangle([x, bottom - 3, x + 2, bottom - 1], fill=rgba(boot))
+    draw.point((x + 3, bottom - 2), fill=rgba(boot))
+    draw.line([(x, bottom - 1), (x + 3, bottom - 1)], fill=rgba(sole))
+    return outline(layer)
 
 
-def miner(bob=0, back=(0, 0), front=(0, 0), arm=None):
-    legs = new(F, F)
-    draw = ImageDraw.Draw(legs)
-    leg(draw, 12, *back)
-    leg(draw, 16, *front)
-    img = outline(legs)
-    for y, row in enumerate(BODY):
-        for x, key in enumerate(row):
-            if key != ".":
-                img.putpixel((10 + x, 5 + y + bob), rgba(COLORS[key]))
-    if arm is not None:
-        limb = new(F, F)
-        ImageDraw.Draw(limb).line([(17, 16 + bob), arm], fill=rgba("#4fb39e"), width=2)
-        ImageDraw.Draw(limb).rectangle([arm[0], arm[1], arm[0] + 1, arm[1] + 1], fill=rgba("#f0b98d"))
-        img.alpha_composite(outline(limb))
+def legs(back=(0, 0), front=(0, 0)):
+    img = leg(*back, True)
+    img.alpha_composite(leg(*front, False))
     return img
 
 
-# Mão em cada momento do golpe; a picareta é desenhada a partir dela.
-HANDS = [(18, 11), (22, 14), (21, 18)]
-TIPS = [(12, 2), (28, 6), (30, 20)]
-
-
-def pickaxe_frame(hand, tip, metal, shine):
+def arm(hand, bob, far=False):
     layer = new(F, F)
     draw = ImageDraw.Draw(layer)
-    draw.line([hand, tip], fill=rgba("#9a6236"), width=2)
+    draw.line([(SHOULDER[0] + (2 if far else -2), SHOULDER[1] + bob), hand], fill=rgba("#2b7468" if far else "#4fb39e"), width=2)
+    draw.rectangle([hand[0], hand[1], hand[0] + 1, hand[1] + 1], fill=rgba("#c98f68" if far else "#f0b98d"))
+    return outline(layer)
+
+
+def torso(bob=0, hand=(13, 21), other=None):
+    img = arm(other, bob, True) if other else new(F, F)
+    body = new(F, F)
+    for y, row in enumerate(BODY):
+        for x, key in enumerate(row):
+            if key != ".":
+                body.putpixel((9 + x, 4 + y + bob), rgba(COLORS[key]))
+    img.alpha_composite(body)
+    img.alpha_composite(arm(hand, bob))
+    return img
+
+
+# Golpe em seis tempos: ergue, segura, desce, acerta e volta. Ângulo da picareta em graus.
+SWING = (-128, -118, -70, -8, 28, -50)
+METALS = [("#a5713e", "#d6a46a"), ("#d9762c", "#ffc07a"), ("#cfd8e6", "#ffffff")]  # madeira, cobre, ferro
+HANDLES = ["#7a4a2a", "#9a6236", "#9a6236"]
+
+
+def swing(angle):
+    """Mão e ponta da picareta neste momento do golpe."""
+    a, b = math.radians(max(angle, -100)), math.radians(angle)
+    hand = (SHOULDER[0] + math.cos(a) * 5, SHOULDER[1] - 1 + math.sin(a) * 5)
+    return tuple(map(round, hand)), (round(hand[0] + math.cos(b) * 8), round(hand[1] + math.sin(b) * 8))
+
+
+def pickaxe_frame(hand, tip, handle, metal, shine):
+    layer = new(F, F)
+    draw = ImageDraw.Draw(layer)
+    draw.line([hand, tip], fill=rgba(handle), width=2)
     angle = math.atan2(tip[1] - hand[1], tip[0] - hand[0])
     points = []
     for i in range(-5, 6):
@@ -317,19 +414,22 @@ def pickaxe_frame(hand, tip, metal, shine):
     return outline(layer)
 
 
-METALS = [("#8d93a5", "#c9cfdd"), ("#d9762c", "#ffc07a"), ("#cfd8e6", "#ffffff")]
-
-
 def player():
-    frames = [miner(), miner(1),
-              miner(0, (-3, 1), (2, 0)), miner(1, (-1, 0), (0, 1)), miner(0, (2, 0), (-3, 1)), miner(1, (0, 1), (-1, 0)),
-              miner(-1, (-1, 1), (1, 3)), miner(0, (-2, 2), (2, 0))]
-    frames += [miner(0 if i == 0 else 1, (-1, 0), (1, 0), hand) for i, hand in enumerate(HANDS)]
+    cycle = [i / 8 * math.tau for i in range(8)]
+    stride = lambda p: (round(2 * math.cos(p)), round(max(0.0, -math.sin(p)) * 2))
+    leg_frames = [legs()] + [legs(stride(p + math.pi), stride(p)) for p in cycle]
+    leg_frames += [legs((-1, 2), (1, 3)), legs((-2, 1), (1, 0))]  # subindo, caindo
+    save(strip(leg_frames), "player/legs.png")
+    down = [abs(math.cos(p)) > 0.8 for p in cycle]
+    frames = [torso(0), torso(0, (13, 21)), torso(1, (13, 22)), torso(1, (13, 22))]
+    frames += [torso(int(low), (13 - round(3 * math.cos(p)), 21 - round(abs(math.cos(p)))), (17 + round(3 * math.cos(p)), 21)) for p, low in zip(cycle, down)]
+    frames += [torso(0, (11, 14), (21, 13)), torso(0, (10, 16), (22, 16))]
+    frames += [torso(int(angle > -20), swing(angle)[0]) for angle in SWING]
     save(strip(frames), "player/miner.png")
-    sheet = new(F * 3, F * 3)
+    sheet = new(F * len(SWING), F * len(METALS))
     for level, (metal, shine) in enumerate(METALS):
-        for i in range(3):
-            sheet.paste(pickaxe_frame(HANDS[i], TIPS[i], metal, shine), (i * F, level * F))
+        for i, angle in enumerate(SWING):
+            sheet.paste(pickaxe_frame(*swing(angle), HANDLES[level], metal, shine), (i * F, level * F))
     save(sheet, "player/pickaxe.png")
 
 
@@ -516,20 +616,24 @@ def nugget(name, dark, mid, light):
 
 
 def icons():
-    nugget("copper", "#b04d1e", "#ec8232", "#ffd09a")
-    icon("iron", ("p", [(2, 11), (4, 5), (12, 5), (14, 11)], "#e6c9b4"), ("p", [(2, 11), (14, 11), (13, 12), (3, 12)], "#a8836f"),
-         ("l", [(4, 5), (12, 5)], "#fff4e6"), ("l", [(6, 8), (10, 8)], "#a8836f"))
+    for name, colors, mask in (("copper", RAW_COPPER, "....###.....|..######....|.########...|.#########..|###########.|############|.###########|.##########.|..####.###..|...##......."),
+                               ("iron", RAW_IRON, ".....####...|...#######..|.##########.|############|############|############|.###########|.##########.|..########..|....####....")):
+        *shades, spots = colors
+        img = new(T, T)
+        img.alpha_composite(shaded(mask, *shades, False, spots, random.Random(name + " bruto")), (2, 3))
+        save(outline(img), f"icons/{name}.png")
     nugget("coal", "#15131c", "#33303f", "#8b88a3")
     icon("quartz", ("p", [(8, 1), (11, 6), (10, 13), (6, 13), (5, 6)], "#a5ecff"), ("p", [(3, 7), (5, 9), (5, 13), (3, 13), (2, 10)], "#5aa6d8"),
          ("p", [(13, 6), (14, 9), (13, 13), (11, 13), (11, 9)], "#5aa6d8"), ("l", [(8, 2), (6, 6), (7, 12)], "#ffffff"))
     icon("scrap", ("e", [3, 3, 12, 12], "#e8b93c"), ("r", [7, 1, 8, 14], "#e8b93c"), ("r", [1, 7, 14, 8], "#e8b93c"),
          ("e", [5, 5, 10, 10], "#9c7420"), ("r", [7, 7, 8, 8], "#17121f"), ("l", [(4, 5), (6, 3)], "#ffe9a0"))
-    icon("crystal_impulse", ("p", [(7, 1), (8, 1), (13, 7), (2, 7)], "#4df08f"), ("r", [6, 7, 9, 10], "#4df08f"), ("r", [6, 12, 9, 13], "#1f9e62"),
-         ("l", [(7, 2), (3, 6)], "#e4ffb8"))
+    img = new(T, T)
+    jump_crystal(ImageDraw.Draw(img), "#1f9e62", "#4df08f", "#e4ffb8")
+    save(outline(img), "icons/crystal_impulse.png")
     icon("crystal_mining", ("p", [(7, 1), (8, 1), (10, 7), (8, 14), (7, 14), (5, 7)], "#ff5f9e"), ("p", [(1, 7), (7, 5), (14, 7), (14, 8), (7, 10), (1, 8)], "#ff5f9e"),
          ("l", [(7, 2), (5, 7)], "#ffd0e4"), ("r", [7, 7, 8, 8], "#ffffff"))
     for i, (metal, shine) in enumerate(METALS):
-        icon(f"pickaxe_{i}", ("l", [(3, 13), (10, 6)], "#9a6236", 2), ("l", [(4, 3), (8, 3), (12, 7), (12, 11)], metal, 2), ("l", [(4, 2), (8, 2)], shine))
+        icon(f"pickaxe_{i}", ("l", [(3, 13), (10, 6)], HANDLES[i], 2), ("l", [(4, 3), (8, 3), (12, 7), (12, 11)], metal, 2), ("l", [(4, 2), (8, 2)], shine))
     icon("boots", ("p", [(5, 2), (10, 2), (10, 8), (14, 10), (14, 13), (4, 13)], "#8a5232"), ("r", [4, 12, 14, 13], "#cfd8e6"), ("l", [(6, 3), (6, 10)], "#bd7c4c"),
          ("r", [5, 2, 10, 3], "#d8a070"))
     icon("backpack", ("r", [3, 5, 12, 13], "#b5713c"), ("p", [(3, 5), (5, 2), (10, 2), (12, 5)], "#d08d50"), ("r", [3, 7, 12, 7], "#7a4527"),

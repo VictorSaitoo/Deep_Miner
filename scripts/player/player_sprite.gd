@@ -4,23 +4,32 @@ extends Sprite2D
 
 signal stepped
 
-const WALK_FRAMES: int = 4
-const STEP_PIXELS: float = 7.0  # distância andada por quadro
-const SWING_TIME: float = 0.09
+const WALK_FRAMES: int = 8
+const STEP_PIXELS: float = 3.5  # distância andada por quadro
+const SWING_FRAMES: int = 6
+const SWING_TIME: float = 0.045
+const LEGS: Texture2D = preload("res://assets/sprites/player/legs.png")
+# Folha do tronco: 4 parado, 8 andando, subindo, caindo e 6 do golpe. Pernas: parado, 8 andando, subindo e caindo.
 const PICKAXES: Texture2D = preload("res://assets/sprites/player/pickaxe.png")
 
 var tool_level: int = 0
 var _walked: float = 0.0
 var _clock: float = 0.0
 var _pickaxe: Sprite2D = Sprite2D.new()
+var _legs: Sprite2D = Sprite2D.new()
 
 
 func _ready() -> void:
 	_pickaxe.texture = PICKAXES
-	_pickaxe.hframes = 3
+	_pickaxe.hframes = SWING_FRAMES
 	_pickaxe.vframes = 3
 	_pickaxe.offset = offset
 	add_child(_pickaxe)
+	_legs.texture = LEGS
+	_legs.hframes = LEGS.get_width() / LEGS.get_height()
+	_legs.offset = offset
+	_legs.show_behind_parent = true
+	add_child(_legs)
 
 
 func _process(delta: float) -> void:
@@ -33,21 +42,23 @@ func _process(delta: float) -> void:
 		flip_h = body.velocity.x < 0.0
 	_pickaxe.visible = mining
 	_pickaxe.flip_h = flip_h
+	_legs.flip_h = flip_h
 	if mining:
-		var swing: int = [0, 1, 2][int(_clock / SWING_TIME) % 3]
-		frame = 8 + swing
+		var swing: int = int(_clock / SWING_TIME) % SWING_FRAMES
+		frame = 6 + WALK_FRAMES + swing
 		_pickaxe.frame_coords = Vector2i(swing, clampi(tool_level, 0, 2))
-	elif not body.is_on_floor():
-		frame = 6 if body.velocity.y < 0.0 else 7
-	elif absf(body.velocity.x) <= 5.0:
-		frame = int(_clock * 1.6) % 2
 	if not body.is_on_floor() or absf(body.velocity.x) <= 5.0:
 		_walked = 0.0
+		var air: int = 0 if body.is_on_floor() else 1 if body.velocity.y < 0.0 else 2
+		_legs.frame = 0 if air == 0 else WALK_FRAMES + air
+		if not mining:
+			frame = int(_clock * 3.2) % 4 if air == 0 else 3 + WALK_FRAMES + air
 		return
 	var before: int = int(_walked / STEP_PIXELS)
 	_walked += absf(body.velocity.x) * delta
 	var now: int = int(_walked / STEP_PIXELS)
+	_legs.frame = 1 + now % WALK_FRAMES
 	if not mining:
-		frame = 2 + now % WALK_FRAMES
-	if now != before and now % 2 == 0:
+		frame = 4 + now % WALK_FRAMES
+	if now != before and now % (WALK_FRAMES / 2) == 0:  # um pé toca o chão
 		stepped.emit()

@@ -2,7 +2,8 @@ class_name GameAudio
 extends Node
 ## Toca efeitos e ambiente. Só observa o jogo: nenhuma regra depende daqui.
 
-const VARIANTS: Dictionary[StringName, int] = {&"step": 3, &"pick": 3}
+const VARIANTS: Dictionary[StringName, int] = {&"pick": 3, &"step_dirt": 4, &"step_grass": 4, &"step_stone": 4, &"step_ore": 4,
+	&"step_coal": 4, &"step_wood": 4, &"step_metal": 4, &"step_crystal": 4}
 const AMBIENTS: Array[StringName] = [&"ambient_surface", &"ambient_mine", &"ambient_crystal", &"ambient_complex"]
 const VOICES: int = 10
 const FADE: float = 1.5  # segundos para trocar de ambiente
@@ -46,6 +47,11 @@ func play(id: StringName, gap: float = 0.0) -> void:
 	voice.stream = _stream("%s_%d" % [id, randi() % VARIANTS[id]] if VARIANTS.has(id) else String(id))
 	voice.pitch_scale = randf_range(0.94, 1.06) if VARIANTS.has(id) else 1.0
 	voice.play()
+
+
+## surface: `footstep` do bloco pisado.
+func step(surface: StringName) -> void:
+	play(StringName("step_" + surface))
 
 
 func set_ambient(id: StringName) -> void:
