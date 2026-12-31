@@ -1,0 +1,12 @@
+# Decisão 015 — Estilo e escopo visual da 1.3.0
+
+**Data:** 2026-12-30
+**Estado:** aprovada pelo responsável; câmera e detalhes das montanhas pendentes
+
+- Estilo: mistura de misterioso e colorido.
+- Arte feita pelo assistente; sons do projeto ou de bibliotecas gratuitas.
+- Inventário na tela do E, com o jogo pausado.
+- O jogo precisa funcionar em várias resoluções.
+- Iluminação em pixels menores que os blocos.
+- Grama na primeira linha de terreno.
+- Montanhas mineráveis nos dois cantos do mapa.

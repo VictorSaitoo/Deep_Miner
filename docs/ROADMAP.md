@@ -73,9 +73,13 @@
 
 ## 1.3.0 — Apresentação: HUD, arte e som
 **Estado:** ordem aprovada; implementação não iniciada. Ver `RELEASE_1.3.0_PLAN.md`.
-- [ ] Definir estilo, origem da arte e dos sons, inventário e escala da câmera.
+- [x] Definir estilo, origem da arte e dos sons e inventário.
+- [ ] Aprovar câmera e detalhes das montanhas.
+- [ ] Câmera para várias resoluções.
 - [ ] HUD, inventário e loja por categorias.
+- [ ] Grama e montanhas mineráveis.
 - [ ] Pixel art do minerador, blocos, base, fundos e ícones.
+- [ ] Iluminação em pixels.
 - [ ] Sons e controle de volume.
 - [ ] Teste com quem nunca jogou, desempenho e release.
 
