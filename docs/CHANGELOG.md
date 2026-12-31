@@ -22,6 +22,10 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 - Desmoronamentos e terreno instável com avisos prévios; armadilhas adicionais condicionadas à estabilidade.
 - Catálogo de itens, inventário e HUD organizados para suportar mais conteúdo.
 
+## [1.2.0] — 2026-12-30
+
+Fecha a linha de alphas abaixo, sem mudança de comportamento em relação à `1.2.0-alpha.12`. Testes em `TEST_REPORT_1.2.0.md`.
+
 ## [1.2.0-alpha.12] — 2026-12-29
 
 ### Balanceamento

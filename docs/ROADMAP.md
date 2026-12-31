@@ -68,8 +68,8 @@
 
 ## Fechamento da 1.2.0
 - [ ] Sessão final e desempenho confirmados pelo autor.
-- [ ] Relatório de testes da 1.2.0 e documentos atualizados.
-- [ ] Versão `1.2.0` no projeto e tag `v1.2.0`.
+- [x] Relatório de testes da 1.2.0 e documentos atualizados.
+- [x] Versão `1.2.0` no projeto e tag `v1.2.0`.
 
 ## 1.3.0 — Apresentação: HUD, arte e som
 **Estado:** ordem aprovada; implementação não iniciada. Ver `RELEASE_1.3.0_PLAN.md`.
