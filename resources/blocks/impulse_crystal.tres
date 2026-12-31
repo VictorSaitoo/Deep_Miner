@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/impulse_crystal.png" id="100"]
 
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("2")
@@ -13,6 +14,5 @@ id = &"impulse_crystal"
 display_name = "Cristal de Impulso"
 max_health = 4.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
-color = Color(0.15, 0.55, 0.3, 1)
-speck_color = Color(1.0, 1.0, 0.35, 1)
 blast_proof = true
+texture = ExtResource("100")

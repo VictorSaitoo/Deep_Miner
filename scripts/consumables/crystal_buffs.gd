@@ -36,11 +36,9 @@ func fall() -> float:
 	return _product(&"fall_factor")
 
 
-func describe() -> String:
-	var parts: PackedStringArray = []
-	for id: StringName in _remaining:
-		parts.append("%s %ds" % [ConsumableCatalog.find(id).display_name, ceili(_remaining[id])])
-	return ", ".join(parts)
+## Efeitos ativos: id -> segundos restantes.
+func active() -> Dictionary[StringName, float]:
+	return _remaining
 
 
 func _product(property: StringName) -> float:

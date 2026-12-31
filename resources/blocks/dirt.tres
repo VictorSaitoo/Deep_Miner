@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="BlockDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/dirt.png" id="100"]
 
 [resource]
 script = ExtResource("1")
 id = &"dirt"
 display_name = "Terra"
 max_health = 2.0
-color = Color(0.62, 0.38, 0.2, 1)
+texture = ExtResource("100")

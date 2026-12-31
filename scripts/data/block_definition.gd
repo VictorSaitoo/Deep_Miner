@@ -8,8 +8,8 @@ extends Resource
 @export var minimum_tool_level: int = 0
 @export var drops: Array[DropEntry] = []
 @export var collision_enabled: bool = true
-@export var color: Color = Color.WHITE  # visual provisório
-@export var speck_color: Color = Color(0, 0, 0, 0)  # pintas do minério
+@export var texture: Texture2D  # variantes de 16x16 lado a lado
+@export var lit_texture: Texture2D  # pavio aceso
 @export var fuse_time: float = 0.0  # > 0: ao ser golpeado acende e explode
 @export var blast_proof: bool = false  # minérios sobrevivem a explosões
 

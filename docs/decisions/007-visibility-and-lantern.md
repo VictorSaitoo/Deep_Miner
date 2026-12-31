@@ -31,3 +31,5 @@ A apresentação deve consultar um serviço/estado de visibilidade sem modificar
 
 ## Implementação (1.2.0-alpha.4)
 Percepção calculada pela grade (`Visibility`), névoa e memória em `FogOfWar`, luz e oclusores nativos. Lampião como melhoria permanente. Raios e custos provisórios. Câmera com zoom 1,5×; um upgrade de afastamento fica para o futuro.
+
+**Atualização (1.3.0):** a luz e os oclusores nativos foram substituídos por um shader em pixels (decisão 016). A percepção não mudou.

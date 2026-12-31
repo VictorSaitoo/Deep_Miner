@@ -1,8 +1,8 @@
 # Roadmap — Deep Miner
 
 **Baseline:** 1.1.0 concluída conforme declaração do responsável.
-**Linha em validação:** 1.2.0 (documentada até alpha.12; ainda não declarada concluída).
-**Próxima release planejada:** 1.3.0 — HUD, arte e som. Depois: 1.4.0 — Golden, produção e perigos.
+**Concluída:** 1.2.0.
+**Linha em validação:** 1.3.0 (`1.3.0-alpha.1`) — HUD, arte e som. Depois: 1.4.0 — Golden, produção e perigos.
 
 ## Concluído
 
@@ -72,17 +72,17 @@
 - [x] Versão `1.2.0` no projeto e tag `v1.2.0`.
 
 ## 1.3.0 — Apresentação: HUD, arte e som
-**Estado:** ordem aprovada; implementação não iniciada. Ver `RELEASE_1.3.0_PLAN.md`.
+**Estado:** implementada em `1.3.0-alpha.1`; falta a validação do autor. Ver `RELEASE_1.3.0_PLAN.md`.
 - [x] Definir estilo, origem da arte e dos sons e inventário.
 - [x] Aprovar a câmera.
 - [x] Aprovar os detalhes das montanhas.
-- [ ] Céu maior, sem limite visível.
-- [ ] Câmera para várias resoluções.
-- [ ] HUD, inventário e loja por categorias.
-- [ ] Grama e montanhas mineráveis.
-- [ ] Pixel art do minerador, blocos, base, fundos e ícones.
-- [ ] Iluminação em pixels.
-- [ ] Sons e controle de volume.
+- [x] Céu maior, sem limite visível.
+- [x] Câmera para várias resoluções.
+- [x] HUD, inventário e loja por categorias.
+- [x] Grama e montanhas mineráveis.
+- [x] Pixel art do minerador, blocos, base, fundos e ícones.
+- [x] Iluminação em pixels.
+- [x] Sons e controle de volume.
 - [ ] Teste com quem nunca jogou, desempenho e release.
 
 ## 1.4.0 — Golden, produção e sobrevivência

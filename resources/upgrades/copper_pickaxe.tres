@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_0.png" id="100"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_1.png" id="101"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_2.png" id="102"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +12,7 @@ display_name = "Picareta"
 description = "Cobre quebra ferro; a de ferro é ainda mais rápida"
 costs = Array[Dictionary]([{&"copper": 15}, {&"iron": 18}])
 values = Array[float]([4.0, 7.0, 11.0])
+icons = Array[Texture2D]([ExtResource("100"), ExtResource("101"), ExtResource("102")])
+category = "Mineração"
+effect_label = "Dano por segundo"
+level_names = Array[String](["Picareta simples", "Picareta de cobre", "Picareta de ferro"])

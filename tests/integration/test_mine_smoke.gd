@@ -30,8 +30,12 @@ func _run() -> void:
 	inventory.add(&"copper", 20)
 	mine.call("return_to_base")
 	ok = ok and progress.bank == 20
-	var shop: ShopPanel = mine.get("_shop")
-	shop.open()
+	var shop: InventoryPanel = mine.get("_panel")
+	shop.open(false)
+	shop.buy(UpgradeCatalog.ALL[0])
+	ok = ok and paused and progress.pickaxe_level == 0  # fora da base não vende
+	shop.close()
+	shop.open(true)
 	shop.buy(UpgradeCatalog.ALL[0])
 	shop.close()
 	ok = ok and progress.bank == 5 and progress.pickaxe_level == 1 and not paused
@@ -153,7 +157,16 @@ func _run() -> void:
 	mine.call("reset_progress")
 	ok = ok and (mine.get("stats") as GameStats).count("teste") == 0
 	print("estatisticas: %s" % ("ok" if ok else "FALHOU"))
-	for suffix: String in ["_stats.json", "_stats.json.before-reset"]:
+	# Grama some com o bloco; a preferência de volume é lembrada em arquivo próprio.
+	var tuft: Vector2i = Vector2i(40, WorldGenerator.SURFACE)
+	var green: bool = world.grass.has(tuft)
+	world.remove_block(tuft)
+	(mine.get("_settings") as GameSettings).set_effects_volume(0.0)
+	var muted: bool = AudioServer.is_bus_mute(AudioServer.get_bus_index(GameAudio.EFFECTS_BUS))
+	var extras: bool = green and not world.grass.has(tuft) and muted and GameSettings.new("user://smoke_save_settings.cfg").effects_volume == 0.0
+	print("grama e volume: %s" % ("ok" if extras else "FALHOU"))
+	ok = ok and extras
+	for suffix: String in ["_stats.json", "_stats.json.before-reset", "_settings.cfg"]:
 		DirAccess.remove_absolute("user://smoke_save" + suffix)
 	for suffix: String in ["", ".bak", ".before-reset"]:
 		DirAccess.remove_absolute("user://smoke_save.json" + suffix)

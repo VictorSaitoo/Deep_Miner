@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ConsumableDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/consumables/consumable_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/crystal_impulse.png" id="100"]
 
 [resource]
 script = ExtResource("1")
@@ -10,3 +11,4 @@ speed_factor = 1.3
 jump_factor = 1.35
 mining_factor = 1.0
 fall_factor = 0.5
+icon = ExtResource("100")

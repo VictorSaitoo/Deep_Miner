@@ -2,12 +2,22 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
-## [1.3.0] — Planejado (2026-12-30)
+## [1.3.0-alpha.1] — 2026-12-30
 
-> Nada implementado.
+### Adicionado
+- Pixel art de blocos (com rachaduras), minerador, base, céu, fundos, ícones, dinamite acesa e explosão, e fonte própria.
+- Tela de inventário no **E**, em qualquer lugar, com o jogo pausado: categorias, quantidade, peso e saldo da base. Na base, a loja por categorias mostra nível, efeito do próximo e custo.
+- Iluminação em pixels, grama e montanhas mineráveis nos dois cantos (gerador v7; o subsolo das seeds não muda).
+- Sons de ação, ambiente por região e volumes de efeitos e ambiente, lembrados entre sessões.
+- F11 alterna a tela cheia.
 
-- HUD e inventário reorganizados, loja por categorias, pixel art e som com volume.
-- Iluminação em pixels, grama, montanhas mineráveis e câmera para várias resoluções e céu maior (decisão 015).
+### Alterado
+- HUD fixa só com vida, peso e ferramenta. Cristal, efeitos e avisos aparecem quando existem; profundidade e seed ficam no inventário e no F3.
+- Câmera e interface em escalas inteiras, conforme a janela; céu maior.
+- O escurecimento reduzido (L) passa a ser lembrado.
+
+### Pendente
+- Validação de som, aparência e desempenho pelo autor. Ver `TEST_REPORT_1.3.0.md`.
 
 ## [1.4.0] — Planejado (antes 1.3.0; decisão 014)
 

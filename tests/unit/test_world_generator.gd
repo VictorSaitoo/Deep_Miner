@@ -18,8 +18,10 @@ func _init() -> void:
 		high = maxi(high, copper)
 		if copper < 60 or cells.size() >= bounds.get_area():
 			failures += 1
+		var rows: PackedInt32Array = WorldGenerator.surface_rows(seed_value)
+		failures += _mountain_failures(cells, rows)
 		for cell: Vector2i in cells:
-			if not bounds.has_point(cell):
+			if not bounds.has_point(cell) and cell.y < rows[cell.x]:
 				failures += 1
 			if cells[cell] == &"iron_ore" and cell.y < WorldGenerator.IRON_START:
 				failures += 1
@@ -46,6 +48,30 @@ func _init() -> void:
 	print("cobre por mapa: %d a %d (1000 seeds)" % [low, high])
 	print("world_generator: %d falha(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## Altura, degraus, base livre, conteúdo e carvão só no interior oculto.
+func _mountain_failures(cells: Dictionary[Vector2i, StringName], rows: PackedInt32Array) -> int:
+	var failures: int = 0
+	var coal: int = 0
+	for x: int in WorldGenerator.WIDTH:
+		var height: int = WorldGenerator.SURFACE - rows[x]
+		if height < 0 or height > 6 or (x > 0 and absi(rows[x] - rows[x - 1]) > 3):
+			failures += 1
+		if height > 0 and x > 19 and x < WorldGenerator.WIDTH - 20:
+			failures += 1
+		for y: int in range(rows[x], WorldGenerator.SURFACE):
+			var id: StringName = cells.get(Vector2i(x, y), &"")
+			if not id in [&"dirt", &"stone", &"coal_ore"]:
+				failures += 1
+			if id == &"coal_ore":
+				coal += 1
+				if WorldGenerator.is_exposed(rows, Vector2i(x, y)):
+					failures += 1
+	var peaks: Array = Array(rows)
+	if peaks.slice(0, 20).min() > 3 or peaks.slice(-20).min() > 3 or coal < 2 or coal > 8:
+		failures += 1
+	return failures
 
 
 ## O ferro não pode fechar o caminho de quem tem a picareta básica.

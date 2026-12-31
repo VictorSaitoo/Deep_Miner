@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="BlockDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/dynamite.png" id="100"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/dynamite_lit.png" id="101"]
 
 [resource]
 script = ExtResource("1")
 id = &"dynamite"
 display_name = "Dinamite"
 max_health = 1.0
-color = Color(0.85, 0.08, 0.08, 1)
-speck_color = Color(1, 0.9, 0.2, 1)
 fuse_time = 2.5
+texture = ExtResource("100")
+lit_texture = ExtResource("101")
