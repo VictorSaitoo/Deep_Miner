@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/iron_ingot.png" id="100"]
+
+[resource]
+script = ExtResource("1")
+id = &"iron_ingot"
+display_name = "Lingote de ferro"
+description = "Usado nas melhorias seguintes e para fazer aço."
+inputs = {&"iron": 2}
+output = &"iron_ingot"
+seconds = 8.0
+icon = ExtResource("100")

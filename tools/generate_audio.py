@@ -248,6 +248,31 @@ def loops(rng):
     save("ambient_crystal", looped(mix(*pads, *glints)), 0.26)
 
 
+def golden(rng):
+    """Golden: um acorde morno e bem baixo, que respira devagar, e raras pedrinhas com eco. Sem chiado e sem notas soltas."""
+    size, parts = 36.0, []
+    pad = [0.0] * int(size * RATE)
+    for f, volume, period in ((98, 0.5, 18.0), (147, 0.34, 12.0), (196, 0.2, 9.0), (247, 0.1, 18.0)):
+        f = round(f * size) / size  # ciclos inteiros: emenda perfeita
+        for i in range(len(pad)):
+            pad[i] += volume * (0.7 + 0.3 * math.sin(TAU * i / RATE / period)) * math.sin(TAU * f * i / RATE)
+    for at in (8.0, 25.0):
+        parts += [(env(noise(rng, 0.04, 1800, 300), 0.001, 0.008), 0.5 * 0.8 ** j, at + j * 0.13 + rng.uniform(0, 0.07)) for j in range(6)]
+    wet = cave(size, parts, 0.25, 0.65)
+    save("ambient_golden", [w + 0.09 * p for w, p in zip(wet, pad)], 0.075)
+
+
+def machines(rng):
+    save("chest", mix((env(tone(0.3, 170, 250, "tri"), 0.03, 0.12), 0.35, 0), (env(tone(0.12, 215, 180), 0.001, 0.03), 0.9, 0.16),
+                      (env(noise(rng, 0.06, 2500, 400), 0.001, 0.012), 0.5, 0.16), (bell(784, 0.5, 0.14), 0.3, 0.24)), 0.45)
+    clack = [(mix((env(tone(0.09, 520), 0.001, 0.02), 0.6, 0), (env(noise(rng, 0.04, 3500, 700), 0.001, 0.007), 0.8, 0)), v, at) for v, at in ((0.8, 0), (1.0, 0.13))]
+    save("unlock", mix(*clack, (bell(988, 0.6, 0.16), 0.35, 0.2)), 0.42)
+    ratchet = [(env(tone(0.05, 300 + 14 * j), 0.001, 0.012), 0.45, 0.12 + j * 0.085) for j in range(9)]
+    save("elevator", mix((env(tone(1.1, 70, 130, "tri"), 0.12, 0.45), 0.7, 0), *ratchet, (bell(659, 0.8, 0.22), 0.5, 0.95)), 0.45)
+    hit = lambda v: mix((env(tone(0.4, 1240), 0.001, 0.07), 0.45, 0), (env(tone(0.4, 2110), 0.001, 0.045), 0.25, 0), (env(tone(0.12, 180, 110), 0.001, 0.03), 0.8, 0))
+    save("forge", mix((hit(1), 0.9, 0), (hit(1), 0.6, 0.24)), 0.36)
+
+
 if __name__ == "__main__":
     steps(random.Random("passos"))
     effects(random.Random("efeitos"))
@@ -255,4 +280,6 @@ if __name__ == "__main__":
     mine(random.Random("caverna"))
     scrapyard(random.Random("sucatas"))
     loops(random.Random("ambiente"))
+    golden(random.Random("golden"))
+    machines(random.Random("máquinas"))
     print("sons gerados em", OUT)

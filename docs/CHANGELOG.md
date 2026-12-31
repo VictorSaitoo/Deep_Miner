@@ -2,6 +2,27 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.4.0-alpha.1] — em teste
+
+### Adicionado
+- **Golden**, região nova abaixo do antigo fundo da mina, com ouro.
+- **Forja** na base: lingotes de cobre, ferro e ouro, e aço. Carvão opcional para acelerar. Até três forjas.
+- **Elevador de Golden**: conserte uma vez e ele liga a base ao fundo em qualquer mina.
+- **Acampamento abandonado**, com fogueira que cura e baú, e **cofre do tesouro**, trancado, com a chave por perto.
+- Picareta de aço, amuleto nível 3, luvas nível 2, botas nível 2 e bússola de uso único (tecla B).
+- A mina é salva: ao abrir o jogo, você continua exatamente de onde parou.
+- Loja: passar o mouse sobre o ícone de um preço mostra o nome do item.
+- Som de fundo de Golden e sons da forja, do baú, da chave e do elevador.
+
+### Alterado
+- Preços em lingotes, no lugar de cobre e ferro brutos.
+- Dano de queda gradual: 12 por bloco depois do quinto.
+- Dinamite com 50 a mais de dano.
+- Mina com 98 linhas (gerador v9). Para uma mesma seed, a parte antiga só muda onde há acampamento ou cofre.
+
+### Save
+- Schema 5, com código de verificação. Saves da 1.3.0 são migrados e o original fica guardado em `save.json.v4`.
+
 ## [1.3.0-alpha.3] — 2026-12-31
 
 ### Adicionado

@@ -12,7 +12,7 @@ func _init() -> void:
 	_check(explosives.tick(0.6) == [cell] and not explosives.is_lit(cell), "explode uma vez")
 	var blast: Array[Vector2i] = Explosives.cells_in_blast(cell)
 	_check(blast.has(cell + Vector2i(2, 0)) and not blast.has(cell + Vector2i(3, 0)), "raio")
-	_check(Explosives.damage_at(0.0) == 60 and Explosives.damage_at(3.5) == 20 and Explosives.damage_at(3.6) == 0, "dano")
+	_check(Explosives.damage_at(0.0) == 110 and Explosives.damage_at(3.5) == 70 and Explosives.damage_at(3.6) == 0, "dano")
 	var dynamite: BlockDefinition = load("res://resources/blocks/dynamite.tres")
 	var grid: WorldGrid = WorldGrid.new()
 	var block: BlockState = grid.place(dynamite, Vector2i(2, 0))

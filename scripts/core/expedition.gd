@@ -12,12 +12,17 @@ const SPAWN: Vector2 = Vector2(WorldGenerator.WIDTH * TILE / 2.0, WorldGenerator
 const MAX_HEALTH: int = 100
 const EXPLOSION: Texture2D = preload("res://assets/sprites/effects/explosion.png")
 const PLATFORM: Texture2D = preload("res://assets/sprites/world/platform.png")
-const PLATFORM_TILES: int = 12
+const PLATFORM_LEFT: int = 6  # tábuas para cada lado do centro da base; à direita cabe o elevador
+const PLATFORM_RIGHT: int = 10
 const SKY_TOP: int = WorldGenerator.SURFACE - WorldGenerator.SKY_ROWS  # linha do limite de cima
 const MIN_WINDOW: Vector2i = Vector2i(640, 360)
+const KEY_ICON: Texture2D = preload("res://assets/sprites/icons/key.png")
+const AUTOSAVE: float = 20.0  # segundos
+const FIRE_HEAL: float = 5.0  # vida por segundo
+const COMPASS_TIME: float = 60.0
 const HARD_LANDING: float = 180.0  # abaixo disso o pouso é silencioso
 static var _help_shown: bool = false
-static var _carry_over: StringName = &""  # cristal escolhido que segue para a mina nova
+static var _carry_over: Array[StringName] = []  # cristais escolhidos que seguem para a mina nova
 
 var health: int = MAX_HEALTH
 var progress: Progress
@@ -37,7 +42,15 @@ var _refused_at: int = -10000
 var _panel: InventoryPanel = InventoryPanel.new()
 var _audio: GameAudio = GameAudio.new()
 var _settings: GameSettings
-var _saved_depth: int = 0
+var _save_timer: float = 0.0
+var _packed: Dictionary = {}  # cache de MineSave.pack
+var _abandoned: bool = false  # a mina atual não deve voltar no próximo jogo
+var _structures: StructureView = StructureView.new()
+var _elevator: ElevatorView = ElevatorView.new()
+var _compass: CompassArrow = CompassArrow.new()
+var _compass_time: float = 0.0
+var _healing: float = 0.0
+var _forge: ForgeClock = ForgeClock.new()
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
 
 @onready var _player: CharacterBody2D = $Player
@@ -45,7 +58,13 @@ var _inside_base: bool = true  # começo, mina nova e renascimento já são dent
 
 
 func _ready() -> void:
-	if seed_value == 0:
+	_saves = SaveService.new(save_path)
+	progress = _saves.load_progress()
+	# Uma seed escolhida à mão sempre cria a mina; sem ela, continua a que estava salva.
+	var saved: Dictionary = progress.mine if seed_value == 0 else {}
+	if not saved.is_empty():
+		seed_value = int(saved["seed"])
+	elif seed_value == 0:
 		seed_value = randi_range(1, 999999)
 	print("seed=%d gerador=v%d" % [seed_value, WorldGenerator.VERSION])
 	var rows: PackedInt32Array = WorldGenerator.surface_rows(seed_value)
@@ -58,19 +77,24 @@ func _ready() -> void:
 	world.loot_seed = seed_value
 	add_child(world)
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore", "impulse_crystal", "mining_crystal", "metal_wall", "scrap_pile", "dynamite"]:
-		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
-	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
+	var structures: Array[Dictionary] = []
+	var cells: Dictionary[Vector2i, StringName] = {}
+	if saved.is_empty():
+		cells = WorldGenerator.generate(seed_value, structures)
+	else:
+		cells = MineSave.unpack(saved)
+		structures = MineSave.structures(saved)
 	for cell: Vector2i in cells:
-		world.add_block(definitions[cells[cell]], cell)
+		var id: StringName = cells[cell]
+		if not definitions.has(id):
+			definitions[id] = load("res://resources/blocks/%s.tres" % id)
+		world.add_block(definitions[id], cell)
 	for x: int in rows.size():
-		if absi(x * TILE + TILE / 2 - int(SPAWN.x)) > PLATFORM_TILES * TILE / 2:
+		if cells.has(Vector2i(x, rows[x])) and not _on_platform(x * TILE + TILE / 2.0):
 			world.grass[Vector2i(x, rows[x])] = true
 	_add_bounds()
 	_add_base_platform()
 
-	_saves = SaveService.new(save_path)
-	progress = _saves.load_progress()
 	_settings = GameSettings.new(save_path.get_basename() + "_settings.cfg")
 	add_child(_audio)
 	_audio.setup(_settings)
@@ -83,6 +107,19 @@ func _ready() -> void:
 		stats.partial = true
 	stats.add("minas_geradas")
 	_player.position = SPAWN
+	if not saved.is_empty():
+		_player.restore(Vector2(saved["player"][0], saved["player"][1]), saved["from"], saved["speed"])
+		health = int(saved["health"])
+		_compass_time = float(saved["compass"])
+	_inside_base = _at_base()
+	add_child(_structures)
+	_structures.setup(structures)
+	add_child(_elevator)
+	_elevator.setup(SPAWN, progress.level(&"elevator") > 0)
+	_player.add_child(_compass)
+	_forge.progress = progress
+	_forge.finished.connect(_on_forged)
+	add_child(_forge)
 	_world.focus(_view_center())
 	var camera: Camera2D = _player.get_node("Camera")
 	_player.z_index = 6
@@ -90,25 +127,35 @@ func _ready() -> void:
 	camera.limit_right = WorldGenerator.WIDTH * TILE
 	camera.limit_bottom = WorldGenerator.HEIGHT * TILE
 
-	_saved_depth = progress.max_depth
 	_mining.tool_level = progress.pickaxe_level
 	_sprite.tool_level = progress.pickaxe_level
-	_mining.tool_rejected.connect(func() -> void: _hud.notify("Precisa da picareta de cobre."))
+	_mining.tool_rejected.connect(func(level: int) -> void:
+		_hud.notify("Precisa da %s." % UpgradeCatalog.find(&"copper_pickaxe").name_at(level).to_lower()))
+	_mining.unbreakable_struck.connect(_on_unbreakable)
 	_mining.world = world
 	_mining.player = _player
 	_mining.inventory = inventory
 	inventory.capacity = progress.capacity()
+	inventory.slots = maxi(int(progress.stat(&"gloves")), 1)
 	_mining.cargo_refused.connect(func() -> void: _hud.notify("Mochila cheia: não cabe. Volte à base."))
 	_mining.damage_per_second = progress.damage_per_second()
 	inventory.held = _carry_over
-	_carry_over = &""
+	_carry_over = []
+	if not saved.is_empty():
+		for item_id: String in saved["bag"]:
+			inventory.restore(StringName(item_id), int(saved["bag"][item_id]))
+		inventory.held.assign(saved["held"])
+		for crystal: String in saved["buffs"]:
+			_buffs.restore(StringName(crystal), float(saved["buffs"][crystal]))
 	_mining.crystal_collected.connect(_on_crystal_collected)
 	_mining.item_collected.connect(func(id: StringName, amount: int) -> void:
 		_hud.notify("+%d de %s" % [amount, ItemCatalog.label(id)]))
 	_mining.dynamite_struck.connect(_light_fuse)
 	_mining.block_mined.connect(func(id: StringName, cell: Vector2i) -> void:
 		stats.add("blocos." + id)
-		paths.dig(cell, id))
+		paths.dig(cell, id)
+		if id == &"key_stone":
+			_take_key())
 	_mining.item_collected.connect(func(id: StringName, amount: int) -> void: stats.add("coletado." + id, amount))
 	_mining.cargo_refused.connect(_count_refusal)
 	add_child(_mining)
@@ -127,6 +174,9 @@ func _ready() -> void:
 	_fog.radius = progress.stat(&"lantern")
 	_fog.depth = mini(progress.level(&"lantern"), 1)
 	_mining.block_destroyed.connect(_fog.invalidate)
+	_fog.lamps = _structures.lamps() + _elevator.lamps()
+	if not saved.is_empty():
+		_fog.restore(MineSave.stretch(saved["seen"]))
 	_fog.follow(world.grid, _player.position)
 	add_child(_hud)
 	_hud.setup(inventory, _settings)
@@ -134,6 +184,8 @@ func _ready() -> void:
 	add_child(_panel)
 	_panel.setup(progress, inventory)
 	_panel.purchased.connect(_on_purchased)
+	_panel.crafted.connect(_on_crafted)
+	_panel.forging_started.connect(_on_forging_started)
 	_panel.crystal_requested.connect(_take_crystal)
 	_hud.export_requested.connect(_export_stats)
 	_hud.paths_requested.connect(_open_paths)
@@ -148,6 +200,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_buffs.tick(delta)  # pausa junto com o jogo
 	_tick_explosives(delta)
+	_tick_structures(delta)
 	stats.tick(delta, _depth(), _region(), _at_base())
 	if not paths.active() and not _at_base():
 		paths.start(_path_context())
@@ -175,13 +228,13 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	var depth: int = _depth()
 	progress.max_depth = maxi(progress.max_depth, depth)
-	# Grava o recorde em terra firme, para não perdê-lo num fechamento abrupto.
-	if progress.max_depth > _saved_depth and _player.is_on_floor():
-		_saved_depth = progress.max_depth
-		_saves.save_progress(progress)
+	# Fechar o jogo já salva; isto é para quedas de energia e travamentos.
+	_save_timer += _delta
+	if _save_timer >= AUTOSAVE and _player.is_on_floor():
+		_save()
 	_audio.set_ambient(_ambient())
 	var debug: String = "FPS %d\nchunks %d\nprof. %d\nseed %d" % [Engine.get_frames_per_second(), _world.loaded_chunks(), depth, seed_value]
-	_hud.refresh(health, progress, "E: inventário e loja    N: nova mina" if _at_base() else "", _buffs.active(), debug)
+	_hud.refresh(health, progress, _hint(), _buffs.active(), debug, _status_extras())
 
 
 # Centro da câmera, que para nas bordas do mapa.
@@ -195,9 +248,7 @@ func _view_center() -> Vector2:
 func _exit_tree() -> void:
 	paths.finish("interrompida", "Jogo fechado", inventory.current_weight(), inventory.capacity)
 	stats.save(_stats_path())
-	if _at_base():
-		_store_crystal()  # fechar o jogo na base não perde o cristal
-	_saves.save_progress(progress)
+	_save()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -217,6 +268,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.toggle_debug()
 	elif key.physical_keycode == KEY_R and not _at_base():
 		defeat("Resgate")
+	elif key.physical_keycode == KEY_B:
+		use_compass()
+	elif key.physical_keycode == KEY_E and _interact():
+		return
 	elif key.physical_keycode == KEY_E:
 		_audio.play(&"menu")
 		_panel.open(_at_base(), "Profundidade %d (recorde %d)   Seed %d" % [_depth(), progress.max_depth, seed_value])
@@ -224,8 +279,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif key.physical_keycode == KEY_N:
 		_carry_over = inventory.held
-		inventory.held = &""
+		inventory.held = []
 		return_to_base()
+		_abandoned = true
 		get_tree().reload_current_scene()
 
 
@@ -237,12 +293,15 @@ func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_mining.tool_level = progress.pickaxe_level
 	_sprite.tool_level = progress.pickaxe_level
 	inventory.capacity = progress.capacity()
+	inventory.slots = maxi(int(progress.stat(&"gloves")), 1)
+	if upgrade.id == &"elevator":
+		_open_elevator()
 	_fog.radius = progress.stat(&"lantern")
 	_fog.depth = mini(progress.level(&"lantern"), 1)
 	_fog.invalidate()
 	_apply_view()
-	_hud.notify("%s: comprado!" % upgrade.display_name)
-	_saves.save_progress(progress)
+	_hud.notify("%s: %s!" % [upgrade.display_name, "consertado" if upgrade.id == &"elevator" else "comprado"])
+	_save()
 
 
 func reset_progress() -> void:
@@ -252,8 +311,8 @@ func reset_progress() -> void:
 	stats = GameStats.new()
 	paths.reset()
 	stats.save(_stats_path())
-	_saved_depth = 0
 	inventory = Inventory.new()
+	_abandoned = true
 
 
 func _on_reset_confirmed() -> void:
@@ -287,7 +346,8 @@ func _path_context() -> Dictionary:
 	for id: StringName in progress.upgrades:
 		levels[String(id)] = progress.upgrades[id]
 	var areas: Dictionary = {}
-	for entry: Array in [["cavernas", WorldGenerator.crystal_area(seed_value)], ["complexo", WorldGenerator.complex_area(seed_value)]]:
+	for entry: Array in [["cavernas", WorldGenerator.crystal_area(seed_value)], ["complexo", WorldGenerator.complex_area(seed_value)],
+			["golden", Rect2i(0, WorldGenerator.GOLDEN_START, WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.GOLDEN_START)]]:
 		var area: Rect2i = entry[1]
 		areas[entry[0]] = [area.position.x, area.position.y, area.size.x, area.size.y]
 	return {"versao": str(ProjectSettings.get_setting("application/config/version")), "gerador": WorldGenerator.VERSION,
@@ -314,6 +374,8 @@ func _region() -> String:
 		return "base"
 	if WorldGenerator.crystal_area(seed_value).has_point(cell):
 		return "cavernas"
+	if cell.y >= WorldGenerator.GOLDEN_START:
+		return "golden"
 	return "complexo" if WorldGenerator.complex_area(seed_value).has_point(cell) else "mina"
 
 
@@ -367,7 +429,7 @@ func _connect_sounds() -> void:
 # Material sob os pés: tábuas da base, grama ou o bloco pisado (também na beirada).
 func _ground() -> StringName:
 	var feet: Vector2 = _player.position + Vector2(0, 12)
-	if floori(feet.y / TILE) == WorldGenerator.SURFACE and absf(feet.x - SPAWN.x) <= PLATFORM_TILES * TILE / 2.0:
+	if floori(feet.y / TILE) == WorldGenerator.SURFACE and _on_platform(feet.x):
 		return &"wood"
 	for side: int in [0, -5, 5]:
 		var cell: Vector2i = Vector2i(((feet + Vector2(side, 0)) / TILE).floor())
@@ -385,6 +447,8 @@ func _ambient() -> StringName:
 			return &"ambient_crystal"
 		"complexo":
 			return &"ambient_complex"
+		"golden":
+			return &"ambient_golden"
 	return &"ambient_mine"
 
 
@@ -441,10 +505,8 @@ func _flash(at: Vector2) -> void:
 
 
 func use_crystal() -> void:
-	if inventory.held == &"":
-		return
-	_activate(ConsumableCatalog.find(inventory.held))
-	inventory.held = &""
+	if not inventory.held.is_empty():
+		_activate(ConsumableCatalog.find(inventory.held.pop_front()))
 
 
 func _activate(crystal: ConsumableDefinition) -> void:
@@ -465,14 +527,14 @@ func _on_crystal_collected(crystal: ConsumableDefinition) -> void:
 func _take_crystal(id: StringName) -> void:
 	if progress.level(&"gloves") > 0 and progress.stored(id) > 0 and inventory.hold(ConsumableCatalog.find(id)):
 		progress.storage[id] = progress.stored(id) - 1
-		_saves.save_progress(progress)
+		_save()
 	_panel.refresh()
 
 
 func _store_crystal() -> void:
-	if inventory.held != &"":
-		progress.storage[inventory.held] = progress.stored(inventory.held) + 1
-		inventory.held = &""
+	for crystal: StringName in inventory.held:
+		progress.storage[crystal] = progress.stored(crystal) + 1
+	inventory.held.clear()
 
 
 func return_to_base() -> void:
@@ -487,7 +549,7 @@ func return_to_base() -> void:
 	progress.deposit(inventory)
 	health = MAX_HEALTH
 	_hud.notify("Minérios protegidos na base.")
-	_saves.save_progress(progress)
+	_save()
 
 
 func defeat(reason: String) -> void:
@@ -500,24 +562,24 @@ func defeat(reason: String) -> void:
 		if lost[item_id] > 0:
 			stats.add("perdido." + item_id, lost[item_id])
 	stats.save(_stats_path())
-	inventory.held = &""
+	inventory.held.clear()
 	_buffs.clear()
+	_drop_key()
 	health = MAX_HEALTH
-	_player.position = SPAWN
-	_player.velocity = Vector2.ZERO
+	_player.restore(SPAWN, SPAWN.y, 0.0)
 	_inside_base = true
 	_hud.show_death(reason, lost)
-	_saves.save_progress(progress)
+	_save()
 
 
 func _at_base() -> bool:
 	return absf(_player.position.x - SPAWN.x) <= 2.0 * TILE and _player.position.y <= SPAWN.y + 4.0
 
 
-func _on_landed(speed: float) -> void:
+func _on_landed(speed: float, height: float) -> void:
 	if speed > HARD_LANDING:
 		_audio.play(&"land")
-	var damage: int = roundi(progress.fall_damage(speed) * _buffs.fall())
+	var damage: int = roundi(progress.fall_damage(height) * _buffs.fall())
 	if damage <= 0:
 		return
 	_audio.play(&"hurt")
@@ -531,10 +593,10 @@ func _on_landed(speed: float) -> void:
 
 # Fora da grade: não pode ser minerada. S + pulo atravessa para baixo.
 func _add_base_platform() -> void:
-	var size: Vector2 = Vector2(PLATFORM_TILES * TILE, 4)
+	var size: Vector2 = Vector2((PLATFORM_LEFT + PLATFORM_RIGHT) * TILE, 4)
 	var body: StaticBody2D = StaticBody2D.new()
 	body.name = "BasePlatform"
-	body.position = Vector2(SPAWN.x, WorldGenerator.SURFACE * TILE + size.y / 2.0)
+	body.position = Vector2(SPAWN.x + (PLATFORM_RIGHT - PLATFORM_LEFT) * TILE / 2.0, WorldGenerator.SURFACE * TILE + size.y / 2.0)
 	body.collision_layer = 2
 	var shape: RectangleShape2D = RectangleShape2D.new()
 	shape.size = size
@@ -550,6 +612,230 @@ func _add_base_platform() -> void:
 	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(visual)
 	add_child(body)
+
+
+func _on_platform(x: float) -> bool:
+	return x >= SPAWN.x - PLATFORM_LEFT * TILE and x <= SPAWN.x + PLATFORM_RIGHT * TILE
+
+
+# --- Save -------------------------------------------------------------------
+
+## Progresso e mina vão sempre juntos: um baú aberto e o que saiu dele nunca se separam.
+func _save() -> void:
+	_save_timer = 0.0
+	progress.mine = {} if _abandoned else _snapshot()
+	_saves.save_progress(progress)
+
+
+func _snapshot() -> Dictionary:
+	var bag: Dictionary = {}
+	for item_id: StringName in ItemCatalog.ids():
+		if inventory.count(item_id) > 0:
+			bag[String(item_id)] = inventory.count(item_id)
+	var buffs: Dictionary = {}
+	for crystal: StringName in _buffs.active():
+		buffs[String(crystal)] = _buffs.active()[crystal]
+	var mine: Dictionary = MineSave.pack(_world.grid, _packed)
+	_world.grid.changed.clear()
+	mine.merge({"seed": seed_value, "seen": MineSave.squeeze(_fog.seen_bytes()), "structures": _structures.list,
+		"player": [_player.position.x, _player.position.y], "from": _player.fall_from, "speed": _player.velocity.y,
+		"health": clampi(health, 1, MAX_HEALTH), "bag": bag, "held": inventory.held.map(func(id: StringName) -> String: return String(id)),
+		"buffs": buffs, "compass": _compass_time})
+	return mine
+
+
+# --- Estruturas, elevador e bússola -----------------------------------------
+
+func _hint() -> String:
+	var at: Vector2 = _player.position
+	if _at_base():
+		return "E: inventário, loja e forja    N: nova mina"
+	if _elevator.near_top(at):
+		return "E: descer para Golden"
+	if _elevator.near_bottom(at):
+		return "E: subir para a base" if progress.level(&"elevator") > 0 else "E: ver o conserto do elevador"
+	if not _structures.chest_near(at).is_empty():
+		return "E: abrir o baú"
+	if not _structures.door_near(at).is_empty():
+		return "E: destrancar o cofre" if _structures.door_near(at)["key_taken"] else "E: tentar abrir o cofre"
+	return "Fogueira: recuperando vida" if health < MAX_HEALTH and _structures.at_fire(at) else ""
+
+
+## O que o E faz fora da base; false quando não há nada por perto.
+func _interact() -> bool:
+	var at: Vector2 = _player.position
+	if _at_base():
+		return false
+	if _elevator.near_top(at):
+		_ride(_elevator.bottom_spot)
+	elif _elevator.near_bottom(at):
+		if progress.level(&"elevator") > 0:
+			_ride(_elevator.top_spot)
+			return_to_base()
+		else:
+			_hud.show_repair(UpgradeCatalog.find(&"elevator"), progress, _repair_elevator)
+	elif not _structures.chest_near(at).is_empty():
+		_loot(_structures.chest_near(at))
+	elif not _structures.door_near(at).is_empty():
+		_try_door(_structures.door_near(at))
+	else:
+		return false
+	return true
+
+
+func _status_extras() -> Array[Array]:
+	var lines: Array[Array] = []
+	var vault: Dictionary = _structures.vault()
+	if not vault.is_empty() and vault["key_taken"] and not vault["open"]:
+		lines.append([KEY_ICON, "chave do cofre"])
+	if _compass_time > 0.0:
+		lines.append([RecipeCatalog.COMPASS.icon, "%ds" % ceili(_compass_time)])
+	elif progress.stored(&"compass") > 0 and not _at_base():
+		lines.append([RecipeCatalog.COMPASS.icon, "B: usar"])
+	return lines
+
+
+func _ride(to: Vector2) -> void:
+	_audio.play(&"elevator")
+	_player.restore(to, to.y, 0.0)
+	_world.focus(_view_center())
+	_fog.invalidate()
+	_hud.flash_black()
+	stats.add("viagens_elevador")
+
+
+func _repair_elevator() -> void:
+	var elevator: UpgradeDefinition = UpgradeCatalog.find(&"elevator")
+	if progress.buy(elevator):
+		_on_purchased(elevator)
+
+
+func _open_elevator() -> void:
+	_elevator.refresh(true)
+	_fog.lamps = _structures.lamps() + _elevator.lamps()
+	_fog.invalidate()
+
+
+func _tick_structures(delta: float) -> void:
+	_structures.follow(_player.position)
+	if not progress.elevator_found and _elevator.in_room(_player.position):
+		progress.elevator_found = true
+		_hud.notify("Você achou um elevador quebrado! Dá para consertar aqui ou na loja da base.")
+	if health < MAX_HEALTH and _structures.at_fire(_player.position):
+		_healing += FIRE_HEAL * delta
+		health = mini(health + int(_healing), MAX_HEALTH)
+		_healing -= int(_healing)
+	_compass_time = maxf(_compass_time - delta, 0.0)
+	var target: Variant = _structures.nearest_loot(_player.position) if _compass_time > 0.0 else null
+	_compass.active = target != null
+	if target != null:
+		_compass.target = target
+
+
+func use_compass() -> void:
+	if _compass_time > 0.0:
+		return
+	if progress.stored(&"compass") <= 0:
+		_hud.notify("Você não tem bússola. Ela é feita na loja, com ouro.")
+	elif _structures.nearest_loot(_player.position) == null:
+		_hud.notify("A bússola não achou nada nesta mina. Ela não foi gasta.")
+	else:
+		progress.storage[&"compass"] = progress.stored(&"compass") - 1
+		_compass_time = COMPASS_TIME
+		_audio.play(&"unlock")
+		_hud.notify("Siga a seta: a bússola dura %d segundos." % COMPASS_TIME)
+		_save()
+
+
+## Pega o que couber; o resto fica no baú.
+func _loot(structure: Dictionary) -> void:
+	var taken: PackedStringArray = []
+	var loot: Dictionary = structure["loot"]
+	for id: Variant in loot.keys():
+		var crystal: ConsumableDefinition = ConsumableCatalog.find(StringName(id))
+		while int(loot[id]) > 0 and crystal != null:
+			loot[id] = int(loot[id]) - 1
+			_on_crystal_collected(crystal)
+			taken.append(crystal.display_name)
+		var amount: int = 0
+		while int(loot[id]) > 0 and inventory.add(StringName(id), 1):
+			loot[id] = int(loot[id]) - 1
+			amount += 1
+		if amount > 0:
+			stats.add("coletado." + String(id), amount)
+			taken.append("%d de %s" % [amount, ItemCatalog.label(StringName(id))])
+	_structures.refresh()
+	if taken.is_empty():
+		_audio.play(&"deny", 0.8)
+		_hud.notify("Mochila cheia: o que está no baú não cabe.")
+		return
+	_audio.play(&"chest")
+	stats.add("baus." + String(structure["kind"]))
+	_hud.notify("Baú: +%s%s" % [", ".join(taken), "" if StructureView.is_empty(structure) else ". O resto não coube."])
+	_save()
+
+
+func _take_key() -> void:
+	var vault: Dictionary = _structures.vault()
+	if not vault.is_empty():
+		vault["key_taken"] = true
+		_audio.play(&"unlock")
+		_hud.notify("Você achou a chave do cofre!")
+		_save()
+
+
+# Quem morre com a chave a perde: ela volta para a mesma pedra.
+func _drop_key() -> void:
+	var vault: Dictionary = _structures.vault()
+	if not vault.is_empty() and vault["key_taken"] and not vault["open"]:
+		vault["key_taken"] = false
+		_world.add_block(load("res://resources/blocks/key_stone.tres"), StructurePlanner.key_cell(vault))
+		_fog.invalidate()
+
+
+func _try_door(vault: Dictionary) -> void:
+	if not vault["key_taken"]:
+		_audio.play(&"deny", 0.8)
+		_hud.notify("Trancado. A chave deve estar aqui por perto.")
+		return
+	vault["open"] = true
+	for cell: Vector2i in StructurePlanner.door_cells(vault):
+		_world.remove_block(cell)
+	_structures.refresh()
+	_fog.invalidate()
+	_audio.play(&"unlock")
+	stats.add("cofres_abertos")
+	_hud.notify("O cofre abriu!")
+	_save()
+
+
+func _on_unbreakable(id: StringName, _cell: Vector2i) -> void:
+	if id == &"vault_door":
+		_try_door(_structures.vault())
+		return
+	_audio.play(&"deny", 0.8)
+	_hud.notify("Nenhuma picareta quebra a parede do cofre." if id == &"vault_wall" else "Estas tábuas são reforçadas: não quebram.")
+
+
+func _on_crafted(recipe: RecipeDefinition) -> void:
+	_audio.play(&"buy")
+	stats.add("fabricado." + recipe.id)
+	_hud.notify("%s pronta! Tecla B para usar." % recipe.display_name)
+	_save()
+
+
+func _on_forging_started() -> void:
+	_audio.play(&"forge")
+	_save()
+
+
+func _on_forged(items: Dictionary[StringName, int]) -> void:
+	for item_id: StringName in items:
+		stats.add("forjado." + item_id, items[item_id])
+	_panel.stock_changed()
+	if progress.forges.all(func(work: Dictionary) -> bool: return work.is_empty()):
+		_audio.play(&"forge")
+		_hud.notify("A forja terminou: tudo já está na base.")
 
 
 func _add_bounds() -> void:

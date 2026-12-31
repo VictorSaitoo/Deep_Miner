@@ -9,6 +9,11 @@ func activate(consumable: ConsumableDefinition) -> void:
 	_remaining[consumable.id] = consumable.duration
 
 
+func restore(id: StringName, seconds: float) -> void:
+	if seconds > 0.0:
+		_remaining[id] = seconds
+
+
 func tick(delta: float) -> void:
 	for id: StringName in _remaining.keys():
 		_remaining[id] -= delta

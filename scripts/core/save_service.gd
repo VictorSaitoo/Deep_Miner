@@ -1,13 +1,14 @@
 class_name SaveService
 extends RefCounted
-## Lê e grava o progresso permanente. Nunca descarta um save inválido sem guardar cópia.
+## Lê e grava o progresso e a mina atual, sempre no mesmo arquivo, com uma única cópia de segurança. Nunca descarta um save inválido sem guardar cópia.
 
-const SCHEMA_VERSION: int = 4
+const SCHEMA_VERSION: int = 5
 const MAX_VALUE: int = 1_000_000_000
 
 var path: String
 var read_only: bool = false  # ligado quando gravar poderia destruir dados
 var message: String = ""
+var _last_text: String = ""  # o que esta sessão gravou por último, já conferido
 
 
 func _init(save_path: String = "user://save.json") -> void:
@@ -21,6 +22,12 @@ func load_progress() -> Progress:
 	if not has_main and not FileAccess.file_exists(path + ".bak"):
 		return Progress.new()
 	var raw: Variant = _read(path)
+	if raw is Dictionary and not _sealed(raw):
+		# Legível, mas não é o que o jogo gravou: vale o backup, se ele estiver perfeito.
+		var older: Variant = _read(path + ".bak")
+		if _is_perfect(older) and _keep_corrupt():
+			message = "Save com problema: backup recuperado."
+			return _decode(older)
 	if raw is Dictionary and _is_future(raw):
 		read_only = true
 		message = "Save de versão mais nova: nada será gravado."
@@ -31,8 +38,12 @@ func load_progress() -> Progress:
 		var old: int = 1 if raw.has("version") else int(raw["schema_version"])
 		if old < SCHEMA_VERSION and not _keep_copy("%s.v%d" % [path, old]):
 			read_only = true
+		if _mine_broken(raw):
+			# Só a mina estragou e não há backup: os itens ficam e a mina é refeita.
+			_keep_corrupt()
+			message = "A mina salva tinha um problema e foi refeita. Seus itens da base estão a salvo."
 		return progress
-	if has_main and not _keep_copy("%s.corrupt-%d" % [path, Time.get_ticks_usec()]):
+	if has_main and not _keep_corrupt():
 		read_only = true
 	progress = _decode(_read(path + ".bak"))
 	if progress != null:
@@ -50,19 +61,24 @@ func save_progress(progress: Progress) -> bool:
 		"game_version": ProjectSettings.get_setting("application/config/version", ""),
 		"generator_version": WorldGenerator.VERSION,
 		"created_at": Time.get_datetime_string_from_system(true),
-		"data": {"storage": progress.storage, "upgrades": progress.upgrades, "max_depth": progress.max_depth},
+		"data": {"storage": progress.storage, "upgrades": progress.upgrades, "max_depth": progress.max_depth,
+			"forges": progress.forges, "elevator_found": progress.elevator_found, "mine": progress.mine},
 	}
+	envelope["check"] = _seal(SCHEMA_VERSION, JSON.parse_string(JSON.stringify(envelope["data"])))
 	var temp: String = path + ".tmp"
 	var file: FileAccess = FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify(envelope))
+	var text: String = JSON.stringify(envelope)
+	file.store_string(text)
 	file.close()
-	if _decode(_read(temp)) == null:
+	var written: Variant = _read(temp)
+	if not _is_perfect(written):
 		return false
-	# Só um save válido vira backup.
-	if _decode(_read(path)) != null:
+	# Só um save perfeito vira backup: um estragado nunca apaga a última cópia boa.
+	if (_last_text != "" and FileAccess.get_file_as_string(path) == _last_text) or _is_perfect(_read(path)):
 		DirAccess.copy_absolute(path, path + ".bak")
+	_last_text = text
 	return DirAccess.rename_absolute(temp, path) == OK
 
 
@@ -78,8 +94,40 @@ func reset() -> Progress:
 	return fresh
 
 
+# Uma cópia só, sempre no mesmo arquivo: nada se acumula.
+func _keep_corrupt() -> bool:
+	return DirAccess.copy_absolute(path, path + ".corrupt") == OK
+
+
 func _keep_copy(to: String) -> bool:
 	return FileAccess.file_exists(to) or DirAccess.copy_absolute(path, to) == OK
+
+
+## Código de verificação: qualquer mudança nos dados feita fora do jogo aparece aqui.
+static func _seal(schema: int, data: Variant) -> String:
+	return ("%d:" % schema + JSON.stringify(data)).md5_text()
+
+
+## Saves de antes do schema 5 não têm o código.
+static func _sealed(raw: Dictionary) -> bool:
+	var schema: Variant = raw.get("schema_version", 0)
+	if not raw.has("check") and is_count(schema, 0, 4):
+		return true
+	return is_count(schema, 0) and raw.get("check") is String and raw["check"] == _seal(int(schema), raw.get("data"))
+
+
+static func _is_perfect(raw: Variant) -> bool:
+	if not raw is Dictionary or not _sealed(raw):
+		return false
+	var progress: Progress = _decode(raw)
+	var mine: Variant = raw["data"].get("mine", {}) if progress != null and raw.get("data") is Dictionary else {}
+	# _decode já conferiu a mina e deixa de fora a que não presta.
+	return progress != null and mine is Dictionary and progress.mine.is_empty() == mine.is_empty()
+
+
+static func _mine_broken(raw: Variant) -> bool:
+	var mine: Variant = raw["data"].get("mine", {}) if raw is Dictionary and raw.get("data") is Dictionary else {}
+	return not (mine is Dictionary and mine.is_empty()) and not MineSave.is_valid(mine)
 
 
 static func _read(file_path: String) -> Variant:
@@ -103,13 +151,13 @@ static func _decode(raw: Variant) -> Progress:
 		return null
 	var schema: int = 0
 	var data: Variant = null
-	if _is_int(raw.get("version"), 1, 1):
+	if is_count(raw.get("version"), 1, 1):
 		schema = 1
 		data = raw
-	elif _is_int(raw.get("schema_version"), 2, SCHEMA_VERSION):
+	elif is_count(raw.get("schema_version"), 2, SCHEMA_VERSION):
 		schema = int(raw["schema_version"])
 		data = raw.get("data")
-	if not data is Dictionary or not _is_int(data.get("max_depth"), 0, MAX_VALUE):
+	if not data is Dictionary or not is_count(data.get("max_depth"), 0, MAX_VALUE):
 		return null
 	var progress: Progress = Progress.new()
 	progress.max_depth = int(data["max_depth"])
@@ -117,13 +165,24 @@ static func _decode(raw: Variant) -> Progress:
 		if not (_read_counts(data.get("storage"), progress.storage)
 				and _read_counts(data.get("upgrades"), progress.upgrades)):
 			return null
+		if schema >= 5:
+			if not (data.get("forges") is Array and data.get("elevator_found") is bool):
+				return null
+			for raw_job: Variant in data["forges"]:
+				var job: Variant = Forge.parse(raw_job)
+				if job == null:
+					return null
+				progress.forges.append(job)
+			progress.elevator_found = data["elevator_found"]
+			if MineSave.is_valid(data.get("mine")):
+				progress.mine = data["mine"]
 	else:
-		if not (_is_int(data.get("bank"), 0, MAX_VALUE) and _is_int(data.get("pickaxe_level"), 0, 1)):
+		if not (is_count(data.get("bank"), 0, MAX_VALUE) and is_count(data.get("pickaxe_level"), 0, 1)):
 			return null
 		progress.bank = int(data["bank"])
 		progress.pickaxe_level = int(data["pickaxe_level"])
 		if schema == 3:
-			if not (_is_int(data.get("bank_iron"), 0, MAX_VALUE) and data.get("has_boots") is bool):
+			if not (is_count(data.get("bank_iron"), 0, MAX_VALUE) and data.get("has_boots") is bool):
 				return null
 			progress.bank_iron = int(data["bank_iron"])
 			progress.has_boots = data["has_boots"]
@@ -138,13 +197,13 @@ static func _read_counts(source: Variant, into: Dictionary[StringName, int]) -> 
 	if not source is Dictionary:
 		return false
 	for key: Variant in source:
-		if not (key is String and key != "" and _is_int(source[key], 0, MAX_VALUE)):
+		if not (key is String and key != "" and is_count(source[key], 0, MAX_VALUE)):
 			return false
 		into[StringName(key)] = int(source[key])
 	return true
 
 
-static func _is_int(value: Variant, low: int, high: int) -> bool:
+static func is_count(value: Variant, low: int, high: int = MAX_VALUE) -> bool:
 	if not (value is float or value is int):
 		return false
 	return value >= low and value <= high and value == floorf(value)

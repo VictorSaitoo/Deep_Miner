@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/gold_ingot.png" id="100"]
+
+[resource]
+script = ExtResource("1")
+id = &"gold_ingot"
+display_name = "Lingote de ouro"
+description = "O ouro só existe em Golden, a região mais funda."
+inputs = {&"gold": 2}
+output = &"gold_ingot"
+seconds = 12.0
+icon = ExtResource("100")

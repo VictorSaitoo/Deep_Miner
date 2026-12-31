@@ -14,8 +14,8 @@ func _process(_delta: float) -> void:
 	var aim: Vector2 = get_global_mouse_position()
 	_result = BlockTargeting.evaluate(world.grid, player.global_position, aim)
 	var block: BlockState = world.grid.get_block(BlockTargeting.cell_at(aim))
-	_locked = mining != null and block != null and not MiningRules.tool_can_mine(
-		world.definition_of(block), MiningRules.TOOL_ID, mining.tool_level)
+	_locked = mining != null and block != null and (world.definition_of(block).unbreakable or not MiningRules.tool_can_mine(
+		world.definition_of(block), MiningRules.TOOL_ID, mining.tool_level))
 	if fog != null and not fog.is_visible_cell(BlockTargeting.cell_at(aim)):
 		_result = BlockTargeting.Result.NO_BLOCK  # no escuro a mira não revela nada
 	global_position = Vector2(BlockTargeting.cell_at(aim) * BlockTargeting.TILE)

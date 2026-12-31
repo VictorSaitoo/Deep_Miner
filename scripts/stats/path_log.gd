@@ -5,6 +5,7 @@ extends RefCounted
 
 const VERSION: int = 1
 const MAX_TRIPS: int = 200
+const RIDE: int = 10  # salto maior que isto foi o elevador, não caminhada
 const NEAR_BASE: int = 8  # passeio até aqui, sem cavar, não é expedição
 const TEMPLATE: String = "res://assets/reports/caminhos.html"
 
@@ -95,7 +96,8 @@ static func summarize(steps: Array, base_x: int, surface: int) -> Dictionary:
 	for i: int in range(0, steps.size(), 3):
 		var cell: Vector2i = Vector2i(steps[i], steps[i + 1])
 		if i > 0:
-			distance += maxi(absi(cell.x - last.x), absi(cell.y - last.y))
+			var step: int = maxi(absi(cell.x - last.x), absi(cell.y - last.y))
+			distance += step if step <= RIDE else 0
 		if absi(cell.x - base_x) > absi(side):
 			side = cell.x - base_x
 			farthest = i

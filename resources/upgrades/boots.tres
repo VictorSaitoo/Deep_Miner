@@ -7,9 +7,9 @@
 script = ExtResource("1")
 id = &"boots"
 display_name = "Botas reforçadas"
-description = "Solado reforçado: toda queda tira 25% menos vida."
-costs = Array[Dictionary]([{&"iron": 12}])
-values = Array[float]([1.0, 0.75])
+description = "Solado reforçado: toda queda tira 25% menos vida. No nível 2, tira só a metade."
+costs = Array[Dictionary]([{&"iron_ingot": 6}, {&"gold_ingot": 4}])
+values = Array[float]([1.0, 0.75, 0.5])
 icons = Array[Texture2D]([ExtResource("100")])
 category = "Proteção"
 effect_label = "Dano de queda"

@@ -5,9 +5,14 @@ extends RefCounted
 const ALL: Array[ItemDefinition] = [
 	preload("res://resources/items/copper.tres"),
 	preload("res://resources/items/iron.tres"),
+	preload("res://resources/items/gold.tres"),
 	preload("res://resources/items/coal.tres"),
 	preload("res://resources/items/quartz.tres"),
 	preload("res://resources/items/scrap.tres"),
+	preload("res://resources/items/copper_ingot.tres"),
+	preload("res://resources/items/iron_ingot.tres"),
+	preload("res://resources/items/steel.tres"),
+	preload("res://resources/items/gold_ingot.tres"),
 ]
 
 
@@ -24,6 +29,13 @@ static func weight_of(item_id: StringName) -> int:
 		if item.id == item_id:
 			return maxi(item.weight_per_unit, 0)
 	return 0
+
+
+static func find(item_id: StringName) -> ItemDefinition:
+	for item: ItemDefinition in ALL:
+		if item.id == item_id:
+			return item
+	return null
 
 
 ## Nome em minúsculas, para frases da interface.

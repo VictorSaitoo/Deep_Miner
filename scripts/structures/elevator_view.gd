@@ -1,0 +1,60 @@
+class_name ElevatorView
+extends Node2D
+## O elevador de Golden: quebrado até o conserto; depois aparece também ao lado da oficina.
+
+const TILE: int = 16
+const BOTTOM: Texture2D = preload("res://assets/sprites/structures/elevator_bottom.png")  # quebrado e consertado
+const TOP: Texture2D = preload("res://assets/sprites/structures/elevator_top.png")
+const TOP_OFFSET: float = 116.0  # distância do centro da base
+const REACH: float = 26.0
+
+var top_spot: Vector2
+var bottom_spot: Vector2
+var _bottom: Sprite2D = Sprite2D.new()
+var _top: Sprite2D = Sprite2D.new()
+
+
+func setup(base: Vector2, working: bool) -> void:
+	var room: Rect2i = WorldGenerator.ELEVATOR_ROOM
+	var shaft: Rect2i = WorldGenerator.ELEVATOR_SHAFT
+	top_spot = base + Vector2(TOP_OFFSET, 0)
+	bottom_spot = Vector2(shaft.get_center().x * TILE, room.end.y * TILE - 11)
+	_bottom.texture = BOTTOM
+	_bottom.hframes = 2
+	_bottom.position = Vector2(room.position.x, shaft.position.y) * TILE
+	_top.texture = TOP
+	_top.position = Vector2(top_spot.x - TOP.get_width() / 2.0, WorldGenerator.SURFACE * TILE - TOP.get_height())
+	for sprite: Sprite2D in [_bottom, _top]:
+		sprite.centered = false
+		sprite.z_index = -5
+		add_child(sprite)
+	refresh(working)
+
+
+func refresh(working: bool) -> void:
+	_bottom.frame = int(working)
+	_top.visible = working
+
+
+func near_top(at: Vector2) -> bool:
+	return _top.visible and _close(at, top_spot)
+
+
+func near_bottom(at: Vector2) -> bool:
+	return _close(at, bottom_spot)
+
+
+func in_room(at: Vector2) -> bool:
+	return Rect2(WorldGenerator.ELEVATOR_ROOM.position * TILE, WorldGenerator.ELEVATOR_ROOM.size * TILE).has_point(at)
+
+
+func lamps() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if _top.visible:
+		for x: float in [42.0, 214.0]:
+			result.append(Vector3(_bottom.position.x + x, bottom_spot.y - 40.0, 6.0))
+	return result
+
+
+static func _close(at: Vector2, spot: Vector2) -> bool:
+	return absf(at.x - spot.x) <= REACH and absf(at.y - spot.y) <= 18.0

@@ -5,6 +5,9 @@ extends RefCounted
 var storage: Dictionary[StringName, int] = {}
 var upgrades: Dictionary[StringName, int] = {}  # id -> nível
 var max_depth: int = 0
+var forges: Array[Dictionary] = []  # trabalhos em andamento (ver Forge)
+var elevator_found: bool = false
+var mine: Dictionary = {}  # a mina atual, como está no save (ver MineSave); vazia = criar outra
 
 var bank: int:  # cobre protegido
 	get:
@@ -49,19 +52,41 @@ func apply_defeat(inventory: Inventory) -> Dictionary[StringName, int]:
 	return lost
 
 
+func can_pay(cost: Dictionary) -> bool:
+	return cost.keys().all(func(item_id: StringName) -> bool: return stored(item_id) >= cost[item_id])
+
+
+func _pay(cost: Dictionary) -> void:
+	for item_id: StringName in cost:
+		storage[item_id] = stored(item_id) - cost[item_id]
+
+
+## Feito na hora, sem forja (a bússola).
+func craft(recipe: RecipeDefinition) -> bool:
+	if not recipe.is_valid() or recipe.seconds > 0.0 or not can_pay(recipe.inputs):
+		return false
+	_pay(recipe.inputs)
+	storage[recipe.output] = stored(recipe.output) + 1
+	return true
+
+
+## O elevador só pode ser consertado depois de encontrado.
+func is_offered(upgrade: UpgradeDefinition) -> bool:
+	return upgrade.id != &"elevator" or elevator_found
+
+
 func can_buy(upgrade: UpgradeDefinition) -> bool:
+	if not is_offered(upgrade):
+		return false
 	if not upgrade.is_valid() or UpgradeCatalog.find(upgrade.id) == null or level(upgrade.id) >= upgrade.max_level():
 		return false
-	var cost: Dictionary = upgrade.costs[level(upgrade.id)]
-	return cost.keys().all(func(item_id: StringName) -> bool: return stored(item_id) >= cost[item_id])
+	return can_pay(upgrade.costs[level(upgrade.id)])
 
 
 func buy(upgrade: UpgradeDefinition) -> bool:
 	if not can_buy(upgrade):
 		return false
-	var cost: Dictionary = upgrade.costs[level(upgrade.id)]
-	for item_id: StringName in cost:
-		storage[item_id] = stored(item_id) - cost[item_id]
+	_pay(upgrade.costs[level(upgrade.id)])
 	upgrades[upgrade.id] = level(upgrade.id) + 1
 	return true
 
@@ -78,5 +103,6 @@ func damage_per_second() -> float:
 	return stat(&"copper_pickaxe")
 
 
-func fall_damage(speed: float) -> int:
-	return roundi(FallDamage.for_speed(speed) * stat(&"boots"))
+## height em blocos, desde o ponto mais alto.
+func fall_damage(height: float) -> int:
+	return roundi(FallDamage.for_height(height) * stat(&"boots"))

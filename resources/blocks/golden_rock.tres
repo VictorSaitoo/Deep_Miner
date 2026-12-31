@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BlockDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/golden_rock.png" id="100"]
+
+[resource]
+script = ExtResource("1")
+id = &"golden_rock"
+display_name = "Rocha de Golden"
+max_health = 24.0
+footstep = &"stone"
+texture = ExtResource("100")

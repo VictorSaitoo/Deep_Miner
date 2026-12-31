@@ -191,6 +191,98 @@ def crystal(facing_up, dark, mid, light):
     return make
 
 
+# --- Golden: um estilo de pedra por entrada; GOLDEN_STYLE escolhe o que vai para o jogo. ---
+# Cores do bloco (base, escuro, claro, sombra), enfeite, cores do enfeite e cores da parede do fundo.
+GOLDEN_STYLES = {
+    "ardosia": (("#2f3a4a", "#263040", "#3f4c5f", "#1a212d"), "flecks", ("#ffd75e", "#c98f2c"), ("#161c26", "#10151d", "#1f2733")),
+    "obsidiana": (("#2b2433", "#211b28", "#3b3247", "#15111b"), "cracks", ("#e8a52e", "#8a5a1e"), ("#17121c", "#110d15", "#211a28")),
+    "marmore": (("#cfc8bd", "#b8b0a4", "#e6e0d6", "#958c80"), "veins", ("#d9a02e", "#b88a3c"), ("#3a3531", "#302b28", "#46403b")),
+    "arenito": (("#b5743a", "#99602f", "#cf8f4e", "#74451f"), "strata", ("#e8b45e", "#8a5228"), ("#3b2418", "#301c12", "#482d1e")),
+    "vinho": (("#5e2b3a", "#4b2130", "#76394a", "#35161f"), "veins", ("#f0b83c", "#a8702a"), ("#2a131b", "#210e15", "#351a23")),
+    "musgo": (("#24504c", "#1b403d", "#33655f", "#122c2a"), "flecks", ("#ffe08a", "#c98f2c"), ("#122624", "#0d1d1b", "#18312e")),
+}
+GOLDEN_STYLE = "ardosia"
+
+
+def golden_rock(rng, style=None):
+    colors, trim, (bright, dull), _ = GOLDEN_STYLES[style or GOLDEN_STYLE]
+    img = ground(rng, *colors, 6)
+    put = lambda x, y, c: img.putpixel((x % T, y % T), rgba(c))
+    if trim == "flecks":  # pepitas soltas, bem poucas
+        for _ in range(rng.randint(2, 4)):
+            x, y = rng.randint(1, 13), rng.randint(1, 13)
+            put(x, y, bright)
+            put(x + rng.choice((0, 1)), y + 1, dull)
+    elif trim == "strata":  # camadas horizontais
+        for y in (3, 8, 12):
+            x, end = rng.randint(0, 5), rng.randint(9, 15)
+            for i in range(x, end):
+                put(i, y + (i // 5) % 2, bright if rng.random() < 0.45 else dull)
+    else:  # veios: finos e contínuos no "veins", partidos no "cracks"
+        x, y = rng.randint(2, 13), 0
+        while y < T:
+            if trim == "veins" or rng.random() < 0.7:
+                put(x, y, bright if rng.random() < 0.55 else dull)
+            step = rng.choice((-1, 0, 1, 1))
+            if step and rng.random() < 0.5:
+                put(x + step, y, dull)
+            x, y = x + step, y + 1
+    return img
+
+
+# Minério de ouro: pepitas arredondadas e brilhantes, sobre a pedra da região.
+RAW_GOLD = ("#b06e16", "#f2b32c", "#fff0a0", ("#ffd75e", "#d8921e", "#fff6c8"))
+
+
+def gold_ore(rng, amount, style=None):
+    img = golden_rock(rng, style)
+    pieces = [shaded(mask, *RAW_GOLD[:3], False, RAW_GOLD[3], rng) for mask in rng.sample(PIECES["copper"][min(amount, 3) - 1] * 2, amount)]
+    img.alpha_composite(scatter(rng, pieces))
+    return img
+
+
+def vault_wall(rng):
+    img = Image.new("RGBA", (T, T), rgba("#56656b"))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, 15, 15], outline=rgba("#1f282b"))
+    draw.line([(1, 1), (14, 1)], fill=rgba("#93a4a8"))
+    draw.line([(1, 1), (1, 14)], fill=rgba("#74868b"))
+    draw.rectangle([4, 4, 11, 11], outline=rgba("#3a474b"))
+    draw.line([(5, 11), (11, 11)], fill=rgba("#74868b"))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        img.putpixel((x, y), rgba("#e8b93c"))
+    for _ in range(3):
+        img.putpixel((rng.randint(5, 10), rng.randint(5, 10)), rgba("#4a585d"))
+    return img
+
+
+def old_planks(rng):
+    img = Image.new("RGBA", (T, T), rgba("#6a4a34"))
+    draw = ImageDraw.Draw(img)
+    for y in (0, 8):
+        draw.line([(0, y), (15, y)], fill=rgba("#93704c"))
+        draw.line([(0, y + 7), (15, y + 7)], fill=rgba("#2c1d17"))
+        for _ in range(4):
+            x = rng.randint(1, 10)
+            draw.line([(x, y + rng.randint(2, 5)), (x + rng.randint(2, 4), y + rng.randint(2, 5))], fill=rgba("#553926"))
+    draw.rectangle([6, 0, 9, 15], fill=rgba("#56656b"))
+    draw.line([(6, 0), (6, 15)], fill=rgba("#93a4a8"))
+    for y in (3, 11):
+        img.putpixel((8, y), rgba("#1f282b"))
+    return img
+
+
+KEY = "..###......|.#...#.....|.#...######|.#...#..#.#|..###...#.."
+
+
+def key_stone(rng):
+    img = stone(rng)
+    layer = new(T, T)
+    layer.alpha_composite(shaded(KEY, "#b8801e", "#f2c23c", "#fff0a0"), (2, 6))
+    img.alpha_composite(outline(layer, "#2b2a3a"))
+    return img
+
+
 def metal_wall(rng):
     img = Image.new("RGBA", (T, T), rgba("#3d5256"))
     draw = ImageDraw.Draw(img)
@@ -248,6 +340,7 @@ BLOCKS = {
     "impulse_crystal": (crystal(True, "#1f9e62", "#4df08f", "#e4ffb8"), 1),
     "mining_crystal": (crystal(False, "#b02a6a", "#ff5f9e", "#ffd0e4"), 1),
     "metal_wall": (metal_wall, 4),
+    "golden_rock": (golden_rock, 8), "vault_wall": (vault_wall, 4), "vault_door": (vault_wall, 1), "old_planks": (old_planks, 4), "key_stone": (key_stone, 1),
     "dynamite": (dynamite(False), 1), "dynamite_lit": (dynamite(True), 1),
 }
 
@@ -261,6 +354,7 @@ ORES = {
     "coal_ore": (ore("coal", "#0d0c12", "#1f1d29", "#5a5870"), (1, 2, 3)),
     "quartz_ore": (ore("quartz", "#5aa6d8", "#a5ecff", "#ffffff"), (2, 3, 4)),
     "scrap_pile": (scrap, (1, 2, 3)),
+    "gold_ore": (gold_ore, (1, 2, 3)),
 }
 ORE_VARIANTS = 8
 
@@ -389,8 +483,8 @@ def torso(bob=0, hand=(13, 21), other=None):
 
 # Golpe em seis tempos: ergue, segura, desce, acerta e volta. Ângulo da picareta em graus.
 SWING = (-128, -118, -70, -8, 28, -50)
-METALS = [("#a5713e", "#d6a46a"), ("#d9762c", "#ffc07a"), ("#cfd8e6", "#ffffff")]  # madeira, cobre, ferro
-HANDLES = ["#7a4a2a", "#9a6236", "#9a6236"]
+METALS = [("#a5713e", "#d6a46a"), ("#d9762c", "#ffc07a"), ("#cfd8e6", "#ffffff"), ("#5f83b5", "#c4e2ff")]  # madeira, cobre, ferro, aço
+HANDLES = ["#7a4a2a", "#9a6236", "#9a6236", "#6a3a4a"]
 
 
 def swing(angle):
@@ -568,8 +662,243 @@ def world():
     wall("wall_mine", "#33232a", "#291b23", "#402d33")
     wall("wall_crystal", "#2a2354", "#211b45", "#352c68", crystals_back)
     wall("wall_complex", "#22302f", "#1c2827", "#2a3a38", ruins_back)
+    wall("wall_golden", *GOLDEN_STYLES[GOLDEN_STYLE][3])
     sky()
     base()
+
+
+# --- Estruturas -------------------------------------------------------------
+
+def framed(d, box, fill):
+    """Retângulo com contorno por dentro."""
+    x0, y0, x1, y1 = box
+    d.rectangle([x0, y0, x1, y1], fill=rgba(OUTLINE))
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=rgba(fill))
+
+
+def camp():
+    """Barraca, tronco com a picareta, tripé da panela: 192x64, com o chão na última linha. Fogo e baú são à parte."""
+    img, f = new(192, 64), 64
+    d = ImageDraw.Draw(img)
+    d.polygon([(112, f), (146, f - 45), (182, f)], fill=rgba(OUTLINE))  # barraca
+    d.polygon([(115, f - 1), (146, f - 42), (160, f - 1)], fill=rgba("#b98a54"))
+    d.polygon([(147, f - 42), (179, f - 1), (161, f - 1)], fill=rgba("#8a6238"))
+    d.polygon([(128, f - 1), (144, f - 29), (151, f - 1)], fill=rgba("#2a1a1c"))
+    d.line([(116, f - 2), (145, f - 41)], fill=rgba("#e0b67c"))
+    for x, y in ((134, f - 18), (156, f - 14)):
+        d.rectangle([x, y, x + 5, y + 5], fill=rgba("#9b4f43"))
+    d.line([(146, f - 46), (146, f - 42)], fill=rgba("#5d3820"))
+    d.line([(182, f - 1), (189, f - 1)], fill=rgba("#c9b48a"))
+    d.rectangle([132, f - 4, 148, f - 1], fill=rgba("#4d7a6a"))
+    d.rectangle([132, f - 4, 136, f - 1], fill=rgba("#d8d0c0"))
+    d.rounded_rectangle([7, f - 10, 31, f - 1], 3, fill=rgba(OUTLINE))  # tronco
+    d.rounded_rectangle([8, f - 9, 30, f - 2], 3, fill=rgba("#6e4327"))
+    d.line([(10, f - 8), (27, f - 8)], fill=rgba("#99643c"))
+    d.ellipse([23, f - 9, 30, f - 2], fill=rgba("#b98a5a"))
+    d.ellipse([25, f - 7, 28, f - 4], fill=rgba("#6e4327"))
+    img.alpha_composite(Image.open(ROOT / "sprites/icons/pickaxe_2.png"), (8, f - 23))
+    d.line([(42, f - 31), (66, f - 31)], fill=rgba("#8d98a3"))
+    for x in (42, 66):
+        d.line([(x, f - 31), (x, f - 1)], fill=rgba("#5d3820"))
+    framed(d, (49, f - 32, 59, f - 27), "#484a5b")
+    save(img, "structures/camp.png")
+
+
+def fire():
+    frames = []
+    for i in range(4):
+        img = new(32, 40)
+        d = ImageDraw.Draw(img)
+        x, y = 16, 40
+        for a, b in ((-9, 7), (-7, 9)):
+            d.line([(x + a, y - 2), (x + b, y - 4)], fill=rgba(OUTLINE), width=5)
+        d.line([(x - 8, y - 2), (x + 7, y - 4)], fill=rgba("#7a4a2a"), width=3)
+        d.line([(x - 7, y - 4), (x + 8, y - 2)], fill=rgba("#9a6236"), width=3)
+        for u in (-12, -8, 9, 12):
+            framed(d, (x + u - 2, y - 4, x + u + 1, y - 1), "#8b8fa0")
+        lean, tall = (0, 1, 0, -1)[i], (0, 2, -1, 1)[i]
+        for w, h, color in ((7, 19, "#e4572e"), (5, 13, "#ffb13d"), (2, 7, "#fff1b0")):
+            h += tall
+            d.polygon([(x - w, y - 6), (x - w - 1, y - 10), (x - w // 2, y - 7 - h // 2), (x - 1 + lean * 2, y - 6 - h),
+                       (x + w // 2 + 1, y - 8 - h // 2), (x + w, y - 11), (x + w, y - 6)], fill=rgba(color))
+        for a, b in ((-6, 26), (5, 29), (1, 33), (8, 21)):
+            img.putpixel((x + a, max(y - b - i * 2, 0)), rgba("#ffb13d"))
+        frames.append(img)
+    save(strip(frames), "structures/fire.png")
+
+
+def chest(d, x, y, body, lid, band, is_open=False):
+    """Baú de 21x15 com a base em y."""
+    if is_open:
+        framed(d, (x, y - 15, x + 20, y - 9), lid)
+        framed(d, (x, y - 10, x + 20, y - 1), "#1c1216")
+        d.rectangle([x + 1, y - 7, x + 19, y - 2], fill=rgba(body))
+    else:
+        framed(d, (x, y - 14, x + 20, y - 1), lid)
+        d.rectangle([x + 1, y - 8, x + 19, y - 8], fill=rgba(OUTLINE))
+        d.rectangle([x + 1, y - 7, x + 19, y - 2], fill=rgba(body))
+    for u in (3, 16):
+        d.rectangle([x + u, y - 7 if is_open else y - 13, x + u + 1, y - 2], fill=rgba(band))
+    if not is_open:
+        framed(d, (x + 8, y - 10, x + 12, y - 5), "#ffd75e")
+
+
+def ingot(d, x, y, colors):
+    """Lingote de 11x5 com a base em y; cores: claro, meio, escuro."""
+    d.rectangle([x, y - 5, x + 10, y - 1], fill=rgba(OUTLINE))
+    d.rectangle([x + 2, y - 4, x + 8, y - 4], fill=rgba(colors[0]))
+    d.rectangle([x + 1, y - 3, x + 9, y - 3], fill=rgba(colors[1]))
+    d.rectangle([x + 1, y - 2, x + 9, y - 2], fill=rgba(colors[2]))
+
+
+INGOTS = {"copper_ingot": ("#ffc99a", "#dd7434", "#a3481f"), "iron_ingot": ("#f4e2d4", "#b98f79", "#7a5344"),
+          "steel": ("#e6f4ff", "#7fa3cf", "#4a6a94"), "gold_ingot": ("#fff0a8", "#f0b72e", "#a8691c")}
+
+
+def wheel(d, x, y, r, shut):
+    d.ellipse([x - r, y - r, x + r, y + r], fill=rgba(OUTLINE))
+    d.ellipse([x - r + 2, y - r + 2, x + r - 2, y + r - 2], fill=rgba("#56656b"))
+    d.arc([x - r + 2, y - r + 2, x + r - 2, y + r - 2], 180, 300, fill=rgba("#a9b4b4"))
+    reach = r - 4
+    for angle in range(0 if shut else 22, 180, 45):
+        u, v = math.cos(math.radians(angle)) * reach, math.sin(math.radians(angle)) * reach
+        d.line([(x - u, y - v), (x + u, y + v)], fill=rgba("#e8b93c"))
+    d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=rgba("#ffe9a0"))
+
+
+def vault():
+    """Interior de 128x64 em dois quadros: cheio e vazio. A porta fica do lado esquerdo."""
+    frames = []
+    for empty in (False, True):
+        img, f = new(128, 64), 64
+        for y in range(0, 64, 16):
+            for x in range(0, 128, 16):
+                img.paste(Image.new("RGBA", (16, 16), rgba("#263235")), (x, y))
+        d = ImageDraw.Draw(img)
+        for x in range(0, 128, 16):
+            d.line([(x, 0), (x, 63)], fill=rgba("#1b2528"))
+            d.line([(x + 1, 0), (x + 1, 63)], fill=rgba("#33433f"))
+        d.line([(0, 63), (127, 63)], fill=rgba("#56656b"))
+        d.rectangle([42, 24, 118, 26], fill=rgba(OUTLINE))
+        d.line([(43, 25), (117, 25)], fill=rgba("#93a4a8"))
+        if not empty:
+            for x in (50, 62, 92):
+                ingot(d, x, 24, INGOTS["gold_ingot"])
+            for x in (78, 104):
+                ingot(d, x, 24, INGOTS["steel"])
+            for x, y in ((84, f), (95, f), (106, f), (90, f - 5), (101, f - 5), (95, f - 10)):
+                ingot(d, x, y, INGOTS["gold_ingot"])
+        chest(d, 52, f, "#3f4e55", "#56656b", "#e8b93c", empty)
+        frames.append(img)
+    save(strip(frames), "structures/vault.png")
+    img = new(16, 32)
+    d = ImageDraw.Draw(img)
+    framed(d, (0, 0, 15, 31), "#3a474b")
+    for y in (3, 28):
+        d.point([(3, y), (12, y)], fill=rgba("#e8b93c"))
+    wheel(d, 8, 13, 7, True)
+    framed(d, (5, 22, 10, 28), "#e8b93c")  # fechadura
+    d.line([(7, 24), (7, 26)], fill=rgba(OUTLINE), width=2)
+    save(img, "structures/vault_door.png")
+    img = new(32, 32)
+    wheel(ImageDraw.Draw(img), 14, 17, 13, False)
+    save(img, "structures/vault_open.png")
+
+
+def cage(d, x, floor, top, broken=False):
+    """Gaiola de mina 40x46 entre dois trilhos, com o cabo até `top`."""
+    wood, wood_l, gold, gold_l, iron, iron_l = (("#5f4330", "#7a5a42", "#7d6a3a", "#94814e", "#4b5257", "#6c757b") if broken
+                                                else ("#8a5430", "#c08350", "#d99a2b", "#ffe08a", "#56656b", "#a9b8bf"))
+    for u in (-29, 24):
+        framed(d, (x + u, top, x + u + 5, floor - 1), wood)
+        d.line([(x + u + 1, top + 1, ), (x + u + 1, floor - 2)], fill=rgba(wood_l))
+        for y in range(top + 8, floor - 6, 18):
+            framed(d, (x + u, y, x + u + 5, y + 3), iron_l)
+    t = floor - 46
+    d.line([(x, top), (x, top + 14 if broken else t - 9)], fill=rgba("#c7ced6"))
+    d.line([(x + 1, top), (x + 1, top + 10 if broken else t - 9)], fill=rgba("#6c757b"))
+    if broken:
+        d.line([(x, top + 14), (x + 4, top + 19)], fill=rgba("#c7ced6"))
+    d.polygon([(x - 22, t + 3), (x - 14, t - 6), (x + 14, t - 6), (x + 22, t + 3)], fill=rgba(OUTLINE))
+    d.polygon([(x - 19, t + 2), (x - 13, t - 5), (x + 13, t - 5), (x + 19, t + 2)], fill=rgba(gold))
+    d.line([(x - 13, t - 5), (x + 13, t - 5)], fill=rgba(gold_l))
+    framed(d, (x - 3, t - 10, x + 3, t - 5), iron_l)
+    d.rectangle([x - 21, t + 3, x + 21, floor - 1], fill=rgba(OUTLINE))
+    d.rectangle([x - 19, t + 5, x + 19, floor - 6], fill=rgba("#2a1c1a" if broken else "#3a2620"))
+    for u in range(-16, 18, 8):
+        d.line([(x + u, t + 5), (x + u, floor - 7)], fill=rgba("#1f1514" if broken else "#51362b"))
+    d.rectangle([x - 20, floor - 6, x + 20, floor - 2], fill=rgba(iron))
+    d.line([(x - 20, floor - 6), (x + 20, floor - 6)], fill=rgba(iron_l))
+    for u in (-20, 17):
+        d.rectangle([x + u, t + 4, x + u + 3, floor - 6], fill=rgba(gold))
+        d.line([(x + u, t + 4), (x + u, floor - 6)], fill=rgba(gold_l))
+    for u in (-15, -12, -9):  # grade sanfonada recolhida
+        d.line([(x + u, t + 6), (x + u, floor - 7)], fill=rgba(iron_l))
+    for y in range(t + 8, floor - 12, 8):
+        d.line([(x - 15, y), (x - 9, y + 6)], fill=rgba(iron))
+        d.line([(x - 9, y), (x - 15, y + 6)], fill=rgba(iron))
+    if broken:
+        for a, b in (((x - 6, t + 12), (x + 17, t + 17)), ((x - 4, floor - 15), (x + 18, floor - 21))):
+            d.line([a, b], fill=rgba(OUTLINE), width=6)
+            d.line([a, b], fill=rgba("#8a6a4a"), width=4)
+        framed(d, (x + 32, floor - 7, x + 42, floor - 1), "#6c757b")
+        d.ellipse([x + 45, floor - 9, x + 53, floor - 1], fill=rgba(OUTLINE))
+        d.ellipse([x + 46, floor - 8, x + 52, floor - 2], fill=rgba("#94814e"))
+        d.point([(x + 49, floor - 5)], fill=rgba(OUTLINE))
+    else:
+        framed(d, (x - 2, t + 4, x + 4, t + 11), "#fff3b8")
+        framed(d, (x + 31, floor - 24, x + 37, floor - 1), iron)
+        d.line([(x + 34, floor - 20), (x + 39, floor - 29)], fill=rgba("#a9b8bf"))
+        d.ellipse([x + 37, floor - 32, x + 41, floor - 28], fill=rgba("#e5484d"))
+
+
+def elevator():
+    """Sala de 256x80 com o poço de 64 px acima, em dois quadros (quebrado e consertado); e a torre da base."""
+    frames = []
+    for broken in (True, False):
+        img = new(256, 144)
+        d = ImageDraw.Draw(img)
+        for x0, x1 in ((0, 95), (160, 255)):  # vigas do teto e escoras
+            framed(d, (x0, 64, x1, 70), "#5f4330" if broken else "#7a4a2a")
+            d.line([(x0 + 1, 65), (x1 - 1, 65)], fill=rgba("#7a5a42" if broken else "#a56c3e"))
+        for x in (0, 250):
+            framed(d, (x, 71, x + 5, 143), "#5f4330" if broken else "#7a4a2a")
+        for x in (39, 211):  # lampiões, apagados até o conserto
+            d.line([(x + 3, 71), (x + 3, 80)], fill=rgba("#4a3524"))
+            framed(d, (x, 80, x + 6, 88), "#3a3f4a" if broken else "#ffc94d")
+            if not broken:
+                d.rectangle([x + 2, 83, x + 4, 85], fill=rgba("#fff3b8"))
+        cage(d, 128, 144, 0, broken)
+        frames.append(img)
+    save(strip(frames), "structures/elevator_bottom.png")
+    img, f, c = new(96, 112), 112, 48
+    d = ImageDraw.Draw(img)
+    for a, b in ((c - 34, c - 6), (c + 34, c + 6)):
+        d.line([(a, f - 1), (b, f - 92)], fill=rgba(OUTLINE), width=7)
+        d.line([(a, f - 1), (b, f - 92)], fill=rgba("#8a5430"), width=5)
+        d.line([(a - 1, f - 1), (b - 1, f - 92)], fill=rgba("#c08350"))
+    for y, u in ((f - 66, 16), (f - 84, 10)):
+        framed(d, (c - u, y, c + u, y + 4), "#a56c3e")
+    cage(d, c, f, f - 76)
+    d.ellipse([c - 12, f - 108, c + 12, f - 84], fill=rgba(OUTLINE))
+    d.ellipse([c - 10, f - 106, c + 10, f - 86], fill=rgba("#d99a2b"))
+    d.ellipse([c - 7, f - 103, c + 7, f - 89], fill=rgba("#6a3a55"))
+    for angle in range(0, 180, 45):
+        u, v = math.cos(math.radians(angle)) * 9, math.sin(math.radians(angle)) * 9
+        d.line([(c - u, f - 96 - v), (c + u, f - 96 + v)], fill=rgba("#ffe08a"))
+    d.rectangle([c - 2, f - 98, c + 2, f - 94], fill=rgba(OUTLINE))
+    save(img, "structures/elevator_top.png")
+
+
+def structures():
+    camp()
+    fire()
+    sheet = new(48, 16)
+    for i in range(2):
+        chest(ImageDraw.Draw(sheet), i * 24 + 2, 16, "#8a5a34", "#a56c3e", "#6f7a7c", i == 1)
+    save(sheet, "structures/chest.png")
+    vault()
+    elevator()
 
 
 def explosion():
@@ -622,6 +951,17 @@ def icons():
         img = new(T, T)
         img.alpha_composite(shaded(mask, *shades, False, spots, random.Random(name + " bruto")), (2, 3))
         save(outline(img), f"icons/{name}.png")
+    img = new(T, T)
+    img.alpha_composite(shaded("...###......|..######.##.|.###########|############|.###########|.##########.|...######.##.|....##......", *RAW_GOLD[:3], False, RAW_GOLD[3], random.Random("gold bruto")), (2, 4))
+    save(outline(img), "icons/gold.png")
+    for name, (light, mid, dark) in INGOTS.items():
+        icon(name, ("p", [(4, 5), (13, 5), (14, 11), (1, 11)], mid), ("p", [(4, 5), (13, 5), (12, 7), (4, 7)], light), ("l", [(1, 11), (14, 11)], dark), ("l", [(13, 6), (14, 11)], dark))
+    icon("compass", ("e", [1, 1, 14, 14], "#c98f2c"), ("e", [3, 3, 12, 12], "#f4ecd8"), ("p", [(8, 3), (10, 7), (6, 7)], "#e5484d"), ("p", [(7, 12), (10, 8), (6, 8)], "#56656b"), ("r", [7, 7, 8, 8], "#17121f"))
+    img = new(T, T)
+    img.alpha_composite(shaded(KEY, "#b8801e", "#f2c23c", "#fff0a0"), (2, 5))
+    save(outline(img), "icons/key.png")
+    icon("forge", ("r", [2, 2, 13, 14], "#6d7183"), ("r", [2, 2, 13, 3], "#a9b0c0"), ("r", [4, 7, 11, 14], "#2a1a1c"), ("p", [(5, 14), (5, 11), (7, 8), (9, 10), (10, 9), (10, 14)], "#e4572e"), ("p", [(6, 14), (7, 11), (9, 12), (9, 14)], "#ffd75e"))
+    icon("elevator", ("l", [(7, 0), (7, 4)], "#c7ced6"), ("p", [(2, 5), (5, 3), (10, 3), (13, 5)], "#d99a2b"), ("r", [2, 5, 13, 14], "#56656b"), ("r", [4, 6, 11, 12], "#3a2620"), ("l", [(6, 6), (6, 12)], "#a9b8bf"), ("l", [(9, 6), (9, 12)], "#a9b8bf"))
     nugget("coal", "#15131c", "#33303f", "#8b88a3")
     icon("quartz", ("p", [(8, 1), (11, 6), (10, 13), (6, 13), (5, 6)], "#a5ecff"), ("p", [(3, 7), (5, 9), (5, 13), (3, 13), (2, 10)], "#5aa6d8"),
          ("p", [(13, 6), (14, 9), (13, 13), (11, 13), (11, 9)], "#5aa6d8"), ("l", [(8, 2), (6, 6), (7, 12)], "#ffffff"))
@@ -710,5 +1050,6 @@ if __name__ == "__main__":
     world()
     explosion()
     icons()
+    structures()
     font()
     print("arte gerada em", ROOT)

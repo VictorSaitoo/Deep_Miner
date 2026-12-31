@@ -6,6 +6,7 @@ const TILE: int = 16
 const WALL: Texture2D = preload("res://assets/sprites/world/wall_mine.png")
 const WALL_CRYSTAL: Texture2D = preload("res://assets/sprites/world/wall_crystal.png")
 const WALL_COMPLEX: Texture2D = preload("res://assets/sprites/world/wall_complex.png")
+const WALL_GOLDEN: Texture2D = preload("res://assets/sprites/world/wall_golden.png")
 const SKY: Texture2D = preload("res://assets/sprites/world/sky.png")
 const STARS: Texture2D = preload("res://assets/sprites/world/stars.png")
 const CLOUDS: Texture2D = preload("res://assets/sprites/world/clouds.png")
@@ -34,6 +35,8 @@ func setup(rows: PackedInt32Array, crystal: Rect2i, complex: Rect2i, base_x: flo
 	_tiled(WALL, Rect2(0, ground, width, WorldGenerator.HEIGHT * TILE - ground))
 	_tiled(WALL_CRYSTAL, Rect2(crystal.position * TILE, crystal.size * TILE))
 	_tiled(WALL_COMPLEX, Rect2(complex.position * TILE, complex.size * TILE))
+	var golden: float = WorldGenerator.GOLDEN_START * TILE
+	_tiled(WALL_GOLDEN, Rect2(0, golden, width, WorldGenerator.HEIGHT * TILE - golden))
 	var base: Sprite2D = Sprite2D.new()
 	base.texture = BASE
 	base.position = Vector2(base_x, ground - BASE.get_height() / 2.0)

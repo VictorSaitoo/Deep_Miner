@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/elevator.png" id="100"]
+
+[resource]
+script = ExtResource("1")
+id = &"elevator"
+display_name = "Elevador de Golden"
+description = "Conserta o elevador que você achou lá embaixo. Ele leva você e a carga na hora, para subir e para descer, em qualquer mina."
+costs = Array[Dictionary]([{&"coal": 20, &"copper_ingot": 10, &"iron_ingot": 10, &"gold_ingot": 5}])
+values = Array[float]([0.0, 1.0])
+icons = Array[Texture2D]([ExtResource("100")])
+category = "Base"
+effect_label = "Estado"
+value_names = Array[String](["quebrado", "funcionando"])

@@ -2,9 +2,10 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 8
+const VERSION: int = 9
 const WIDTH: int = 120
-const HEIGHT: int = 68
+const HEIGHT: int = 98
+const MINE_END: int = 68     # fim da mina antiga; daqui para baixo é Golden
 const SURFACE: int = 8       # primeira linha de terreno
 const SKY_ROWS: int = 32     # céu acima da superfície; o limite nunca aparece na tela
 const MOUNTAIN_HEIGHT: int = 6
@@ -23,40 +24,48 @@ const CRYSTALS_EACH: int = 10
 const COMPLEX_TOP: int = 30
 const ROOMS: int = 6
 const DYNAMITES: int = 12
+const GOLDEN_START: int = 67  # profundidade 60
+const GOLDEN_CAVES: int = 16
+const GOLD_VEINS: int = 30
+const GOLDEN_RARE: int = 2  # cristais de cada tipo e dinamites em toda a região
+## Sala do elevador: sempre no mesmo lugar, bem debaixo da base (profundidade 78).
+const ELEVATOR_ROOM: Rect2i = Rect2i(52, 81, 16, 5)
+const ELEVATOR_SHAFT: Rect2i = Rect2i(58, 77, 4, 4)
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
-static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
+## `structures`, se dado, recebe as estruturas desta mina (ver StructurePlanner).
+static func generate(seed_value: int, structures: Array[Dictionary] = []) -> Dictionary[Vector2i, StringName]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var cells: Dictionary[Vector2i, StringName] = {}
 	for x: int in WIDTH:
 		var stone_line: int = STONE_START + rng.randi_range(-2, 2)
-		for y: int in range(SURFACE, HEIGHT):
+		for y: int in range(SURFACE, MINE_END):
 			cells[Vector2i(x, y)] = &"stone" if y >= stone_line else &"dirt"
 	# Cavernas: passeios aleatórios abrindo áreas 2x2, longe da superfície.
 	for i: int in CAVES:
-		var at: Vector2i = Vector2i(rng.randi_range(2, WIDTH - 4), rng.randi_range(SURFACE + 8, HEIGHT - 5))
+		var at: Vector2i = Vector2i(rng.randi_range(2, WIDTH - 4), rng.randi_range(SURFACE + 8, MINE_END - 5))
 		for j: int in 22:
 			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 				cells.erase(at + offset)
-			at = (at + STEPS[rng.randi_range(0, 3)]).clamp(Vector2i(0, SURFACE + 5), Vector2i(WIDTH - 2, HEIGHT - 2))
+			at = (at + STEPS[rng.randi_range(0, 3)]).clamp(Vector2i(0, SURFACE + 5), Vector2i(WIDTH - 2, MINE_END - 2))
 	# Veios de cobre, só em blocos existentes.
 	for i: int in VEINS:
-		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(SURFACE + 2, HEIGHT - 1))
+		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(SURFACE + 2, MINE_END - 1))
 		for j: int in rng.randi_range(3, 6):
 			if cells.has(at):
 				cells[at] = &"copper_ore"
 			at += STEPS[rng.randi_range(0, 3)]
 	# Ferro por último: seeds antigas mantêm terreno e cobre.
 	for i: int in IRON_VEINS:
-		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(IRON_START, HEIGHT - 1))
+		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(IRON_START, MINE_END - 1))
 		for j: int in rng.randi_range(2, 4):
 			if at.y >= IRON_START and cells.get(at) == &"stone":
 				cells[at] = &"iron_ore"
 			at += STEPS[rng.randi_range(0, 3)]
 	for i: int in COAL_VEINS:
-		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(SURFACE + 2, HEIGHT - 1))
+		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(SURFACE + 2, MINE_END - 1))
 		for j: int in rng.randi_range(3, 5):
 			if cells.get(at) in [&"dirt", &"stone"]:
 				cells[at] = &"coal_ore"
@@ -71,6 +80,10 @@ static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
 				cells[at] = id
 				placed += 1
 	_add_complex(cells, rng, complex_area(seed_value))
+	_add_golden(cells, seed_value)
+	_add_elevator_room(cells)
+	structures.assign(StructurePlanner.plan(seed_value, cells))
+	StructurePlanner.carve(cells, structures, seed_value)
 	_add_mountains(cells, seed_value)
 	# A camada da grama é só terra: os veios podem subir até ela.
 	var rows: PackedInt32Array = surface_rows(seed_value)
@@ -127,6 +140,50 @@ static func _add_mountains(cells: Dictionary[Vector2i, StringName], seed_value: 
 					hidden.append(cell)
 		for i: int in mini(rng.randi_range(MOUNTAIN_COAL.x, MOUNTAIN_COAL.y), hidden.size()):
 			cells[hidden.pop_at(rng.randi_range(0, hidden.size() - 1))] = &"coal_ore"
+
+
+## Terreno liso da linha: o que preenche o chão das salas.
+static func rock_at(y: int) -> StringName:
+	return &"golden_rock" if y >= GOLDEN_START else &"stone" if y >= STONE_START else &"dirt"
+
+
+## Golden: só ouro, com cristais e dinamites muito raros. Sorteio próprio: nada acima muda.
+static func _add_golden(cells: Dictionary[Vector2i, StringName], seed_value: int) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash("golden:%d" % seed_value)
+	for x: int in WIDTH:
+		for y: int in range(GOLDEN_START + rng.randi_range(-1, 1), HEIGHT):
+			if y >= MINE_END or cells.get(Vector2i(x, y)) == &"stone":
+				cells[Vector2i(x, y)] = &"golden_rock"
+	for i: int in GOLDEN_CAVES:
+		var at: Vector2i = Vector2i(rng.randi_range(2, WIDTH - 4), rng.randi_range(MINE_END + 3, HEIGHT - 5))
+		for j: int in 26:
+			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				cells.erase(at + offset)
+			at = (at + STEPS[rng.randi_range(0, 3)]).clamp(Vector2i(0, MINE_END + 1), Vector2i(WIDTH - 2, HEIGHT - 3))
+	for i: int in GOLD_VEINS:
+		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, HEIGHT - 1))
+		for j: int in rng.randi_range(2, 4):
+			if cells.get(at) == &"golden_rock":
+				cells[at] = &"gold_ore"
+			at += STEPS[rng.randi_range(0, 3)]
+	for id: StringName in [&"impulse_crystal", &"mining_crystal", &"dynamite"]:
+		var placed: int = 0
+		while placed < GOLDEN_RARE:
+			var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, HEIGHT - 1))
+			if cells.get(at) == &"golden_rock" and not ELEVATOR_ROOM.grow(2).has_point(at) and not ELEVATOR_SHAFT.has_point(at):
+				cells[at] = id
+				placed += 1
+
+
+## Sala sem minério nenhum, com piso que não quebra: o elevador nunca fica sem chão.
+static func _add_elevator_room(cells: Dictionary[Vector2i, StringName]) -> void:
+	for area: Rect2i in [ELEVATOR_ROOM, ELEVATOR_SHAFT]:
+		for x: int in range(area.position.x, area.end.x):
+			for y: int in range(area.position.y, area.end.y):
+				cells.erase(Vector2i(x, y))
+	for x: int in range(ELEVATOR_ROOM.position.x, ELEVATOR_ROOM.end.x):
+		cells[Vector2i(x, ELEVATOR_ROOM.end.y)] = &"old_planks"
 
 
 ## Complexo Abandonado: sempre do lado oposto às cavernas.

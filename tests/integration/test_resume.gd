@@ -1,0 +1,239 @@
+extends SceneTree
+## godot --headless --fixed-fps 60 --script res://tests/integration/test_resume.gd
+## Fecha e reabre a mina de verdade, no meio de tudo: nada pode sumir, dobrar ou mudar de lugar.
+
+const PATH: String = "user://resume_save.json"
+var _failures: int = 0
+var mine: Node
+var player: CharacterBody2D
+
+
+func _init() -> void:
+	_run()
+
+
+func _open(seed_value: int = 0) -> void:
+	paused = false
+	mine = (load("res://scenes/main/mine.tscn") as PackedScene).instantiate()
+	mine.set("save_path", PATH)
+	mine.set("show_help", false)
+	mine.set("seed_value", seed_value)
+	root.add_child(mine)
+	player = mine.get_node("Player")
+
+
+func _reopen() -> void:
+	mine.free()
+	_open()
+
+
+func _wait(frames: int) -> void:
+	for i: int in frames:
+		await physics_frame
+
+
+func _press(key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	mine.call("_unhandled_input", event)
+
+
+func _go(at: Vector2) -> void:
+	player.call("restore", at, at.y, 0.0)
+	await _wait(20)
+
+
+func _run() -> void:
+	_clean()
+	# Uma mina com acampamento e cofre.
+	var seed_value: int = 1
+	var found: Array[Dictionary] = []
+	while found.size() < 2:
+		seed_value += 1
+		WorldGenerator.generate(seed_value, found)
+	_open(seed_value)
+	await _wait(20)
+	var camp: Dictionary = mine.get("_structures").list[0]
+	var vault: Dictionary = mine.get("_structures").vault()
+	var progress: Progress = mine.get("progress")
+	var bag: Inventory = mine.get("inventory")
+	progress.upgrades = {&"copper_pickaxe": 1, &"backpack": 1, &"gloves": 2}
+	bag.capacity = progress.capacity()
+	bag.slots = 2
+	progress.storage = {&"iron": 20, &"coal": 3}
+	Forge.start(progress, RecipeCatalog.find(&"iron_ingot"), 6, false)
+
+	# Fogueira cura e o baú enche a mochila só até o limite.
+	mine.set("health", 40)
+	await _go(StructureView.fire_of(camp))
+	await _wait(120)
+	_check(int(mine.get("health")) >= 50 and int(mine.get("health")) <= 53, "fogueira cura 5 por segundo (%d)" % mine.get("health"))
+	bag.add(&"copper", (bag.capacity - bag.current_weight()) / 4 - 1)
+	var before: Dictionary = camp["loot"].duplicate()
+	var ore: StringName = &"copper" if before.has("copper") else &"iron"
+	var carried: int = bag.count(ore)
+	await _go(Vector2(StructureView._chest_x(camp), StructureView.fire_of(camp).y))
+	_press(KEY_E)
+	var taken: int = bag.count(ore) - carried
+	_check(taken + int(camp["loot"][String(ore)]) == int(before[String(ore)]), "baú: o que saiu mais o que ficou dá o total")
+	_check(bag.current_weight() <= bag.capacity and not StructureView.is_empty(camp), "o resto fica no baú")
+
+	# Reabre: mesmo lugar, mesma vida, mesma carga, mesmo buraco, mesmo baú.
+	var world: WorldView = mine.get("_world")
+	var dug: Vector2i = Vector2i(30, 20)
+	world.remove_block(dug)
+	var blocks: int = world.grid.cells().size()
+	await _wait(5)
+	var spot: Vector2 = player.position
+	var health: int = mine.get("health")
+	var weight: int = bag.current_weight()
+	var left: Dictionary = camp["loot"].duplicate()
+	var seen: PackedByteArray = mine.get("_fog").seen_bytes()
+	for round: int in 5:
+		_reopen()
+		_check(player.position == spot, "volta exatamente onde parou (%s, era %s)" % [player.position, spot])
+		_check(int(mine.get("seed_value")) == seed_value and int(mine.get("health")) == health, "mesma mina e vida")
+		bag = mine.get("inventory")
+		progress = mine.get("progress")
+		world = mine.get("_world")
+		_check(bag.current_weight() == weight and bag.capacity == progress.capacity(), "mesma carga")
+		_check(world.grid.cells().size() == blocks and world.grid.get_block(dug) == null, "mesmos blocos")
+		_check(mine.get("_structures").list[0]["loot"] == left, "mesmo baú")
+		_check(mine.get("_fog").seen_bytes() == seen, "mesmo mapa explorado")
+	await _wait(30)
+	_check(player.is_on_floor() and player.position.distance_to(spot) < 2.0 and int(mine.get("health")) >= health, "continua de pé, sem dano")
+
+	# A forja anda com o jogo aberto (também com telas abertas) e não com ele fechado.
+	var work: Dictionary = Forge.job(progress, 0)
+	var ingots: int = progress.stored(&"iron_ingot")
+	_check(ingots + int(work["left"]) == 6, "forja: prontos mais faltando dá 6")
+	paused = true
+	for i: int in 60 * 60:
+		mine.get("_forge")._process(1.0 / 60.0)
+	paused = false
+	_check(progress.stored(&"iron_ingot") == 6 and Forge.job(progress, 0).is_empty() and progress.stored(&"iron") == 8, "forja entrega 6, nem mais nem menos")
+	_reopen()
+	progress = mine.get("progress")
+	_check(progress.stored(&"iron_ingot") == 6 and progress.stored(&"iron") == 8, "sem duplicar ao reabrir")
+
+	# Fechar no ar: a queda continua e machuca do mesmo jeito.
+	mine.set("health", 100)
+	var shaft: int = 40
+	world = mine.get("_world")
+	for y: int in range(0, 40):
+		world.remove_block(Vector2i(shaft, y))
+		world.remove_block(Vector2i(shaft + 1, y))
+	for x: int in [shaft, shaft + 1]:
+		world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(x, 30))
+	player.call("restore", Vector2(shaft * 16 + 16, 20 * 16 + 5), 999.0, 0.0)
+	await _wait(12)
+	_check(not player.is_on_floor(), "ainda no ar")
+	_reopen()
+	await _wait(60)
+	_check(int(mine.get("health")) == 100 - 12 * 4, "queda de 9 blocos fechada no meio: vida %d" % mine.get("health"))
+
+	# Cofre: trancado, chave, morte devolve a chave, e o saque vale uma vez.
+	vault = mine.get("_structures").vault()
+	bag = mine.get("inventory")
+	world = mine.get("_world")
+	bag.remove(&"copper", 999)
+	bag.remove(&"iron", 999)
+	var door: Vector2i = StructurePlanner.door_cells(vault)[1]
+	var outside: Vector2 = Vector2((door + Vector2i(1 if vault["flip"] else -1, 0)) * 16) + Vector2(8, 5)
+	await _go(outside)
+	_press(KEY_E)
+	_check(not vault["open"] and world.grid.get_block(door) != null, "sem chave não abre")
+	var key: Vector2i = StructurePlanner.key_cell(vault)
+	world.remove_block(key)
+	mine.call("_take_key")
+	mine.call("defeat", "Teste")
+	paused = false
+	_check(not vault["key_taken"] and world.grid.get_block(key).definition_id == &"key_stone", "morrer devolve a chave")
+	world.remove_block(key)
+	mine.call("_take_key")
+	_reopen()
+	vault = mine.get("_structures").vault()
+	world = mine.get("_world")
+	bag = mine.get("inventory")
+	_check(vault["key_taken"] and world.grid.get_block(key) == null, "chave continua na mão ao reabrir")
+	await _go(outside)
+	_press(KEY_E)
+	_check(vault["open"] and world.grid.get_block(door) == null, "a chave abre")
+	bag.capacity = 500
+	var gold: int = vault["loot"]["gold_ingot"]
+	await _go(Vector2(StructureView._chest_x(vault), outside.y))
+	_press(KEY_E)
+	_press(KEY_E)
+	paused = false
+	_check(bag.count(&"gold_ingot") == gold and StructureView.is_empty(vault), "saque do cofre uma vez")
+	_reopen()
+	paused = false
+	bag = mine.get("inventory")
+	_check(bag.count(&"gold_ingot") == gold and StructureView.is_empty(mine.get("_structures").vault()), "sem ouro dobrado ao reabrir")
+
+	# Elevador: achar, consertar, subir com a carga, descer, e valer na próxima mina.
+	progress = mine.get("progress")
+	var elevator: ElevatorView = mine.get("_elevator")
+	await _go(elevator.bottom_spot)
+	_check(progress.elevator_found and player.is_on_floor(), "elevador encontrado")
+	progress.storage = {&"coal": 20, &"copper_ingot": 10, &"iron_ingot": 10, &"gold_ingot": 5}
+	_press(KEY_E)
+	_check(paused, "mostra o conserto")
+	paused = false
+	mine.call("_repair_elevator")
+	_check(progress.level(&"elevator") == 1 and progress.stored(&"gold_ingot") == 0, "conserto pago pela base")
+	mine.get("_hud").toggle_help()
+	paused = false
+	_press(KEY_E)
+	await _wait(10)
+	_check(elevator.near_top(player.position) and player.is_on_floor() and bag.count(&"gold_ingot") == 0 and progress.stored(&"gold_ingot") == gold, "sobe e guarda a carga")
+	_press(KEY_E)
+	await _wait(10)
+	_check(elevator.near_bottom(player.position) and player.is_on_floor(), "desce")
+	_reopen()
+	progress = mine.get("progress")
+	_check(progress.level(&"elevator") == 1 and mine.get("_elevator").near_bottom(player.position), "reabre no elevador")
+
+	# O salvamento rápido, que só refaz o que mudou, é igual ao completo.
+	world = mine.get("_world")
+	for i: int in 300:
+		var cell: Vector2i = Vector2i(randi_range(0, 119), randi_range(10, 97))
+		if i % 3 == 0:
+			world.add_block(load("res://resources/blocks/stone.tres"), cell)
+		else:
+			world.remove_block(cell)
+		if i % 50 == 0:
+			mine.call("_save")
+	mine.call("_save")
+	_check(MineSave.unpack(progress.mine) == MineSave.unpack(MineSave.pack(world.grid)), "salvamento rápido igual ao completo")
+
+	# Bússola: usa uma e quebra; sem nada para achar, não gasta.
+	progress.storage[&"compass"] = 2
+	_press(KEY_B)
+	_check(progress.stored(&"compass") == 1 and mine.get("_compass_time") > 59.0, "bússola gasta uma")
+	mine.set("_compass_time", 0.0)
+	mine.get("_structures").list[0]["loot"] = {}
+	_press(KEY_B)
+	_check(progress.stored(&"compass") == 1, "não gasta à toa")
+
+	# Apagar progresso apaga a mina também.
+	mine.call("reset_progress")
+	_reopen()
+	_check((mine.get("progress") as Progress).storage.is_empty() and int(mine.get("seed_value")) != 0 and mine.call("_at_base"), "começa do zero")
+	mine.free()
+	_clean()
+	print("resume: %d falha(s)" % _failures)
+	quit(1 if _failures > 0 else 0)
+
+
+func _clean() -> void:
+	for name: String in DirAccess.get_files_at("user://"):
+		if name.begins_with("resume_save"):
+			DirAccess.remove_absolute("user://" + name)
+
+
+func _check(ok: bool, name: String) -> void:
+	if not ok:
+		_failures += 1
+		printerr("FALHOU: " + name)

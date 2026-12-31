@@ -4,7 +4,7 @@ extends Node
 
 const VARIANTS: Dictionary[StringName, int] = {&"pick": 3, &"step_dirt": 4, &"step_grass": 4, &"step_stone": 4, &"step_ore": 4,
 	&"step_coal": 4, &"step_wood": 4, &"step_metal": 4, &"step_crystal": 4}
-const AMBIENTS: Array[StringName] = [&"ambient_surface", &"ambient_mine", &"ambient_crystal", &"ambient_complex"]
+const AMBIENTS: Array[StringName] = [&"ambient_surface", &"ambient_mine", &"ambient_crystal", &"ambient_complex", &"ambient_golden"]
 const VOICES: int = 10
 const FADE: float = 1.5  # segundos para trocar de ambiente
 const EFFECTS_BUS: StringName = &"Efeitos"

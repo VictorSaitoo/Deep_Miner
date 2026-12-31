@@ -13,6 +13,7 @@ extends Resource
 @export var footstep: StringName = &"stone"  # som ao pisar: assets/audio/step_<nome>_*.wav
 @export var fuse_time: float = 0.0  # > 0: ao ser golpeado acende e explode
 @export var blast_proof: bool = false  # minérios sobrevivem a explosões
+@export var unbreakable: bool = false  # nenhuma picareta quebra
 
 
 ## Lista de problemas; vazia quando a definição é válida.

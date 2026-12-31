@@ -66,3 +66,7 @@ Montanhas nos dois cantos: 14 a 19 blocos de largura, até 6 de altura e degraus
 ## Gerador v8 (1.3.0-alpha.3)
 
 A primeira camada de terreno, onde nasce a grama, é sempre terra: antes, veios de carvão e cobre podiam subir até ela. O resto do mapa de cada seed é o mesmo da v7.
+
+## Gerador v9 (1.4.0-alpha.1)
+
+A mina passa de 68 para 98 linhas. Golden vai da linha 67 até o fundo: rocha própria, 16 cavernas, 30 veios de ouro e no máximo 2 de cada cristal e 2 dinamites. A sala do elevador ocupa sempre o mesmo lugar (16×5, linha 81). `StructurePlanner` decide o acampamento, o cofre e a chave. Tudo usa sorteios próprios: fora das estruturas, a parte antiga de cada seed é a mesma da v8, salvo cristais que estavam no lugar de uma estrutura e são recolocados em outro ponto da caverna.
