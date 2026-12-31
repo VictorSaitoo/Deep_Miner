@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/scrap_pile.png" id="100"]
 
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("2")
@@ -14,6 +15,5 @@ id = &"scrap_pile"
 display_name = "Sucata"
 max_health = 4.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
-color = Color(0.92, 0.72, 0.1, 1)
-speck_color = Color(0.2, 0.17, 0.14, 1)
 blast_proof = true
+texture = ExtResource("100")

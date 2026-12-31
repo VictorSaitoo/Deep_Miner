@@ -1,7 +1,7 @@
 # Release 1.3.0 — Apresentação: HUD, arte e som
 
-**Estado:** estilo e escopo definidos (decisão 015); implementação não iniciada
-**Baseline:** 1.2.0 (hoje em `1.2.0-alpha.12`, ainda a fechar)
+**Estado:** implementada em `1.3.0-alpha.1` (decisão 016); falta a validação do autor (`TEST_REPORT_1.3.0.md`)
+**Baseline:** 1.2.0
 
 ## 1. Objetivo
 Tornar o jogo legível e agradável para quem nunca o jogou. O estilo mistura mistério e cor: escuridão profunda com minérios, cristais e luzes vivos. Não há mecânicas novas; as únicas adições de cenário são a grama e as montanhas.

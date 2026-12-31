@@ -2,10 +2,15 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 6
+const VERSION: int = 7
 const WIDTH: int = 120
 const HEIGHT: int = 68
 const SURFACE: int = 8       # primeira linha de terreno
+const SKY_ROWS: int = 32     # céu acima da superfície; o limite nunca aparece na tela
+const MOUNTAIN_HEIGHT: int = 6
+const MOUNTAIN_WIDTH: Vector2i = Vector2i(14, 19)  # mínimo e máximo
+const MOUNTAIN_STEP: int = 2  # degrau entre colunas; o pulo alcança 3
+const MOUNTAIN_COAL: Vector2i = Vector2i(2, 4)  # blocos por montanha
 const STONE_START: int = 30
 const CAVES: int = 32
 const VEINS: int = 110
@@ -66,7 +71,58 @@ static func generate(seed_value: int) -> Dictionary[Vector2i, StringName]:
 				cells[at] = id
 				placed += 1
 	_add_complex(cells, rng, complex_area(seed_value))
+	_add_mountains(cells, seed_value)
 	return cells
+
+
+## Primeira linha de terreno de cada coluna. SURFACE fora das montanhas.
+## Usa sorteio próprio: as montanhas não mudam o subsolo da seed.
+static func surface_rows(seed_value: int) -> PackedInt32Array:
+	var rng: RandomNumberGenerator = _mountain_rng(seed_value)
+	var rows: PackedInt32Array = []
+	rows.resize(WIDTH)
+	rows.fill(SURFACE)
+	for side: int in 2:
+		var width: int = rng.randi_range(MOUNTAIN_WIDTH.x, MOUNTAIN_WIDTH.y)
+		var summit: int = rng.randi_range(MOUNTAIN_HEIGHT - 1, MOUNTAIN_HEIGHT)
+		var at_summit: int = rng.randi_range(6, width - 4)
+		var height: int = 0
+		for i: int in width:  # de dentro do mapa para o canto
+			var target: float = float(summit) * (i + 1) / (at_summit + 1) if i <= at_summit else summit - (i - at_summit) * 0.5
+			var wanted: int = roundi(target) + (0 if i == at_summit else [-1, 0, 0, 0, 1][rng.randi_range(0, 4)])
+			wanted = maxi(wanted, height) if i <= at_summit else mini(wanted, height)  # sem picos soltos
+			height = clampi(clampi(wanted, height - MOUNTAIN_STEP, height + MOUNTAIN_STEP), 1, MOUNTAIN_HEIGHT)
+			rows[width - 1 - i if side == 0 else WIDTH - width + i] = SURFACE - height
+	return rows
+
+
+## O bloco aparece contra o céu? Cima e lados; o interior da montanha não.
+static func is_exposed(rows: PackedInt32Array, cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.x >= rows.size() or cell.y < rows[cell.x]:
+		return false
+	return cell.y == rows[cell.x] or (cell.x > 0 and cell.y < rows[cell.x - 1]) \
+		or (cell.x < rows.size() - 1 and cell.y < rows[cell.x + 1])
+
+
+static func _mountain_rng(seed_value: int) -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash("montanhas:%d" % seed_value)
+	return rng
+
+
+static func _add_mountains(cells: Dictionary[Vector2i, StringName], seed_value: int) -> void:
+	var rows: PackedInt32Array = surface_rows(seed_value)
+	var rng: RandomNumberGenerator = _mountain_rng(seed_value + 1)
+	for side: int in 2:
+		var hidden: Array[Vector2i] = []
+		for x: int in range(side * WIDTH / 2, (side + 1) * WIDTH / 2):
+			for y: int in range(rows[x], SURFACE):
+				var cell: Vector2i = Vector2i(x, y)
+				cells[cell] = &"stone" if y - rows[x] >= rng.randi_range(2, 3) else &"dirt"
+				if not is_exposed(rows, cell):
+					hidden.append(cell)
+		for i: int in mini(rng.randi_range(MOUNTAIN_COAL.x, MOUNTAIN_COAL.y), hidden.size()):
+			cells[hidden.pop_at(rng.randi_range(0, hidden.size() - 1))] = &"coal_ore"
 
 
 ## Complexo Abandonado: sempre do lado oposto às cavernas.

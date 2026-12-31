@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/gloves.png" id="100"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +10,6 @@ display_name = "Luvas"
 description = "Leva um cristal e usa com F"
 costs = Array[Dictionary]([{&"quartz": 20}])
 values = Array[float]([0.0, 1.0])
+icons = Array[Texture2D]([ExtResource("100")])
+category = "Carga"
+effect_label = "Cristais guardados"

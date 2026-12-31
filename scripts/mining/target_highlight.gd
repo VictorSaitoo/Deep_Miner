@@ -28,4 +28,4 @@ func _draw() -> void:
 	var color: Color = Color.YELLOW if _result == BlockTargeting.Result.IN_RANGE else Color(1, 0.3, 0.3, 0.6)
 	if _locked and _result == BlockTargeting.Result.IN_RANGE:
 		color = Color(0.75, 0.3, 1.0)
-	draw_rect(Rect2(0.5, 0.5, 14.0, 14.0), color, false, 1.0)
+	draw_rect(Rect2(0.5, 0.5, 15.0, 15.0), color, false, 1.0)

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/visor.png" id="100"]
 
 [resource]
 script = ExtResource("1")
@@ -8,4 +9,9 @@ id = &"visor"
 display_name = "Visor"
 description = "Câmera mais afastada"
 costs = Array[Dictionary]([{&"scrap": 25}])
-values = Array[float]([1.5, 1.2])
+values = Array[float]([180.0, 225.0])
+icons = Array[Texture2D]([ExtResource("100")])
+category = "Exploração"
+effect_label = "Área vista"
+display_factor = 0.5555556
+display_suffix = "%"

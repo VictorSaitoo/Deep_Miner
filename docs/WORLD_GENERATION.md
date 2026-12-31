@@ -58,3 +58,7 @@ A 1.2.0 não exige mundo infinito. O mapa será ampliado e carregado por chunks 
 ## Gerador v4
 
 Carvão: 130 veios em terra e pedra. Cavernas Cristalinas: área de 40×34 a partir da linha 24, do lado esquerdo ou direito conforme a seed, com salões e veios de quartzo.
+
+## Gerador v7 (1.3.0-alpha.1)
+
+Montanhas nos dois cantos: 14 a 19 blocos de largura, até 6 de altura e degraus de até 2 (o pulo alcança 3). Terra por fora, pedra por dentro e de 2 a 4 blocos de carvão no interior de cada uma. `surface_rows` dá a primeira linha de terreno por coluna. O sorteio é separado: o subsolo é o mesmo da v6.

@@ -30,8 +30,12 @@ func _run() -> void:
 	inventory.add(&"copper", 20)
 	mine.call("return_to_base")
 	ok = ok and progress.bank == 20
-	var shop: ShopPanel = mine.get("_shop")
-	shop.open()
+	var shop: InventoryPanel = mine.get("_panel")
+	shop.open(false)
+	shop.buy(UpgradeCatalog.ALL[0])
+	ok = ok and paused and progress.pickaxe_level == 0  # fora da base não vende
+	shop.close()
+	shop.open(true)
 	shop.buy(UpgradeCatalog.ALL[0])
 	shop.close()
 	ok = ok and progress.bank == 5 and progress.pickaxe_level == 1 and not paused
@@ -50,6 +54,16 @@ func _run() -> void:
 	for i: int in 30:
 		await physics_frame
 	ok = ok and player.is_on_floor() and player.position.y < 120.0
+	# Em pé, 12 blocos abaixo da superfície, a profundidade é 12.
+	var depth_ok: bool = int(mine.call("_depth")) == 0
+	player.position = Vector2(960, 20 * 16 - 12)
+	world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(59, 20))
+	world.add_block(load("res://resources/blocks/stone.tres"), Vector2i(60, 20))
+	for i: int in 30:
+		await physics_frame
+	depth_ok = depth_ok and player.is_on_floor() and int(mine.call("_depth")) == 12
+	print("profundidade: %s" % ("ok" if depth_ok else "FALHOU"))
+	ok = ok and depth_ok
 	# Queda de 10 tiles mata com vida cheia.
 	inventory.add(&"copper", 6)
 	player.position = Vector2(960, -43)
@@ -153,7 +167,17 @@ func _run() -> void:
 	mine.call("reset_progress")
 	ok = ok and (mine.get("stats") as GameStats).count("teste") == 0
 	print("estatisticas: %s" % ("ok" if ok else "FALHOU"))
-	for suffix: String in ["_stats.json", "_stats.json.before-reset"]:
+	# Grama some com o bloco; a preferência de volume é lembrada em arquivo próprio.
+	var tuft: Vector2i = Vector2i(40, WorldGenerator.SURFACE)
+	var green: bool = world.grass.has(tuft)
+	world.remove_block(tuft)
+	(mine.get("_settings") as GameSettings).set_effects_volume(0.0)
+	var muted: bool = AudioServer.is_bus_mute(AudioServer.get_bus_index(GameAudio.EFFECTS_BUS))
+	var extras: bool = green and not world.grass.has(tuft) and muted and GameSettings.new("user://smoke_save_settings.cfg").effects_volume == 0.0
+	print("grama e volume: %s" % ("ok" if extras else "FALHOU"))
+	ok = ok and extras
+	mine.free()  # ao sair, a cena ainda grava estatísticas
+	for suffix: String in ["_stats.json", "_stats.json.before-reset", "_caminhos.jsonl", "_caminhos.jsonl.before-reset", "_settings.cfg"]:
 		DirAccess.remove_absolute("user://smoke_save" + suffix)
 	for suffix: String in ["", ".bak", ".before-reset"]:
 		DirAccess.remove_absolute("user://smoke_save.json" + suffix)

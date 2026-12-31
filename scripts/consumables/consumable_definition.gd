@@ -9,3 +9,4 @@ extends Resource
 @export var jump_factor: float = 1.0  # multiplica a altura do pulo
 @export var mining_factor: float = 1.0
 @export var fall_factor: float = 1.0  # multiplica o dano de queda
+@export var icon: Texture2D

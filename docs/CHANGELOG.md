@@ -2,12 +2,36 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
-## [1.3.0] — Planejado (2026-12-30)
+## [1.3.0-alpha.2] — 2026-12-31
 
-> Nada implementado.
+### Adicionado
+- Registro do caminho de cada expedição: por onde passou e quando, o que cavou, danos, onde terminou e o terreno na saída. Fica em `save_caminhos.jsonl` (últimas 200), só no computador, e é zerado com "Apagar progresso" (sobra uma cópia `.before-reset`).
+- **Esc → Ver caminhos** abre uma página no navegador, sem internet: mapa dos lugares mais usados, comparação de duas expedições e tabela. Dá para juntar o arquivo de outra pessoa.
+- O relatório copiado ganhou uma linha por caminho: distância, lateral, % repetido, % da volta pelo mesmo caminho e tempo parado.
 
-- HUD e inventário reorganizados, loja por categorias, pixel art e som com volume.
-- Iluminação em pixels, grama, montanhas mineráveis e câmera para várias resoluções e céu maior (decisão 015).
+### Corrigido
+- A profundidade (inventário, F3, recorde e estatísticas) mostrava um bloco a menos com o jogador parado no chão.
+- Voltar das montanhas com carga passa a contar como expedição; antes a profundidade 0 a descartava.
+
+### Atenção
+- Ao exportar o jogo, inclua `*.html` nos recursos: a página usa `assets/reports/caminhos.html`.
+
+## [1.3.0-alpha.1] — 2026-12-30
+
+### Adicionado
+- Pixel art de blocos (com rachaduras), minerador, base, céu, fundos, ícones, dinamite acesa e explosão, e fonte própria.
+- Tela de inventário no **E**, em qualquer lugar, com o jogo pausado: categorias, quantidade, peso e saldo da base. Na base, a loja por categorias mostra nível, efeito do próximo e custo.
+- Iluminação em pixels, grama e montanhas mineráveis nos dois cantos (gerador v7; o subsolo das seeds não muda).
+- Sons de ação, ambiente por região e volumes de efeitos e ambiente, lembrados entre sessões.
+- F11 alterna a tela cheia.
+
+### Alterado
+- HUD fixa só com vida, peso e ferramenta. Cristal, efeitos e avisos aparecem quando existem; profundidade e seed ficam no inventário e no F3.
+- Câmera e interface em escalas inteiras, conforme a janela; céu maior.
+- O escurecimento reduzido (L) passa a ser lembrado.
+
+### Pendente
+- Validação de som, aparência e desempenho pelo autor. Ver `TEST_REPORT_1.3.0.md`.
 
 ## [1.4.0] — Planejado (antes 1.3.0; decisão 014)
 
@@ -21,6 +45,10 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 - Cristais de buff e dinamites com aparição muito rara em Golden.
 - Desmoronamentos e terreno instável com avisos prévios; armadilhas adicionais condicionadas à estabilidade.
 - Catálogo de itens, inventário e HUD organizados para suportar mais conteúdo.
+
+## [1.2.0] — 2026-12-30
+
+Fecha a linha de alphas abaixo, sem mudança de comportamento em relação à `1.2.0-alpha.12`. Testes em `TEST_REPORT_1.2.0.md`.
 
 ## [1.2.0-alpha.12] — 2026-12-29
 

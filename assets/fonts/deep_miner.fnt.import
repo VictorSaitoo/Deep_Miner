@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bglo2iwju4qdm"
+path="res://.godot/imported/deep_miner.fnt-e642e1e988c118ab08963a1a87aee74d.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/deep_miner.fnt"
+dest_files=["res://.godot/imported/deep_miner.fnt-e642e1e988c118ab08963a1a87aee74d.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

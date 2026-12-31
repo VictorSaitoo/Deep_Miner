@@ -42,7 +42,7 @@ func tick(delta: float, depth: int, region: String, at_base: bool) -> void:
 func end_trip(outcome: String, weight: int, capacity: int) -> void:
 	if _trip.is_empty():
 		return
-	if outcome == "retorno" and int(_trip["prof"]) == 0:
+	if outcome == "retorno" and int(_trip["prof"]) == 0 and weight == 0:
 		_trip = {}  # só saiu da base e voltou: não é uma expedição
 		return
 	trips.append({"fim": outcome, "duracao": roundi(play_time - float(_trip["inicio"])), "prof": _trip["prof"],

@@ -1,69 +1,68 @@
 class_name FogOfWar
 extends Node2D
-## Esconde o nunca visto, escurece o explorado e carrega a luz do lampião.
+## Esconde o nunca visto, escurece o explorado e desenha a luz do lampião em pixels.
 ## A memória vale só para a mina atual e não é salva.
 
+enum State { HIDDEN, EXPLORED, VISIBLE, OPEN }
+
 const TILE: int = 16
+const SUB: float = 4.0  # quadradinhos de luz por lado do bloco
+const LIGHT: Shader = preload("res://scripts/visibility/pixel_light.gdshader")
 
 var radius: float = 5.0  # percepção, em tiles
 var depth: int = 0  # blocos enxergados para dentro das paredes
 var reduced: bool = false  # acessibilidade: escurece menos
 var _size: Vector2i
-var _surface: int
+var _rows: PackedInt32Array  # primeira linha de terreno de cada coluna
 var _image: Image
 var _texture: ImageTexture
+var _material: ShaderMaterial = ShaderMaterial.new()
 var _visible: Dictionary[Vector2i, bool] = {}
 var _explored: Dictionary[Vector2i, bool] = {}
-var _ambient: CanvasModulate = CanvasModulate.new()
-var _light: PointLight2D = PointLight2D.new()
 var _last_cell: Vector2i = Vector2i(-999, -999)
 var _dirty: bool = true
 
 
-func setup(map_size: Vector2i, surface: int) -> void:
+func setup(map_size: Vector2i, surface_rows: PackedInt32Array) -> void:
 	_size = map_size
-	_surface = surface
+	_rows = surface_rows
 	z_index = 5
-	_image = Image.create_empty(map_size.x, map_size.y, false, Image.FORMAT_RGBA8)
+	_image = Image.create_empty(map_size.x, map_size.y, false, Image.FORMAT_R8)
+	for x: int in map_size.x:
+		for y: int in map_size.y:
+			if _is_open(Vector2i(x, y)):
+				_paint(Vector2i(x, y), State.OPEN)
 	_texture = ImageTexture.create_from_image(_image)
-	var sprite: Sprite2D = Sprite2D.new()
-	sprite.centered = false
-	sprite.scale = Vector2.ONE * TILE
-	sprite.texture = _texture
-	add_child(sprite)
-	add_child(_ambient)
-	var gradient: Gradient = Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.6, 1.0])
-	gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.7), Color(1, 1, 1, 0)])
-	var glow: GradientTexture2D = GradientTexture2D.new()
-	glow.gradient = gradient
-	glow.width = 256
-	glow.height = 256
-	glow.fill = GradientTexture2D.FILL_RADIAL
-	glow.fill_from = Vector2(0.5, 0.5)
-	glow.fill_to = Vector2(1.0, 0.5)
-	_light.texture = glow
-	_light.color = Color(1.0, 0.85, 0.6)
-	_light.energy = 0.55
-	_light.shadow_enabled = true
-	_light.shadow_item_cull_mask = 2  # sombras só no fundo; os blocos ficam sempre claros
-	_light.shadow_color = Color(0, 0, 0, 0.6)
-	add_child(_light)
+	_material.shader = LIGHT
+	_material.set_shader_parameter("cells", _texture)
+	_material.set_shader_parameter("map_size", Vector2(map_size))
+	var cover: ColorRect = ColorRect.new()
+	cover.size = Vector2(map_size * TILE)
+	cover.material = _material
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cover)
 
 
 ## Chamado a cada quadro; só recalcula quando muda de tile ou o mapa muda.
 func follow(grid: WorldGrid, eye: Vector2) -> void:
-	_light.position = eye
-	_light.texture_scale = (radius + 1.0) * TILE * 2.0 / 256.0
-	_ambient.color = Color(0.95, 0.95, 0.95) if reduced else Color(0.82, 0.82, 0.86)
+	# A luz anda de quadradinho em quadradinho, sem tremular.
+	_material.set_shader_parameter("eye", ((eye / TILE * SUB).floor() + Vector2.ONE * 0.5) / SUB)
+	_material.set_shader_parameter("radius", radius)
+	_material.set_shader_parameter("relief", 1.0 if reduced else 0.0)
 	var cell: Vector2i = Vector2i((eye / TILE).floor())
 	if cell == _last_cell and not _dirty:
 		return
 	_last_cell = cell
 	_dirty = false
+	var before: Dictionary[Vector2i, bool] = _visible
 	_visible = Visibility.compute(grid, eye, radius, depth)
 	_explored.merge(_visible)
-	_repaint()
+	for old: Vector2i in before:
+		if not _visible.has(old):
+			_paint(old, State.EXPLORED)
+	for seen: Vector2i in _visible:
+		_paint(seen, State.VISIBLE)
+	_texture.update(_image)
 
 
 func invalidate() -> void:
@@ -71,19 +70,20 @@ func invalidate() -> void:
 
 
 func is_visible_cell(cell: Vector2i) -> bool:
-	return cell.y < _surface or _visible.has(cell)
+	return _is_open(cell) or _visible.has(cell)
 
 
 func is_explored(cell: Vector2i) -> bool:
-	return cell.y < _surface or _explored.has(cell)
+	return _is_open(cell) or _explored.has(cell)
 
 
-func _repaint() -> void:
-	var dim: float = 0.3 if reduced else 0.55
-	_image.fill(Color(0.02, 0.01, 0.03, 1.0))
-	_image.fill_rect(Rect2i(0, 0, _size.x, _surface), Color.TRANSPARENT)  # céu
-	for cell: Vector2i in _explored:
-		# O céu nunca escurece.
-		if cell.y >= _surface and Rect2i(Vector2i.ZERO, _size).has_point(cell):
-			_image.set_pixelv(cell, Color(0.02, 0.01, 0.03, 0.0 if _visible.has(cell) else dim))
-	_texture.update(_image)
+# Céu e contorno do terreno: sempre claros. O interior das montanhas fica oculto.
+func _is_open(cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.x >= _rows.size():
+		return cell.y < WorldGenerator.SURFACE
+	return cell.y < _rows[cell.x] or WorldGenerator.is_exposed(_rows, cell)
+
+
+func _paint(cell: Vector2i, state: State) -> void:
+	if Rect2i(Vector2i.ZERO, _size).has_point(cell):
+		_image.set_pixelv(cell, Color((State.OPEN if _is_open(cell) else state) / 3.0, 0, 0))

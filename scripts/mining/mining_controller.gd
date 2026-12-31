@@ -5,7 +5,8 @@ extends Node
 signal tool_rejected
 signal cargo_refused
 signal block_destroyed
-signal block_mined(block_id: StringName)
+signal block_struck
+signal block_mined(block_id: StringName, cell: Vector2i)
 signal item_collected(item_id: StringName, amount: int)
 signal dynamite_struck(cell: Vector2i, fuse: float)
 signal crystal_collected(crystal: ConsumableDefinition)
@@ -30,10 +31,11 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 		player.global_position, aim, tool_level, damage_per_second * delta, _rng, inventory.can_accept)
 	if result == MiningRules.Result.DAMAGED:
 		world.refresh_block(cell)
+		block_struck.emit()
 	elif result == MiningRules.Result.DESTROYED:
 		world.remove_block(cell)
 		block_destroyed.emit()
-		block_mined.emit(block.definition_id)
+		block_mined.emit(block.definition_id, cell)
 		for item_id: StringName in block.drops:
 			var crystal: ConsumableDefinition = ConsumableCatalog.find(item_id)
 			if crystal != null:

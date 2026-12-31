@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal landed(speed: float)
+signal jumped
 
 const PLATFORM_LAYER: int = 2
 const DROP_TIME: float = 0.2
@@ -10,6 +11,13 @@ var jump_factor: float = 1.0
 var _coyote: float = 0.0
 var _buffer: float = 0.0
 var _drop: float = 0.0
+
+
+# Boneco e câmera ficam em pixels de arte inteiros, para nada tremer em movimento.
+func _process(_delta: float) -> void:
+	var snap: Vector2 = position.round() - position
+	($Body as Node2D).position = snap
+	($Camera as Node2D).position = snap
 
 
 func _physics_process(delta: float) -> void:
@@ -27,6 +35,7 @@ func _physics_process(delta: float) -> void:
 			_drop = DROP_TIME
 		else:
 			velocity.y = PlayerMovement.jump_velocity(jump_factor)
+			jumped.emit()
 		_buffer = 0.0
 		_coyote = 0.0
 	# Soltar o botão cedo encurta o pulo.

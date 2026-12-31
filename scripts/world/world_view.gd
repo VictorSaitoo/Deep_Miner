@@ -7,11 +7,13 @@ const TILE: int = 16
 const CHUNK: int = 16
 const LOAD_MARGIN: int = 1  # chunks além da área visível
 const KEEP_MARGIN: int = 2  # folga antes de descarregar, para não oscilar
-const VIEW: Vector2 = Vector2(480, 270)
+const CRACKS: Texture2D = preload("res://assets/sprites/blocks/cracks.png")
+const GRASS: Texture2D = preload("res://assets/sprites/blocks/grass.png")
+const GRASS_ABOVE: int = 4  # pixels de folhas acima do bloco
 
 var chunked: bool = false
-var occluders: bool = false  # sombras do lampião
-var _occluder: OccluderPolygon2D
+var view: Vector2 = Vector2(480, 270)  # área visível, em pixels de arte
+var grass: Dictionary[Vector2i, bool] = {}  # só visual; some com o bloco
 var grid: WorldGrid = WorldGrid.new()
 var _definitions: Dictionary[StringName, BlockDefinition] = {}
 var _bodies: Dictionary[Vector2i, StaticBody2D] = {}
@@ -31,8 +33,8 @@ func add_block(definition: BlockDefinition, cell: Vector2i) -> void:
 
 ## Carrega os chunks ao redor do centro da tela e descarrega os distantes.
 func focus(center: Vector2) -> void:
-	var wanted: Rect2i = chunks_around(center, LOAD_MARGIN)
-	var kept: Rect2i = chunks_around(center, KEEP_MARGIN)
+	var wanted: Rect2i = chunks_around(center, view, LOAD_MARGIN)
+	var kept: Rect2i = chunks_around(center, view, KEEP_MARGIN)
 	for chunk: Vector2i in _chunks.keys():
 		if not kept.has_point(chunk):
 			_unload(chunk)
@@ -46,9 +48,9 @@ static func chunk_of(cell: Vector2i) -> Vector2i:
 	return Vector2i((Vector2(cell) / CHUNK).floor())
 
 
-static func chunks_around(center: Vector2, margin: int) -> Rect2i:
-	var first: Vector2i = chunk_of(Vector2i(((center - VIEW / 2.0) / TILE).floor())) - Vector2i.ONE * margin
-	var last: Vector2i = chunk_of(Vector2i(((center + VIEW / 2.0) / TILE).floor())) + Vector2i.ONE * margin
+static func chunks_around(center: Vector2, area: Vector2, margin: int) -> Rect2i:
+	var first: Vector2i = chunk_of(Vector2i(((center - area / 2.0) / TILE).floor())) - Vector2i.ONE * margin
+	var last: Vector2i = chunk_of(Vector2i(((center + area / 2.0) / TILE).floor())) + Vector2i.ONE * margin
 	return Rect2i(first, last - first + Vector2i.ONE)
 
 
@@ -65,6 +67,7 @@ func is_loaded(cell: Vector2i) -> bool:
 
 
 func remove_block(cell: Vector2i) -> void:
+	grass.erase(cell)
 	if grid.remove(cell) and _bodies.has(cell):
 		_bodies[cell].queue_free()
 		_bodies.erase(cell)
@@ -76,30 +79,25 @@ func refresh_block(cell: Vector2i) -> void:
 	var state: BlockState = grid.get_block(cell)
 	var definition: BlockDefinition = definition_of(state)
 	var lost: float = 1.0 - state.current_health / definition.max_health
-	var visual: ColorRect = _bodies[cell].get_child(-1)
-	visual.color = definition.color.darkened(lost * 0.7)
+	if lost <= 0.0:
+		return
+	var body: StaticBody2D = _bodies[cell]
+	var cracks: Sprite2D = body.get_node_or_null("Cracks")
+	if cracks == null:
+		cracks = _sprite(CRACKS, body)
+		cracks.name = "Cracks"
+	cracks.frame = clampi(int(lost * cracks.hframes), 0, cracks.hframes - 1)
 
 
 ## Pisca a dinamite acesa.
 func flash_block(cell: Vector2i, on: bool) -> void:
 	if _bodies.has(cell):
-		_bodies[cell].modulate = Color(3, 3, 3) if on else Color.WHITE
+		var definition: BlockDefinition = definition_of(grid.get_block(cell))
+		(_bodies[cell].get_node("Visual") as Sprite2D).texture = definition.lit_texture if on else definition.texture
 
 
 func definition_of(state: BlockState) -> BlockDefinition:
 	return _definitions[state.definition_id]
-
-
-# Só as faces de trás projetam sombra, para o próprio bloco continuar iluminado.
-func _new_occluder() -> LightOccluder2D:
-	if _occluder == null:
-		var half: float = TILE / 2.0
-		_occluder = OccluderPolygon2D.new()
-		_occluder.polygon = PackedVector2Array([Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)])
-		_occluder.cull_mode = OccluderPolygon2D.CULL_CLOCKWISE
-	var node: LightOccluder2D = LightOccluder2D.new()
-	node.occluder = _occluder
-	return node
 
 
 func _chunk_node(chunk: Vector2i) -> Node2D:
@@ -137,21 +135,29 @@ func _spawn(cell: Vector2i, parent: Node2D) -> void:
 		var collision: CollisionShape2D = CollisionShape2D.new()
 		collision.shape = shape
 		body.add_child(collision)
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -Vector2.ONE * TILE / 2.0
-	visual.size = Vector2.ONE * (TILE - 1)  # 1 px de fresta separa os blocos
-	visual.color = definition.color
-	body.add_child(visual)
-	if definition.speck_color.a > 0.0:
-		for spot: Vector2 in [Vector2(2, 3), Vector2(8, 2), Vector2(5, 9), Vector2(10, 8)]:
-			var speck: ColorRect = ColorRect.new()
-			speck.position = spot
-			speck.size = Vector2(3, 3)
-			speck.color = definition.speck_color
-			visual.add_child(speck)
-	if occluders:
-		body.add_child(_new_occluder())
-		body.move_child(visual, -1)
+	var visual: Sprite2D = _sprite(definition.texture, body)
+	visual.name = "Visual"
+	visual.frame = _variant(cell, visual.hframes)
+	if grass.has(cell):
+		var tuft: Sprite2D = _sprite(GRASS, body)
+		tuft.position.y -= GRASS_ABOVE
+		tuft.frame = _variant(cell, tuft.hframes)
 	parent.add_child(body)
 	_bodies[cell] = body
 	refresh_block(cell)  # reaplica o dano já sofrido
+
+
+# Quadros de um bloco de largura, lado a lado.
+static func _sprite(texture: Texture2D, body: Node2D) -> Sprite2D:
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = texture
+	sprite.hframes = texture.get_width() / TILE
+	sprite.centered = false
+	sprite.position = -Vector2.ONE * TILE / 2.0
+	body.add_child(sprite)
+	return sprite
+
+
+# Sempre a mesma variante na mesma célula, para não mudar ao recarregar.
+static func _variant(cell: Vector2i, count: int) -> int:
+	return posmod(hash(cell), count)

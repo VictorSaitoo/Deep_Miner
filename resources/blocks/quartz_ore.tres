@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/quartz_ore.png" id="100"]
 
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("2")
@@ -15,6 +16,5 @@ id = &"quartz_ore"
 display_name = "Quartzo"
 max_health = 4.0
 drops = Array[ExtResource("2")]([SubResource("drop")])
-color = Color(0.33, 0.25, 0.5, 1)
-speck_color = Color(0.55, 0.95, 1.0, 1)
 blast_proof = true
+texture = ExtResource("100")

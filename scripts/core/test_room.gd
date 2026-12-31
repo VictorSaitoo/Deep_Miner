@@ -21,6 +21,8 @@ func _ready() -> void:
 	for rect: Rect2i in PLATFORMS:
 		_add_block(rect, true)
 	_add_mine()
+	var factor: int = ViewScale.camera(get_viewport().get_visible_rect().size, 180.0)
+	($Player/Camera as Camera2D).zoom = Vector2.ONE * factor
 
 
 func _add_mine() -> void:
@@ -58,9 +60,11 @@ func _add_block(tiles: Rect2i, one_way: bool) -> void:
 	collision.shape = shape
 	collision.one_way_collision = one_way
 	body.add_child(collision)
-	var visual: ColorRect = ColorRect.new()
-	visual.size = size if not one_way else Vector2(size.x, 4.0)
+	var visual: TextureRect = TextureRect.new()
+	visual.texture = DIRT.texture if not one_way else preload("res://assets/sprites/world/platform.png")
+	visual.stretch_mode = TextureRect.STRETCH_TILE
 	visual.position = -size / 2.0
-	visual.color = Color("8a5a3b") if not one_way else Color("b9925a")
+	visual.size = Vector2(size.x, visual.texture.get_height() if one_way else size.y)
+	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(visual)
 	add_child(body)
