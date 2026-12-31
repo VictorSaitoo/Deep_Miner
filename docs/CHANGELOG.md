@@ -7,7 +7,7 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 > Nada implementado.
 
 - HUD e inventário reorganizados, loja por categorias, pixel art e som com volume.
-- Iluminação em pixels, grama, montanhas mineráveis e câmera para várias resoluções (decisão 015).
+- Iluminação em pixels, grama, montanhas mineráveis e câmera para várias resoluções e céu maior (decisão 015).
 
 ## [1.4.0] — Planejado (antes 1.3.0; decisão 014)
 

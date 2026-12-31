@@ -36,6 +36,12 @@ Sons criados no projeto ou de bibliotecas gratuitas (preferência por licença C
 - Ambiente por região (opcional).
 - Volume de efeitos e de ambiente, salvo entre sessões.
 
+### Céu
+O céu precisa ser alto o bastante para o jogador nunca ver o limite de cima, mesmo no topo de uma montanha, pulando, com o visor e em qualquer resolução aprovada.
+
+- Proposta técnica: estender o céu para cima da linha 0 (limite da câmera, paredes laterais e névoa), sem mover a superfície nem mudar as profundidades da geração.
+- Margem inicial: 24 linhas de céu acima da superfície (hoje são 8), a conferir com a altura final das montanhas.
+
 ### 2.1 Montanhas
 Mudam a geração (nova versão do gerador; seeds antigas passam a gerar mapas diferentes).
 
@@ -48,8 +54,8 @@ Pendente:
 
 | Tema | Opções | Consequência |
 |---|---|---|
-| Altura | Até 6 blocos | Cabe no céu atual (8 linhas); menor mudança |
-| | Mais alta | Exige mais linhas de céu e deslocar as profundidades da geração |
+| Altura | Até 6 blocos | Cabe nas 8 linhas atuais acima da superfície; menor mudança |
+| | Mais alta | Exige blocos acima da linha 0 ou deslocar a geração; também aumenta o céu necessário |
 | Interior | Oculto como o subsolo | Mantém o mistério; precisa mudar a regra do céu |
 | | Sempre visível | Simples, mas mostra o que há dentro |
 | Conteúdo | Só terra e pedra | Cenário, sem mexer no balanceamento |
@@ -80,6 +86,7 @@ Forjas, Golden, estruturas, perigos ambientais, elevador, itens novos e mudança
 - Cada bloco é reconhecível sem depender só da cor, inclusive com o lampião no nível inicial.
 - Pixels uniformes, sem tremor, com a câmera parada e em movimento, com e sem o visor.
 - Montanhas: em muitas seeds, há caminho de subida e descida e a base fica livre.
+- O limite do céu nunca aparece, testado no ponto mais alto, com visor, em 21:9 e na maior área visível.
 - A luz em pixels não revela blocos ocultos e é medida no FPS.
 - Grama some ao minerar o bloco.
 - Cada evento listado tem um som; o volume zero silencia e é lembrado.
@@ -93,7 +100,7 @@ Forjas, Golden, estruturas, perigos ambientais, elevador, itens novos e mudança
 Aprovadas: estilo misterioso e colorido; arte pelo assistente; sons do projeto ou gratuitos; inventário no E com pausa; várias resoluções.
 
 ### Pendentes
-**Câmera (proposta a aprovar).** Em vez do zoom fixo de 1,5×, o jogo escolhe pelo tamanho da janela quantos pixels da tela cada pixel de arte ocupa, sempre um número inteiro:
+**Câmera (aprovada).** Em vez do zoom fixo de 1,5×, o jogo escolhe pelo tamanho da janela quantos pixels da tela cada pixel de arte ocupa, sempre um número inteiro:
 
 | Janela | Escala | Área visível |
 |---|---|---|
@@ -108,4 +115,4 @@ Aprovadas: estilo misterioso e colorido; arte pelo assistente; sons do projeto o
 - O carregamento de chunks passa a usar a área visível real; com o visor em 1440p ela ultrapassa os 480 pixels atuais.
 - A HUD escala separadamente da câmera.
 
-**Montanhas:** altura, interior e conteúdo (seção 2.1).
+**Montanhas (ainda pendentes):** altura, interior e conteúdo (seção 2.1).

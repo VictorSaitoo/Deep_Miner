@@ -74,7 +74,9 @@
 ## 1.3.0 — Apresentação: HUD, arte e som
 **Estado:** ordem aprovada; implementação não iniciada. Ver `RELEASE_1.3.0_PLAN.md`.
 - [x] Definir estilo, origem da arte e dos sons e inventário.
-- [ ] Aprovar câmera e detalhes das montanhas.
+- [x] Aprovar a câmera.
+- [ ] Aprovar os detalhes das montanhas.
+- [ ] Céu maior, sem limite visível.
 - [ ] Câmera para várias resoluções.
 - [ ] HUD, inventário e loja por categorias.
 - [ ] Grama e montanhas mineráveis.
