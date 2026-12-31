@@ -1,8 +1,8 @@
 # Roadmap — Deep Miner
 
 **Baseline:** 1.1.0 concluída conforme declaração do responsável.
-**Linha em validação:** 1.2.0 (documentada até alpha.11; ainda não declarada concluída).
-**Próxima release planejada:** 1.3.0 — Golden, produção na base e perigos ambientais.
+**Linha em validação:** 1.2.0 (documentada até alpha.12; ainda não declarada concluída).
+**Próxima release planejada:** 1.3.0 — HUD, arte e som. Depois: 1.4.0 — Golden, produção e perigos.
 
 ## Concluído
 
@@ -66,9 +66,22 @@
 - Critério: build e todos os testes aprovados; saves migrados; riscos documentados.
 
 
-## 1.3.0 — Golden, produção e sobrevivência
+## Fechamento da 1.2.0
+- [ ] Sessão final e desempenho confirmados pelo autor.
+- [ ] Relatório de testes da 1.2.0 e documentos atualizados.
+- [ ] Versão `1.2.0` no projeto e tag `v1.2.0`.
 
-**Estado:** planejamento aprovado; implementação pendente. Ver `RELEASE_1.3.0_PLAN.md` e decisão 013.
+## 1.3.0 — Apresentação: HUD, arte e som
+**Estado:** ordem aprovada; implementação não iniciada. Ver `RELEASE_1.3.0_PLAN.md`.
+- [ ] Definir estilo, origem da arte e dos sons, inventário e escala da câmera.
+- [ ] HUD, inventário e loja por categorias.
+- [ ] Pixel art do minerador, blocos, base, fundos e ícones.
+- [ ] Sons e controle de volume.
+- [ ] Teste com quem nunca jogou, desempenho e release.
+
+## 1.4.0 — Golden, produção e sobrevivência
+
+**Estado:** planejamento aprovado; implementação pendente. Ver `RELEASE_1.4.0_PLAN.md` e decisões 013 e 014.
 
 ### Fase 1 — Fundação de itens
 - Expandir e validar o `ItemCatalog` existente, com IDs estáveis e categorias.
@@ -96,7 +109,7 @@
 - Armadilhas adicionais somente se os sistemas prioritários estiverem estáveis.
 
 ### Fase 6 — Interface e integração
-- Inventário categorizado, HUD contextual e telas de depósito/forja.
+- Telas de depósito e forja sobre o inventário da 1.3.0.
 - Evitar exibir permanentemente todos os recursos no HUD.
 
 ### Fase 7 — Balanceamento, auditoria e release

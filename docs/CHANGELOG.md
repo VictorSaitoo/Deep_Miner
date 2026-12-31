@@ -2,6 +2,25 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [1.3.0] — Planejado (2026-12-30)
+
+> Nada implementado.
+
+- HUD e inventário reorganizados, loja por categorias, pixel art e som com volume.
+
+## [1.4.0] — Planejado (antes 1.3.0; decisão 014)
+
+> Planejamento; nenhum item abaixo deve ser interpretado como implementado.
+
+### Planejado
+- Golden como região mais profunda, com expansão da profundidade máxima da mina e ouro voltado à fabricação.
+- Base com armazenamento central e até três forjas independentes, desbloqueadas por melhorias.
+- Processos temporizados com combustível opcional e persistência após salvar/carregar.
+- Estruturas muito raras, algumas exclusivas por região, com recompensas mistas.
+- Cristais de buff e dinamites com aparição muito rara em Golden.
+- Desmoronamentos e terreno instável com avisos prévios; armadilhas adicionais condicionadas à estabilidade.
+- Catálogo de itens, inventário e HUD organizados para suportar mais conteúdo.
+
 ## [1.2.0-alpha.12] — 2026-12-29
 
 ### Balanceamento
@@ -107,14 +126,11 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 - `ItemCatalog` e `UpgradeCatalog`; melhorias com níveis definidos em `.tres`.
 - O drop é sorteado antes do golpe final e pode ser recusado (ainda sem limite de carga).
 
-## [1.2.0] — Em planejamento
+## [1.2.0] — Em validação; não declarada concluída
 
-- Mochila por peso, coleta bloqueada no golpe final, depósito e cura ao entrar na base.
-- Visão limitada com memória das áreas exploradas.
-- Mundo ampliado com chunks; Cavernas Cristalinas e Complexo Abandonado.
-- Cristais com efeito temporário e luvas para levar um; sem upgrades de peso.
-- Elevadores adiados.
-- Nada disso está implementado.
+- As funcionalidades estão registradas nas entradas alpha.1 a alpha.11 acima.
+- A conclusão depende de build, testes, desempenho, validação manual e auditoria de release.
+- Não tratar a lista de alphas como confirmação de que todos os critérios finais foram aprovados.
 
 ## [1.1.0] — 2026-12-28
 
