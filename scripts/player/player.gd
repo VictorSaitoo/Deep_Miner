@@ -1,16 +1,20 @@
 extends CharacterBody2D
 
-signal landed(speed: float)
+signal landed(speed: float, height: float)  # altura em blocos, desde o ponto mais alto
 signal jumped
 
 const PLATFORM_LAYER: int = 2
 const DROP_TIME: float = 0.2
+
+const WARP: float = 40.0  # nenhuma queda anda tanto em um quadro: foi teleporte
 
 var speed_factor: float = 1.0
 var jump_factor: float = 1.0
 var _coyote: float = 0.0
 var _buffer: float = 0.0
 var _drop: float = 0.0
+var fall_from: float = 0.0  # y mais alto desde que saiu do chão
+var _last_y: float = 0.0
 
 
 # Boneco e câmera ficam em pixels de arte inteiros, para nada tremer em movimento.
@@ -21,6 +25,8 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if absf(position.y - _last_y) > WARP:
+		fall_from = position.y
 	_coyote = PlayerMovement.COYOTE_TIME if is_on_floor() else _coyote - delta
 	_buffer -= delta
 	_drop -= delta
@@ -46,8 +52,20 @@ func _physics_process(delta: float) -> void:
 	var was_on_floor: bool = is_on_floor()
 	var fall_speed: float = velocity.y
 	move_and_slide()
-	if is_on_floor() and not was_on_floor:
-		landed.emit(fall_speed)
+	fall_from = minf(fall_from, position.y)
+	_last_y = position.y
+	if is_on_floor():
+		if not was_on_floor:
+			landed.emit(fall_speed, (position.y - fall_from) / 16.0)
+		fall_from = position.y
+
+
+## Volta de um save: continua a queda de onde estava.
+func restore(at: Vector2, from: float, speed: float) -> void:
+	position = at
+	_last_y = at.y
+	fall_from = minf(from, at.y)
+	velocity = Vector2(0.0, speed)
 
 
 func _is_on_platform() -> bool:

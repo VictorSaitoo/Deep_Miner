@@ -1,9 +1,11 @@
 class_name FallDamage
 extends RefCounted
+## Dano gradual: até SAFE_BLOCKS não machuca; depois, um tanto por bloco inteiro.
 
-const SAFE_SPEED: float = 380.0  # queda de cerca de 5 tiles
-const DAMAGE_PER_SPEED: float = 1.0  # a partir de ~8 tiles mata com vida cheia
+const SAFE_BLOCKS: int = 5
+const DAMAGE_PER_BLOCK: int = 12  # mata com vida cheia a partir de 14 blocos
 
 
-static func for_speed(speed: float) -> int:
-	return roundi(maxf(speed - SAFE_SPEED, 0.0) * DAMAGE_PER_SPEED)
+## height em blocos. A folga absorve a fração de pixel do pouso.
+static func for_height(height: float) -> int:
+	return maxi(floori(height + 0.05) - SAFE_BLOCKS, 0) * DAMAGE_PER_BLOCK

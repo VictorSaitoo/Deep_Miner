@@ -131,6 +131,12 @@ func _load(chunk: Vector2i) -> void:
 				_spawn(cell, node)
 
 
+## Redesenha a parte da célula no próximo quadro (a grama saiu, por exemplo).
+func redraw(cell: Vector2i) -> void:
+	if chunked and _chunks.has(chunk_of(cell)):
+		_unload(chunk_of(cell))
+
+
 func _unload(chunk: Vector2i) -> void:
 	for y: int in CHUNK:
 		for x: int in CHUNK:

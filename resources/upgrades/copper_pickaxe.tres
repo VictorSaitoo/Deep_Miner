@@ -4,15 +4,16 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_0.png" id="100"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_1.png" id="101"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_2.png" id="102"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/pickaxe_3.png" id="103"]
 
 [resource]
 script = ExtResource("1")
 id = &"copper_pickaxe"
 display_name = "Picareta"
-description = "Quebra os blocos mais rápido. A de cobre passa a minerar ferro; a de ferro é a mais rápida de todas."
-costs = Array[Dictionary]([{&"copper": 15}, {&"iron": 18}])
-values = Array[float]([4.0, 7.0, 11.0])
-icons = Array[Texture2D]([ExtResource("100"), ExtResource("101"), ExtResource("102")])
+description = "Quebra os blocos mais rápido. A de cobre passa a minerar ferro; a de ferro passa a minerar ouro; a de aço é a mais rápida de todas."
+costs = Array[Dictionary]([{&"copper_ingot": 8}, {&"iron_ingot": 9}, {&"steel": 10}])
+values = Array[float]([4.0, 7.0, 11.0, 16.0])
+icons = Array[Texture2D]([ExtResource("100"), ExtResource("101"), ExtResource("102"), ExtResource("103")])
 category = "Mineração"
 effect_label = "Dano por segundo"
-level_names = Array[String](["Picareta simples", "Picareta de cobre", "Picareta de ferro"])
+level_names = Array[String](["Picareta simples", "Picareta de cobre", "Picareta de ferro", "Picareta de aço"])

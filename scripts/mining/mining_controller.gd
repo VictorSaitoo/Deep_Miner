@@ -2,7 +2,8 @@ class_name MiningController
 extends Node
 ## Aplica a ferramenta no bloco apontado enquanto o botão está pressionado.
 
-signal tool_rejected
+signal tool_rejected(level: int)  # nível de picareta que o bloco pede
+signal unbreakable_struck(block_id: StringName, cell: Vector2i)
 signal cargo_refused
 signal block_destroyed
 signal block_struck
@@ -47,5 +48,7 @@ func mine_step(aim: Vector2, delta: float) -> MiningRules.Result:
 	elif result == MiningRules.Result.CARGO_REFUSED:
 		cargo_refused.emit()
 	elif result == MiningRules.Result.INSUFFICIENT_TOOL:
-		tool_rejected.emit()
+		tool_rejected.emit(world.definition_of(block).minimum_tool_level)
+	elif result == MiningRules.Result.UNBREAKABLE:
+		unbreakable_struck.emit(block.definition_id, cell)
 	return result

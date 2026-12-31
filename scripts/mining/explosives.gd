@@ -4,8 +4,8 @@ extends RefCounted
 
 const BLAST_RADIUS: float = 2.5  # tiles quebrados
 const HURT_RADIUS: float = 3.5  # tiles que ferem
-const MAX_DAMAGE: float = 60.0
-const MIN_DAMAGE: float = 20.0
+const MAX_DAMAGE: float = 110.0
+const MIN_DAMAGE: float = 70.0
 const CHAIN_FUSE: float = 0.3
 
 var _fuses: Dictionary[Vector2i, float] = {}

@@ -7,9 +7,9 @@
 script = ExtResource("1")
 id = &"gloves"
 display_name = "Luvas"
-description = "Permitem guardar um cristal para usar na hora certa, com a tecla F. Sem elas, o efeito começa assim que você o coleta."
-costs = Array[Dictionary]([{&"quartz": 20}])
-values = Array[float]([0.0, 1.0])
+description = "Permitem guardar um cristal para usar na hora certa, com a tecla F. No nível 2, guardam dois. Sem elas, o efeito começa assim que você o coleta."
+costs = Array[Dictionary]([{&"quartz": 20}, {&"gold_ingot": 4}])
+values = Array[float]([0.0, 1.0, 2.0])
 icons = Array[Texture2D]([ExtResource("100")])
 category = "Carga"
 effect_label = "Cristais guardados"

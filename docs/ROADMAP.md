@@ -2,7 +2,7 @@
 
 **Baseline:** 1.1.0 concluída conforme declaração do responsável.
 **Concluída:** 1.2.0.
-**Linha em validação:** 1.3.0 (`1.3.0-alpha.3`) — HUD, arte e som. Depois: 1.4.0 — Golden, produção e perigos.
+**Linha em teste:** 1.4.0 (`1.4.0-alpha.1`) — Golden, forja, elevador e estruturas, sobre a 1.3.0 (HUD, arte e som).
 
 ## Concluído
 
@@ -87,7 +87,7 @@
 
 ## 1.4.0 — Golden, produção e sobrevivência
 
-**Estado:** planejamento aprovado; implementação pendente. Ver `RELEASE_1.4.0_PLAN.md` e decisões 013 e 014.
+**Estado:** fases 1 a 4 e 6 implementadas em `1.4.0-alpha.1`, em teste (decisão 017). A fase 5 ficou de fora. Falta o balanceamento com jogadores. Ver `RELEASE_1.4.0_PLAN.md`.
 
 ### Fase 1 — Fundação de itens
 - Expandir e validar o `ItemCatalog` existente, com IDs estáveis e categorias.

@@ -2,7 +2,7 @@
 
 **Projeto:** Deep Miner  
 **Versão-alvo:** 1.4.0  
-**Estado:** planejamento aprovado; implementação e balanceamento pendentes  
+**Estado:** implementado em `1.4.0-alpha.1`, menos a fase 5 (perigos); regras e números aprovados na decisão 017, que prevalece sobre este plano; balanceamento pendente  
 **Baseline de planejamento:** 1.3.0 (apresentação), ainda não implementada.  
 **Tecnologia:** Godot 4.8 + GDScript tipado.
 

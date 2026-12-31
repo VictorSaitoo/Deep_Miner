@@ -19,7 +19,7 @@ func _run() -> void:
 	var ok: bool = (mine.get_node("Player") as CharacterBody2D).is_on_floor()
 	# Queda alta tira vida.
 	var player: CharacterBody2D = mine.get_node("Player")
-	player.position.y -= 7 * 16
+	player.restore(player.position - Vector2(0, 7 * 16), 999.0, 0.0)
 	for i: int in 60:
 		await physics_frame
 	ok = ok and int(mine.get("health")) < 100
@@ -27,9 +27,11 @@ func _run() -> void:
 	# Ciclo: coletar, depositar, melhorar e perder na derrota.
 	var inventory: Inventory = mine.get("inventory")
 	var progress: Progress = mine.get("progress")
-	inventory.add(&"copper", 20)
+	inventory.add(&"copper", 5)
 	mine.call("return_to_base")
-	ok = ok and progress.bank == 20
+	ok = ok and progress.bank == 5
+	progress.storage[&"copper_ingot"] = 8
+	progress.elevator_found = true
 	var shop: InventoryPanel = mine.get("_panel")
 	shop.open(false)
 	shop.buy(UpgradeCatalog.ALL[0])
@@ -37,7 +39,7 @@ func _run() -> void:
 	shop.close()
 	shop.open(true)
 	shop.buy(UpgradeCatalog.ALL[0])
-	shop._show_tab(true)
+	shop.show_tab(&"shop")
 	for i: int in 3:
 		await process_frame
 	var described: int = 0
@@ -48,6 +50,15 @@ func _run() -> void:
 			shop.point_at(shop._area(row).get_center())
 			var inside: bool = Rect2(Vector2.ZERO, shop._root.size).encloses(Rect2(shop._hint.position, shop._hint.size))
 			described += int(shop._hint.visible and inside and shop._hint_text.text == (row.get_meta(&"upgrade") as UpgradeDefinition).description)
+	# Todo ícone de preço mostra o nome do item.
+	var named: int = 0
+	for entry: Array in shop._hints:
+		if entry[2] == "" and shop._area(shop._scroll).encloses(shop._area(entry[0])):
+			shop.point_at(shop._area(entry[0]).get_center())
+			named += int(shop._hint.visible and shop._hint_title.text == entry[1])
+			ok = ok and shop._hint_title.text == entry[1]
+	print("nomes nos preços: %d" % named)
+	ok = ok and named > 5
 	shop.point_at(Vector2.ZERO)
 	print("descrições da loja: %d" % described)
 	ok = ok and described == UpgradeCatalog.ALL.size() and not shop._hint.visible
@@ -78,10 +89,10 @@ func _run() -> void:
 	depth_ok = depth_ok and player.is_on_floor() and int(mine.call("_depth")) == 12
 	print("profundidade: %s" % ("ok" if depth_ok else "FALHOU"))
 	ok = ok and depth_ok
-	# Queda de 10 tiles mata com vida cheia.
+	# Queda de 14 blocos mata com vida cheia.
 	inventory.add(&"copper", 6)
-	player.position = Vector2(960, -43)
-	for i: int in 90:
+	player.restore(Vector2(960, -107), 999.0, 0.0)
+	for i: int in 110:
 		await physics_frame
 	ok = ok and paused and int(mine.get("health")) == 100 and inventory.count(&"copper") < 8
 	print("morte: %s" % ("ok" if paused else "FALHOU"))
@@ -131,22 +142,22 @@ func _run() -> void:
 	var carried: Inventory = mine.get("inventory")
 	var state: Progress = mine.get("progress")
 	mine.call("_on_crystal_collected", crystal)
-	var crystal_ok: bool = carried.held == &""
+	var crystal_ok: bool = carried.held.is_empty()
 	for i: int in 3:
 		await physics_frame
 	crystal_ok = crystal_ok and float(player.get("speed_factor")) > 1.0
 	state.upgrades[&"gloves"] = 1
 	mine.call("_on_crystal_collected", crystal)
-	crystal_ok = crystal_ok and carried.held == crystal.id
+	crystal_ok = crystal_ok and carried.held == [crystal.id]
 	mine.call("return_to_base")
-	crystal_ok = crystal_ok and carried.held == &"" and state.stored(crystal.id) == 1
+	crystal_ok = crystal_ok and carried.held.is_empty() and state.stored(crystal.id) == 1
 	mine.call("_take_crystal", crystal.id)
-	crystal_ok = crystal_ok and carried.held == crystal.id and state.stored(crystal.id) == 0
+	crystal_ok = crystal_ok and carried.held == [crystal.id] and state.stored(crystal.id) == 0
 	mine.call("defeat", "Teste")
 	paused = false
 	for i: int in 3:
 		await physics_frame
-	crystal_ok = crystal_ok and carried.held == &"" and float(player.get("speed_factor")) == 1.0
+	crystal_ok = crystal_ok and carried.held.is_empty() and float(player.get("speed_factor")) == 1.0
 	print("cristais: %s" % ("ok" if crystal_ok else "FALHOU"))
 	ok = ok and crystal_ok
 	# Dinamite: acende, explode, quebra terreno, poupa minério e fere quem está perto.

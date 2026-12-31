@@ -10,6 +10,8 @@ const ALL: Array[UpgradeDefinition] = [
 	preload("res://resources/upgrades/amulet.tres"),
 	preload("res://resources/upgrades/helmet.tres"),
 	preload("res://resources/upgrades/visor.tres"),
+	preload("res://resources/upgrades/forge.tres"),
+	preload("res://resources/upgrades/elevator.tres"),
 ]
 
 

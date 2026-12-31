@@ -22,7 +22,7 @@ var _legs: Sprite2D = Sprite2D.new()
 func _ready() -> void:
 	_pickaxe.texture = PICKAXES
 	_pickaxe.hframes = SWING_FRAMES
-	_pickaxe.vframes = 3
+	_pickaxe.vframes = 4
 	_pickaxe.offset = offset
 	add_child(_pickaxe)
 	_legs.texture = LEGS
@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 	if mining:
 		var swing: int = int(_clock / SWING_TIME) % SWING_FRAMES
 		frame = 6 + WALK_FRAMES + swing
-		_pickaxe.frame_coords = Vector2i(swing, clampi(tool_level, 0, 2))
+		_pickaxe.frame_coords = Vector2i(swing, clampi(tool_level, 0, 3))
 	if not body.is_on_floor() or absf(body.velocity.x) <= 5.0:
 		_walked = 0.0
 		var air: int = 0 if body.is_on_floor() else 1 if body.velocity.y < 0.0 else 2

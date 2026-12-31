@@ -10,8 +10,8 @@ func _init() -> void:
 
 func _run() -> void:
 	var definitions: Dictionary[StringName, BlockDefinition] = {}
-	for id: String in ["dirt", "stone", "copper_ore", "iron_ore", "coal_ore", "quartz_ore", "impulse_crystal", "mining_crystal", "metal_wall", "scrap_pile", "dynamite"]:
-		definitions[StringName(id)] = load("res://resources/blocks/%s.tres" % id)
+	for file: String in DirAccess.get_files_at("res://resources/blocks"):
+		definitions[StringName(file.get_basename())] = load("res://resources/blocks/" + file)
 	var started: int = Time.get_ticks_usec()
 	var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(7)
 	var world: WorldView = WorldView.new()

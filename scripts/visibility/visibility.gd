@@ -45,14 +45,14 @@ static func compute(grid: WorldGrid, eye: Vector2, radius: float, depth: int = 0
 static func _can_see(grid: WorldGrid, eye: Vector2, cell: Vector2i) -> bool:
 	var center: Vector2 = Vector2(cell * TILE) + Vector2.ONE * TILE / 2.0
 	if grid.get_block(cell) == null:
-		return _clear(grid, eye, center)
+		return clear_between(grid, eye, center)
 	for side: Vector2i in SIDES:
-		if grid.get_block(cell + side) == null and _clear(grid, eye, center + Vector2(side) * (TILE / 2.0 + 0.5)):
+		if grid.get_block(cell + side) == null and clear_between(grid, eye, center + Vector2(side) * (TILE / 2.0 + 0.5)):
 			return true
 	return false
 
 
-static func _clear(grid: WorldGrid, from: Vector2, to: Vector2) -> bool:
+static func clear_between(grid: WorldGrid, from: Vector2, to: Vector2) -> bool:
 	var steps: int = ceili(from.distance_to(to) / 4.0)
 	for i: int in range(1, steps + 1):
 		if grid.get_block(Vector2i((from.lerp(to, float(i) / steps) / TILE).floor())) != null:

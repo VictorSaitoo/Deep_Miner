@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/forge.png" id="100"]
+
+[resource]
+script = ExtResource("1")
+id = &"forge"
+display_name = "Forja extra"
+description = "Mais uma forja na base: cada uma faz uma receita por vez, ao mesmo tempo que as outras."
+costs = Array[Dictionary]([{&"steel": 5}, {&"gold_ingot": 5}])
+values = Array[float]([1.0, 2.0, 3.0])
+icons = Array[Texture2D]([ExtResource("100")])
+category = "Base"
+effect_label = "Forjas"

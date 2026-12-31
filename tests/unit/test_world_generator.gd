@@ -1,5 +1,6 @@
 extends SceneTree
 ## godot --headless --script res://tests/unit/test_world_generator.gd
+## São 1000 minas. Para dividir em processos: -- parte total (ex.: -- 1 4, -- 2 4...).
 
 
 func _init() -> void:
@@ -11,7 +12,8 @@ func _init() -> void:
 	var low: int = 1 << 30
 	var high: int = 0
 	var bounds: Rect2i = Rect2i(0, WorldGenerator.SURFACE, WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.SURFACE)
-	for seed_value: int in range(1, 1001):
+	var part: PackedStringArray = OS.get_cmdline_user_args()
+	for seed_value: int in range(1 if part.is_empty() else int(part[0]), 1001, 1 if part.is_empty() else int(part[1])):
 		var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
 		var copper: int = cells.values().count(&"copper_ore")
 		low = mini(low, copper)
@@ -27,13 +29,15 @@ func _init() -> void:
 				failures += 1
 		var crystal: Rect2i = WorldGenerator.crystal_area(seed_value)
 		for cell: Vector2i in cells:
-			if cells[cell] in [&"quartz_ore", &"impulse_crystal", &"mining_crystal"] and not crystal.has_point(cell):
+			if cells[cell] in [&"quartz_ore", &"impulse_crystal", &"mining_crystal"] and cell.y < WorldGenerator.GOLDEN_START and not crystal.has_point(cell):
 				failures += 1
-		if cells.values().count(&"impulse_crystal") != 10 or cells.values().count(&"mining_crystal") != 10:
+		var extra: int = WorldGenerator.GOLDEN_RARE
+		if cells.values().count(&"impulse_crystal") > 10 + extra or cells.values().count(&"impulse_crystal") < 10 \
+				or cells.values().count(&"mining_crystal") > 10 + extra or cells.values().count(&"mining_crystal") < 10:
 			failures += 1
 		var ruins: Rect2i = WorldGenerator.complex_area(seed_value)
 		for cell: Vector2i in cells:
-			if cells[cell] in [&"scrap_pile", &"dynamite", &"metal_wall"] and not ruins.grow(1).has_point(cell):
+			if cells[cell] in [&"scrap_pile", &"dynamite", &"metal_wall"] and cell.y < WorldGenerator.GOLDEN_START and not ruins.grow(1).has_point(cell):
 				failures += 1
 		if ruins.intersects(crystal) or not cells.values().has(&"scrap_pile") or not cells.values().has(&"dynamite"):
 			failures += 1

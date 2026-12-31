@@ -13,6 +13,7 @@ extends Resource
 @export var icons: Array[Texture2D] = []  # um por nível, ou um só para todos
 @export var level_names: Array[String] = []  # nome próprio de cada nível, se houver
 @export var effect_label: String
+@export var value_names: Array[String] = []  # palavras no lugar dos números, se houver
 @export var display_factor: float = 1.0  # só apresentação: valor mostrado = valor x fator
 @export var display_suffix: String = ""
 
@@ -27,6 +28,8 @@ func name_at(level: int) -> String:
 
 ## Valor do atributo no nível, pronto para exibir.
 func value_text(level: int) -> String:
+	if not value_names.is_empty():
+		return value_names[level]
 	return "%d%s" % [roundi(values[level] * display_factor), display_suffix]
 
 

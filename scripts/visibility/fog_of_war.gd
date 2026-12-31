@@ -1,7 +1,7 @@
 class_name FogOfWar
 extends Node2D
 ## Esconde o nunca visto, escurece o explorado e desenha a luz do lampião em pixels.
-## A memória vale só para a mina atual e não é salva.
+## A memória vale só para a mina atual e vai junto no save dela.
 
 enum State { HIDDEN, EXPLORED, VISIBLE, OPEN }
 
@@ -11,6 +11,10 @@ const LIGHT: Shader = preload("res://scripts/visibility/pixel_light.gdshader")
 
 var radius: float = 5.0  # percepção, em tiles
 var depth: int = 0  # blocos enxergados para dentro das paredes
+const LAMP_SIGHT: float = 16.0  # de quantos blocos uma luz é vista, se nada estiver na frente
+const MAX_LAMPS: int = 4
+
+var lamps: Array[Vector3] = []  # x e y em pixels, alcance em blocos
 var reduced: bool = false  # acessibilidade: escurece menos
 var _size: Vector2i
 var _rows: PackedInt32Array  # primeira linha de terreno de cada coluna
@@ -49,6 +53,12 @@ func follow(grid: WorldGrid, eye: Vector2) -> void:
 	_material.set_shader_parameter("eye", ((eye / TILE * SUB).floor() + Vector2.ONE * 0.5) / SUB)
 	_material.set_shader_parameter("radius", radius)
 	_material.set_shader_parameter("relief", 1.0 if reduced else 0.0)
+	var shown: PackedVector3Array = []
+	for lamp: Vector3 in lamps.slice(0, MAX_LAMPS):
+		shown.append(Vector3(lamp.x / TILE, lamp.y / TILE, lamp.z))
+	_material.set_shader_parameter("lamp_count", shown.size())
+	shown.resize(MAX_LAMPS)
+	_material.set_shader_parameter("lamps", shown)
 	var cell: Vector2i = Vector2i((eye / TILE).floor())
 	if cell == _last_cell and not _dirty:
 		return
@@ -56,6 +66,10 @@ func follow(grid: WorldGrid, eye: Vector2) -> void:
 	_dirty = false
 	var before: Dictionary[Vector2i, bool] = _visible
 	_visible = Visibility.compute(grid, eye, radius, depth)
+	for lamp: Vector3 in lamps:
+		var at: Vector2 = Vector2(lamp.x, lamp.y)
+		if eye.distance_to(at) <= LAMP_SIGHT * TILE and Visibility.clear_between(grid, eye, at):
+			_visible.merge(Visibility.compute(grid, at, lamp.z))
 	_explored.merge(_visible)
 	for old: Vector2i in before:
 		if not _visible.has(old):
@@ -63,6 +77,25 @@ func follow(grid: WorldGrid, eye: Vector2) -> void:
 	for seen: Vector2i in _visible:
 		_paint(seen, State.VISIBLE)
 	_texture.update(_image)
+
+
+## Um byte por célula explorada, para o save.
+func seen_bytes() -> PackedByteArray:
+	var bytes: PackedByteArray = PackedByteArray()
+	bytes.resize(_size.x * _size.y)
+	for cell: Vector2i in _explored:
+		if Rect2i(Vector2i.ZERO, _size).has_point(cell):
+			bytes[cell.y * _size.x + cell.x] = 1
+	return bytes
+
+
+func restore(bytes: PackedByteArray) -> void:
+	for i: int in bytes.size():
+		if bytes[i] > 0:
+			var cell: Vector2i = Vector2i(i % _size.x, i / _size.x)
+			_explored[cell] = true
+			_paint(cell, State.EXPLORED)
+	_dirty = true
 
 
 func invalidate() -> void:

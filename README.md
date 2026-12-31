@@ -1,24 +1,24 @@
 # Deep Miner
 
-**Documentação do projeto — linha 1.3.0 em validação; próxima release 1.4.0**
+**Documentação do projeto — linha 1.4.0 em teste**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- **Linha atual em validação:** 1.3.0 (`1.3.0-alpha.3`) — HUD, arte e som.
+- **Linha atual em teste:** 1.4.0 (`1.4.0-alpha.1`) — Golden, forja, elevador, acampamento, cofre e mina salva.
 - **Última concluída:** 1.2.0.
-- **Depois:** 1.4.0 — Golden, ouro para fabricação, até três forjas, estruturas raras e perigos anunciados.
+- **Depois:** perigos anunciados (desmoronamentos), ainda sem versão definida.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
 
-A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático, chunks, iluminação, Cavernas Cristalinas, Complexo Abandonado, cristais e dinamite. A 1.3.0 cuida de HUD, arte e som; a expansão até Golden, com produção na base, estruturas raras e perigos anunciados, ficou para a 1.4.0.
+A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático, chunks, iluminação, Cavernas Cristalinas, Complexo Abandonado, cristais e dinamite. A 1.3.0 cuida de HUD, arte e som; a 1.4.0 leva até Golden, com produção na base e estruturas raras.
 
 ## Como rodar
 
 1. No Godot 4.8, **Importar** → selecione `project.godot`.
-2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; entrar na base deposita e cura; E abre o inventário (e a loja, na base); na base, N gera outra mina; R pede resgate; F3 mostra o desempenho; L reduz o escurecimento; F usa o cristal guardado; F11 alterna a tela cheia; Esc mostra a ajuda, os volumes e pausa.
+2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; entrar na base deposita e cura; E abre o inventário (na base, também a loja e a forja) e usa baús, cofre e elevador; B usa a bússola; na base, N gera outra mina; R pede resgate; F3 mostra o desempenho; L reduz o escurecimento; F usa o cristal guardado; F11 alterna a tela cheia; Esc mostra a ajuda, os volumes e pausa.
 
 A arte e os sons são gerados por `tools/generate_art.py` e `tools/generate_audio.py` (ver [CREDITS.md](docs/CREDITS.md)). Só é preciso rodá-los para mudar algo.
 
@@ -40,7 +40,11 @@ godot --headless --script res://tests/unit/test_explosives.gd
 godot --headless --script res://tests/unit/test_stats.gd
 godot --headless --script res://tests/unit/test_path_log.gd
 godot --headless --script res://tests/unit/test_presentation.gd
+godot --headless --script res://tests/unit/test_forge.gd
+godot --headless --script res://tests/unit/test_structures.gd
+godot --headless --script res://tests/unit/test_mine_save.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_resume.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
 ```
 
@@ -83,5 +87,5 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 - `1.1.0`: ferro, ferramentas, botas, loja e estabilização do save, conforme documentação da release.
 - `1.2.0`: mochila, chunks, iluminação, regiões e cristais.
 - `1.3.0`: apresentação (HUD, arte e som); em validação.
-- `1.4.0`: conteúdo; planejada, não implementada.
+- `1.4.0`: conteúdo (Golden, forja, elevador e estruturas); em teste.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR para mudanças incompatíveis relevantes.

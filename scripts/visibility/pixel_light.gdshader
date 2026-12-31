@@ -7,6 +7,8 @@ uniform sampler2D cells : filter_nearest, repeat_disable;
 uniform vec2 map_size;
 uniform vec2 eye;      // em blocos
 uniform float radius;  // em blocos
+uniform vec3 lamps[4];  // fogueiras e lampiões: x, y e alcance, em blocos
+uniform int lamp_count;
 uniform float relief;  // 1.0 com o escurecimento reduzido
 
 const float SUB = 4.0;
@@ -34,6 +36,11 @@ void fragment() {
 			float ring = floor(clamp(distance(point, eye) / (radius + 0.5), 0.0, 0.99) * 5.0);
 			dark = ring * mix(0.125, 0.06, relief);
 			glow = vec3(0.075, 0.04, 0.0) * max(1.0 - ring / 3.0, 0.0);
+			for (int i = 0; i < lamp_count; i++) {
+				float far = floor(clamp(distance(point, lamps[i].xy) / (lamps[i].z + 0.5), 0.0, 0.99) * 5.0);
+				dark = min(dark, far * mix(0.125, 0.06, relief) + step(3.5, far) * 0.2);
+				glow = max(glow, vec3(0.11, 0.055, 0.0) * max(1.0 - far / 3.0, 0.0));
+			}
 		}
 		// Borda: perto do oculto escurece em dois degraus.
 		vec2 inside = floor((point - tile) * SUB);

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/steel.png" id="100"]
+
+[resource]
+script = ExtResource("1")
+id = &"steel"
+display_name = "Aço"
+base_value = 60
+weight_per_unit = 12
+icon = ExtResource("100")
+category = "Lingotes"

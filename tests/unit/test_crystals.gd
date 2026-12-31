@@ -20,12 +20,14 @@ func _init() -> void:
 	_check(buffs.mining() > 1.0, "mineração")
 	buffs.clear()
 	_check(buffs.mining() == 1.0, "morte encerra")
-	var boosted: float = -PlayerMovement.jump_velocity(impulse.jump_factor)
-	_check(FallDamage.for_speed(boosted) == 0, "o próprio pulo não machuca")
+	_check(FallDamage.for_height(PlayerMovement.JUMP_HEIGHT * impulse.jump_factor / 16.0) == 0, "o próprio pulo não machuca")
 	var bag: Inventory = Inventory.new()
 	_check(bag.hold(impulse) and bag.current_weight() == impulse.weight, "pesa na mochila")
 	_check(not bag.hold(impulse), "um só")
-	bag.held = &""
+	bag.slots = 2
+	_check(bag.hold(impulse) and not bag.hold(impulse) and bag.held.size() == 2, "luvas nível 2 guardam dois")
+	bag.slots = 1
+	bag.held.clear()
 	bag.capacity = 2
 	_check(not bag.hold(impulse) and bag.can_accept({&"crystal_impulse": 1}), "sem peso: não guarda, mas coleta")
 	print("crystals: %d falha(s)" % _failures)

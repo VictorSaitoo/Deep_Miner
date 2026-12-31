@@ -5,20 +5,23 @@ extends RefCounted
 signal changed(item_id: StringName, amount: int)
 
 var capacity: int = 100
-var held: StringName = &""  # cristal no espaço portátil
+var held: Array[StringName] = []  # cristais guardados nas luvas; o primeiro é o próximo a ser usado
+var slots: int = 1  # quantos cristais as luvas guardam
 var _items: Dictionary[StringName, int] = {}
 
 
-## Um cristal por vez, se couber no peso.
+## Um cristal por espaço das luvas, se couber no peso.
 func hold(consumable: ConsumableDefinition) -> bool:
-	if held != &"" or current_weight() + consumable.weight > capacity:
+	if held.size() >= slots or current_weight() + consumable.weight > capacity:
 		return false
-	held = consumable.id
+	held.append(consumable.id)
 	return true
 
 
 func current_weight() -> int:
-	var total: int = ConsumableCatalog.find(held).weight if held != &"" else 0
+	var total: int = 0
+	for crystal: StringName in held:
+		total += ConsumableCatalog.find(crystal).weight
 	for item_id: StringName in _items:
 		total += _items[item_id] * ItemCatalog.weight_of(item_id)
 	return total
@@ -34,6 +37,11 @@ func add(item_id: StringName, amount: int) -> bool:
 	_items[item_id] = count(item_id) + amount
 	changed.emit(item_id, _items[item_id])
 	return true
+
+
+## Volta de um save: a carga já coube antes, então entra sem conferir o peso.
+func restore(item_id: StringName, amount: int) -> void:
+	_items[item_id] = amount
 
 
 ## Devolve quanto foi de fato removido.
