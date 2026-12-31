@@ -7,8 +7,10 @@ signal purchased(upgrade: UpgradeDefinition)
 signal crystal_requested(id: StringName)
 signal crafted(recipe: RecipeDefinition)
 signal forging_started
+signal forge_changed  # recebeu carvão ou foi cancelada
 
 const ROW: Vector2 = Vector2(410, 18)
+const BAR: float = 200.0
 const HINT_WIDTH: float = 230.0
 
 var _progress: Progress
@@ -118,7 +120,7 @@ func refresh() -> void:
 	for id: StringName in _tabs:
 		_tabs[id].visible = _at_base or id == &"bag"
 		_tabs[id].set_pressed_no_signal(id == _tab)
-	_weight.text = "Peso %d/%d" % [_inventory.current_weight(), _progress.capacity()]
+	_weight.text = "Peso %d/%s" % [_inventory.current_weight(), "sem limite" if DevMode.has(&"bag") else str(_progress.capacity())]
 	match _tab:
 		&"shop": _fill_shop()
 		&"forge": _fill_forge()
@@ -244,12 +246,13 @@ func _fill_forge() -> void:
 	_heading("Forjas")
 	for slot: int in int(UpgradeCatalog.find(&"forge").values[-1]):
 		_forge_row(slot)
-	_heading("Receitas")
+	var head: HBoxContainer = _row()
+	var heading: Label = _cell("RECEITAS", 80, false, UiStyle.ACCENT)
+	head.add_child(heading)
 	var coal: Button = UiStyle.button("", func() -> void: _use_coal = not _use_coal)
 	coal.toggle_mode = true
 	coal.set_pressed_no_signal(_use_coal)
-	coal.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_rows.add_child(coal)
+	head.add_child(coal)
 	_hints.append([coal, "Carvão", "Gasta 1 carvão por unidade e deixa a forja um terço mais rápida. É opcional."])
 	_live.append(func() -> void: coal.text = "Usar carvão: %s" % ("sim" if _use_coal else "não"))
 	for recipe: RecipeDefinition in RecipeCatalog.FORGE:
@@ -260,29 +263,88 @@ func _fill_forge() -> void:
 func _forge_row(slot: int) -> void:
 	var row: HBoxContainer = _row()
 	row.add_child(UiStyle.icon(UpgradeCatalog.find(&"forge").icon_at(0)))
-	row.add_child(_cell("Forja %d" % (slot + 1), 52, false))
-	var state: Label = _cell("", 180, false, UiStyle.MUTED)
-	row.add_child(state)
+	var text: VBoxContainer = _two_lines("", "")
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(text)
+	var title: Label = text.get_child(0)
+	text.get_child(1).free()
 	var frame: ColorRect = ColorRect.new()
 	frame.color = Color("0e0a15")
-	frame.custom_minimum_size = Vector2(102, 8)
-	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.custom_minimum_size = Vector2(BAR + 2.0, 8)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(frame)
+	text.add_child(frame)
 	var bar: ColorRect = ColorRect.new()
 	bar.color = Color("e8743b")
 	bar.position = Vector2(1, 1)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(bar)
+	var coal: Button = UiStyle.button("Pôr carvão", _change_forge.bind(Forge.add_coal, slot))
+	var stop: Button = UiStyle.button("Cancelar", _change_forge.bind(Forge.cancel, slot))
+	for button: Button in [coal, stop]:
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(button)
+	var coal_hint: Array = [coal, "Pôr carvão", ""]
+	var stop_hint: Array = [stop, "Cancelar", ""]
+	_hints.append_array([coal_hint, stop_hint])
 	_live.append(func() -> void:
 		var work: Dictionary = Forge.job(_progress, slot)
-		frame.visible = not work.is_empty()
-		if work.is_empty():
-			state.text = "livre" if slot < Forge.slots(_progress) else "compre na loja"
+		var busy: bool = not work.is_empty()
+		for part: Control in [frame, coal, stop]:
+			part.visible = busy
+		if not busy:
+			title.text = "Forja %d: %s" % [slot + 1, "livre" if slot < Forge.slots(_progress) else "compre na loja"]
 			return
 		var recipe: RecipeDefinition = RecipeCatalog.find(StringName(work["recipe"]))
-		state.text = "%s: faltam %d (%ds)" % [recipe.display_name, work["left"], ceili(Forge.time_left(work))]
-		bar.size = Vector2(roundf(100.0 * clampf(float(work["elapsed"]) / Forge.seconds(recipe, work["coal"]), 0.0, 1.0)), 6))
+		var rest: int = int(work["left"]) - 1
+		title.text = "%s: faltam %d (%s)" % [recipe.display_name, work["left"], _clock(Forge.time_left(work))]
+		bar.size = Vector2(roundf(BAR * clampf(float(work["elapsed"]) / Forge.unit_seconds(work), 0.0, 1.0)), 6)
+		var room: int = Forge.coal_room(_progress, slot)
+		coal.disabled = room <= 0
+		if int(work["coal"]) >= int(work["left"]):
+			coal_hint[2] = "Tudo o que falta já tem carvão."
+		elif room <= 0:
+			coal_hint[2] = "Não há carvão na base."
+		else:
+			coal_hint[2] = "Gasta %d de carvão da base: %s." % [room, "o que falta fica um terço mais rápido" if room + int(work["coal"]) >= int(work["left"]) else "as próximas %d unidades ficam um terço mais rápidas" % (room + int(work["coal"]))]
+		stop.disabled = rest <= 0
+		stop_hint[2] = "Só falta a unidade que já está na forja: ela vai até o fim." if rest <= 0 \
+			else "A unidade que está na forja termina. O material das outras %d volta para a base." % rest)
+
+
+func _change_forge(action: Callable, slot: int) -> void:
+	if _at_base and action.call(_progress, slot):
+		forge_changed.emit()
+
+
+static func _clock(seconds: float) -> String:
+	var total: int = ceili(seconds)
+	return "%ds" % total if total < 60 else "%dmin %02ds" % [total / 60, total % 60]
+
+
+## Caixa para digitar a quantidade; só aceita algarismos. Passar do que o saldo paga vira o máximo.
+func _count_box(recipe: RecipeDefinition) -> LineEdit:
+	var box: LineEdit = LineEdit.new()
+	box.max_length = 4
+	box.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.custom_minimum_size.x = 38
+	box.select_all_on_focus = true
+	box.context_menu_enabled = false
+	box.text_changed.connect(func(typed: String) -> void:
+		var digits: String = ""
+		for letter: String in typed:
+			if letter >= "0" and letter <= "9":
+				digits += letter
+		if digits != typed:
+			box.text = digits
+			box.caret_column = digits.length()
+		if digits.to_int() > 0:
+			_amounts[recipe.id] = digits.to_int())
+	box.text_submitted.connect(func(_text: String) -> void: box.release_focus())
+	box.focus_exited.connect(func() -> void:
+		_amounts[recipe.id] = _amount(recipe)
+		box.text = str(_amount(recipe)))
+	return box
 
 
 func _recipe_row(recipe: RecipeDefinition) -> void:
@@ -297,8 +359,7 @@ func _recipe_row(recipe: RecipeDefinition) -> void:
 			tags[item.id] = _item_tag(row, item)
 	var fuel: Label = _item_tag(row, ItemCatalog.find(Forge.COAL))
 	var less: Button = UiStyle.button("-", func() -> void: _amounts[recipe.id] = maxi(_amount(recipe) - 1, 1))
-	var count: Label = _cell("", 24, false)
-	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var count: LineEdit = _count_box(recipe)
 	var more: Button = UiStyle.button("+", func() -> void: _amounts[recipe.id] = _amount(recipe) + 1)
 	var most: Button = UiStyle.button("Máx", func() -> void: _amounts[recipe.id] = Forge.affordable(_progress, recipe, _use_coal))
 	var go: Button = UiStyle.button("Forjar", forge.bind(recipe))
@@ -308,14 +369,15 @@ func _recipe_row(recipe: RecipeDefinition) -> void:
 	_live.append(func() -> void:
 		var amount: int = _amount(recipe)
 		var limit: int = Forge.affordable(_progress, recipe, _use_coal)
-		(text.get_child(1) as Label).text = "%ds no total" % ceili(Forge.seconds(recipe, _use_coal) * amount)
+		(text.get_child(1) as Label).text = "%s no total" % _clock(Forge.seconds(recipe, _use_coal) * amount)
 		for item_id: StringName in tags:
 			tags[item_id].text = str(int(recipe.inputs[item_id]) * amount)
 			tags[item_id].add_theme_color_override("font_color", UiStyle.TEXT if _progress.stored(item_id) >= int(recipe.inputs[item_id]) * amount else UiStyle.BAD)
 		(fuel.get_parent() as Control).visible = _use_coal
 		fuel.text = str(amount)
 		fuel.add_theme_color_override("font_color", UiStyle.TEXT if _progress.stored(Forge.COAL) >= amount else UiStyle.BAD)
-		count.text = str(amount)
+		if not count.has_focus():
+			count.text = str(amount)
 		less.disabled = amount <= 1
 		more.disabled = amount >= limit
 		most.disabled = amount >= limit
@@ -428,6 +490,10 @@ func _fit() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Clicar fora da caixa de quantidade confirma o que foi digitado.
+	var typing: LineEdit = get_viewport().gui_get_focus_owner() as LineEdit
+	if visible and typing != null and event is InputEventMouseButton and event.pressed and not _area(typing).has_point(_root.get_local_mouse_position()):
+		typing.release_focus()
 	var key: InputEventKey = event as InputEventKey
 	if visible and key != null and key.pressed and not key.echo and key.physical_keycode in [KEY_ESCAPE, KEY_E]:
 		close()

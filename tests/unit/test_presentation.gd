@@ -56,6 +56,7 @@ func _test_ores() -> void:
 	var world: WorldView = WorldView.new()
 	world.loot_seed = 7
 	var rich: int = 0
+	var sampled: int = 0
 	for file: String in DirAccess.get_files_at("res://resources/blocks"):
 		var block: BlockDefinition = load("res://resources/blocks/" + file)
 		for i: int in 4:
@@ -72,13 +73,14 @@ func _test_ores() -> void:
 			var amount: int = world.grid.get_block(cell).drops[drop.item_id]
 			var visual: Sprite2D = world._bodies[cell].get_node("Visual")
 			seen[amount] = true
+			sampled += 1
 			rich += int(drop.rich_amount > 0 and amount == drop.rich_amount)
 			if visual.frame_coords.y != amount - drop.min_amount:
 				_check(false, "desenho de %s mostra %d" % [block.id, amount])
 			world.add_block(block, cell)
 			_check(world.grid.get_block(cell).drops[drop.item_id] == amount, "mesma quantidade ao recriar")
 		_check(seen.size() == rows, "todas as quantidades de %s aparecem" % block.id)
-	_check(rich > 60 and rich < 200, "blocos ricos são raros (%d de 1600)" % rich)
+	_check(rich > sampled * 0.04 and rich < sampled * 0.12, "blocos ricos são raros (%d de %d)" % [rich, sampled])
 	world.free()
 
 

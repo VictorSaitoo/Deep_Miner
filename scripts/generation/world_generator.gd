@@ -2,7 +2,7 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 9
+const VERSION: int = 11
 const WIDTH: int = 120
 const HEIGHT: int = 98
 const MINE_END: int = 68     # fim da mina antiga; daqui para baixo é Golden
@@ -18,7 +18,7 @@ const VEINS: int = 110
 const IRON_START: int = 35
 const IRON_VEINS: int = 60
 const COAL_VEINS: int = 130
-const CRYSTAL_SIZE: Vector2i = Vector2i(40, 34)
+const CRYSTAL_SIZE: Vector2i = Vector2i(42, 34)  # encosta na parede do mundo; o complexo tem a mesma largura
 const CRYSTAL_TOP: int = 24
 const CRYSTALS_EACH: int = 10
 const COMPLEX_TOP: int = 30
@@ -26,7 +26,8 @@ const ROOMS: int = 6
 const DYNAMITES: int = 12
 const GOLDEN_START: int = 67  # profundidade 60
 const GOLDEN_CAVES: int = 16
-const GOLD_VEINS: int = 30
+const GOLD_VEINS: int = 50
+const GOLDEN_IRON_VEINS: int = 16
 const GOLDEN_RARE: int = 2  # cristais de cada tipo e dinamites em toda a região
 ## Sala do elevador: sempre no mesmo lugar, bem debaixo da base (profundidade 78).
 const ELEVATOR_ROOM: Rect2i = Rect2i(52, 81, 16, 5)
@@ -147,7 +148,7 @@ static func rock_at(y: int) -> StringName:
 	return &"golden_rock" if y >= GOLDEN_START else &"stone" if y >= STONE_START else &"dirt"
 
 
-## Golden: só ouro, com cristais e dinamites muito raros. Sorteio próprio: nada acima muda.
+## Golden: ouro e um pouco de ferro, com cristais e dinamites muito raros. Sorteio próprio: nada acima muda.
 static func _add_golden(cells: Dictionary[Vector2i, StringName], seed_value: int) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash("golden:%d" % seed_value)
@@ -161,11 +162,11 @@ static func _add_golden(cells: Dictionary[Vector2i, StringName], seed_value: int
 			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 				cells.erase(at + offset)
 			at = (at + STEPS[rng.randi_range(0, 3)]).clamp(Vector2i(0, MINE_END + 1), Vector2i(WIDTH - 2, HEIGHT - 3))
-	for i: int in GOLD_VEINS:
+	for i: int in GOLD_VEINS + GOLDEN_IRON_VEINS:
 		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, HEIGHT - 1))
 		for j: int in rng.randi_range(2, 4):
 			if cells.get(at) == &"golden_rock":
-				cells[at] = &"gold_ore"
+				cells[at] = &"gold_ore" if i < GOLD_VEINS else &"golden_iron_ore"
 			at += STEPS[rng.randi_range(0, 3)]
 	for id: StringName in [&"impulse_crystal", &"mining_crystal", &"dynamite"]:
 		var placed: int = 0
@@ -189,7 +190,7 @@ static func _add_elevator_room(cells: Dictionary[Vector2i, StringName]) -> void:
 ## Complexo Abandonado: sempre do lado oposto às cavernas.
 static func complex_area(seed_value: int) -> Rect2i:
 	var crystal: Rect2i = crystal_area(seed_value)
-	var x: int = WIDTH - CRYSTAL_SIZE.x - 2 if crystal.position.x == 2 else 2
+	var x: int = WIDTH - CRYSTAL_SIZE.x if crystal.position.x == 0 else 0
 	return Rect2i(x, COMPLEX_TOP, CRYSTAL_SIZE.x, 32)
 
 
@@ -222,7 +223,7 @@ static func _add_complex(cells: Dictionary[Vector2i, StringName], rng: RandomNum
 ## Cavernas Cristalinas: à esquerda ou à direita, conforme a seed.
 static func crystal_area(seed_value: int) -> Rect2i:
 	var left: bool = posmod(hash(seed_value), 2) == 0
-	return Rect2i(Vector2i(2 if left else WIDTH - CRYSTAL_SIZE.x - 2, CRYSTAL_TOP), CRYSTAL_SIZE)
+	return Rect2i(Vector2i(0 if left else WIDTH - CRYSTAL_SIZE.x, CRYSTAL_TOP), CRYSTAL_SIZE)
 
 
 static func _add_crystal_cavern(cells: Dictionary[Vector2i, StringName], rng: RandomNumberGenerator, area: Rect2i) -> void:

@@ -175,6 +175,11 @@ func _run() -> void:
 	# Elevador: achar, consertar, subir com a carga, descer, e valer na próxima mina.
 	progress = mine.get("progress")
 	var elevator: ElevatorView = mine.get("_elevator")
+	await _go(elevator.top_spot)
+	_check(elevator.near_top(player.position) and String(mine.call("_hint")).contains("quebrado"), "elevador quebrado na base")
+	_press(KEY_E)
+	await _wait(3)
+	_check(elevator.near_top(player.position) and not paused, "quebrado não leva a lugar nenhum")
 	await _go(elevator.bottom_spot)
 	_check(progress.elevator_found and player.is_on_floor(), "elevador encontrado")
 	progress.storage = {&"coal": 20, &"copper_ingot": 10, &"iron_ingot": 10, &"gold_ingot": 5}

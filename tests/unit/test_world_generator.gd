@@ -12,6 +12,7 @@ func _init() -> void:
 	var low: int = 1 << 30
 	var high: int = 0
 	var bounds: Rect2i = Rect2i(0, WorldGenerator.SURFACE, WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.SURFACE)
+	var least_gold: int = 9999
 	var part: PackedStringArray = OS.get_cmdline_user_args()
 	for seed_value: int in range(1 if part.is_empty() else int(part[0]), 1001, 1 if part.is_empty() else int(part[1])):
 		var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value)
@@ -28,7 +29,14 @@ func _init() -> void:
 			if cells[cell] == &"iron_ore" and cell.y < WorldGenerator.IRON_START:
 				failures += 1
 		var crystal: Rect2i = WorldGenerator.crystal_area(seed_value)
+		var gold: int = cells.values().count(&"gold_ore")
+		var iron: int = cells.values().count(&"golden_iron_ore")
+		least_gold = mini(least_gold, gold)
+		if gold < 60 or iron < 12 or iron >= gold:
+			failures += 1
 		for cell: Vector2i in cells:
+			if cells[cell] in [&"gold_ore", &"golden_iron_ore"] and cell.y < WorldGenerator.GOLDEN_START - 1:
+				failures += 1
 			if cells[cell] in [&"quartz_ore", &"impulse_crystal", &"mining_crystal"] and cell.y < WorldGenerator.GOLDEN_START and not crystal.has_point(cell):
 				failures += 1
 		var extra: int = WorldGenerator.GOLDEN_RARE
@@ -39,6 +47,8 @@ func _init() -> void:
 		for cell: Vector2i in cells:
 			if cells[cell] in [&"scrap_pile", &"dynamite", &"metal_wall"] and cell.y < WorldGenerator.GOLDEN_START and not ruins.grow(1).has_point(cell):
 				failures += 1
+		if mini(ruins.position.x, crystal.position.x) != 0 or maxi(ruins.end.x, crystal.end.x) != WorldGenerator.WIDTH:
+			failures += 1  # os dois biomas vão até a parede do mundo
 		if ruins.intersects(crystal) or not cells.values().has(&"scrap_pile") or not cells.values().has(&"dynamite"):
 			failures += 1
 		if not cells.values().has(&"coal_ore") or not cells.values().has(&"quartz_ore"):
@@ -51,6 +61,7 @@ func _init() -> void:
 			for y: int in range(WorldGenerator.SURFACE, WorldGenerator.SURFACE + 5):
 				if not cells.has(Vector2i(x, y)):
 					failures += 1
+	print("menos ouro em um mapa: %d blocos" % least_gold)
 	print("cobre por mapa: %d a %d (1000 seeds)" % [low, high])
 	print("world_generator: %d falha(s)" % failures)
 	quit(1 if failures > 0 else 0)
@@ -91,7 +102,7 @@ func _reaches_bottom(cells: Dictionary[Vector2i, StringName]) -> bool:
 			return true
 		for step: Vector2i in WorldGenerator.STEPS:
 			var next: Vector2i = at + step
-			if next.x >= 0 and next.x < WorldGenerator.WIDTH and next.y >= start.y and not seen.has(next) and cells.get(next) != &"iron_ore":
+			if next.x >= 0 and next.x < WorldGenerator.WIDTH and next.y >= start.y and not seen.has(next) and not cells.get(next) in [&"iron_ore", &"golden_iron_ore", &"gold_ore"]:
 				seen[next] = true
 				queue.append(next)
 	return false
